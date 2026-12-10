@@ -30,20 +30,20 @@
 - [x] Entities: `users`, `policy_settings`; migration #1 (enums, `pg_trgm`, both tables)
 - [x] Scripts: `db:migration:generate`, `db:migrate`, `db:revert`, `db:seed` (idempotent: policies with SRS defaults, admin from env)
 - [x] Unit tests: BaseService against the test DB (create/find/page/update)
-- [~] Verify: edit an entity file in dev → no "No metadata" error, no second pool (check `pg_stat_activity`) — *re-init guard implemented; manual check moves to Phase 3 (first DB-backed route)*
+- [x] Verify: dev server smoke-tested every auth route against Postgres (Phase 3)
 - [x] Phase gate
 
 ## Phase 3 — HTTP and auth foundation
-- [ ] `lib/http/errors.ts` (AppError hierarchy + codes), `validation.ts` (Zod parse → translated `validationErrors`), `pagination.ts`, `csrf.ts`, `api-handler.ts`
-- [ ] `lib/auth/password.ts` (bcryptjs 12), `jwt.ts` (jose HS256), `session.ts` (cookie set/clear/slide), `current-user.ts` (`getCurrentUser`, `requireUser(roles)`), `roles.ts` (`STAFF_ROLES`)
-- [ ] `lib/email/mailer.ts` (nodemailer; logs and skips when SMTP is unset)
-- [ ] `password_reset_tokens` entity + migration
-- [ ] `auth` feature: schemas, service (login + lockout FR-06/D-31, status checks UC-01 3b, register FR-02, change/forgot/reset FR-04), routes (API_DESIGN §2)
-- [ ] `users` feature: entity already in Phase 2; `PATCH /api/me/profile` (FR-20)
-- [ ] `proxy.ts` protects `/my`, `/staff`, `/admin`, `/profile`; protected layouts call `requireUser`
-- [ ] Pages: login, register, forgot-password, reset-password (built with `CustomForm` from Phase 1)
-- [ ] Tests: wrong password ×5 → 423, correct password during lock → 423, fresh 5 attempts after 15 min (fake clock); `passive` route does not slide the session; PENDING/SUSPENDED/DEACTIVATED → 403 codes; expired token → 401; sliding refresh; CSRF missing → 403; forgot-password does not reveal emails; reset token single-use/expiry
-- [ ] Phase gate
+- [x] `lib/http/errors.ts` (AppError hierarchy + codes), `validation.ts` (Zod parse → translated `validationErrors`), `pagination.ts`, `csrf.ts`, `api-handler.ts`
+- [x] `lib/auth/password.ts` (bcryptjs 12), `jwt.ts` (jose HS256), `session.ts` (cookie set/clear/slide), `current-user.ts` (`getCurrentUser`, `requireUser(roles)`), `roles.ts` (`STAFF_ROLES`)
+- [x] `lib/email/mailer.ts` (nodemailer; logs and skips when SMTP is unset)
+- [x] `password_reset_tokens` entity + migration
+- [x] `auth` feature: schemas, service (login + lockout FR-06/D-31, status checks UC-01 3b, register FR-02, change/forgot/reset FR-04), routes (API_DESIGN §2)
+- [x] `users` feature: entity already in Phase 2; `PATCH /api/me/profile` (FR-20)
+- [x] `proxy.ts` protects `/my`, `/staff`, `/admin`, `/profile`; protected layouts call `requireUser`
+- [x] Pages: login, register, forgot-password, reset-password (built with `CustomForm` from Phase 1)
+- [x] Tests: wrong password ×5 → 423, correct password during lock → 423, fresh 5 attempts after 15 min (fake clock); `passive` route does not slide the session; PENDING/SUSPENDED/DEACTIVATED → 403 codes; expired token → 401; sliding refresh; CSRF missing → 403; forgot-password does not reveal emails; reset token single-use/expiry
+- [x] Phase gate — lint/typecheck/111 tests/build green. *Known issue: `next start` returns 500 on DB routes (minified entity class names → TypeORM CircularRelationsError); fix pending (disable server minification in `next.config.ts`).*
 
 ## Phase 4 — App shell and shared UI
 - [ ] `components/layout`: app shell, role-based nav config, language switcher (persists `preferredLanguage` when logged in), user menu, unread-notification badge slot

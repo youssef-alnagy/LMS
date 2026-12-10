@@ -1,13 +1,10 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { UserRole } from "@/enums";
+import type { UserRole } from "@/enums";
+import { homePathFor } from "@/features/auth/auth.paths";
 import { getCurrentUser, type CurrentUser } from "./current-user";
 
-/** Home page of each role after login. */
-export function homePathFor(role: UserRole): string {
-  if (role === UserRole.MEMBER) return "/my";
-  return "/staff";
-}
+export { homePathFor };
 
 /**
  * Server-side page guard for protected layouts/pages. Unauthenticated → login (with return path);

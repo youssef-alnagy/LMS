@@ -10,12 +10,15 @@ import "server-only";
  */
 
 const isProduction = process.env.NODE_ENV === "production";
+/** `next build` evaluates server modules; secrets are only enforced when the server actually runs. */
+const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
+const enforceRequired = isProduction && !isBuildPhase;
 const isTest = process.env.NODE_ENV === "test" || process.env.VITEST === "true";
 
 function read(name: string, devDefault: string, requiredInProduction = false): string {
   const value = process.env[name];
   if (value !== undefined && value !== "") return value;
-  if (isProduction && requiredInProduction) {
+  if (enforceRequired && requiredInProduction) {
     throw new Error(`Missing required environment variable ${name}`);
   }
   return devDefault;
@@ -57,6 +60,6 @@ export const env = {
   },
 } as const;
 
-if (isProduction && env.jwtSecret.length < 32) {
+if (enforceRequired && env.jwtSecret.length < 32) {
   throw new Error("JWT_SECRET must be at least 32 characters in production");
 }

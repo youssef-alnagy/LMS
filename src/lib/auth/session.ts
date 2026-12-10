@@ -4,10 +4,9 @@ import { cookies } from "next/headers";
 import { env } from "@/lib/config/env";
 import type { UserRole } from "@/enums";
 import { SESSION_TTL_SECONDS, signSession } from "./jwt";
+import { CSRF_COOKIE, SESSION_COOKIE } from "./session-cookie";
 
-export const SESSION_COOKIE = "lms_session";
-export const CSRF_COOKIE = "lms_csrf";
-export const CSRF_HEADER = "x-csrf-token";
+export { CSRF_COOKIE, CSRF_HEADER, SESSION_COOKIE } from "./session-cookie";
 
 const baseCookie = {
   path: "/",

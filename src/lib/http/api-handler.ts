@@ -6,6 +6,7 @@ import type { AppLocale } from "@/i18n/routing";
 import { resolveSession, type CurrentUser } from "@/lib/auth/current-user";
 import { SESSION_REFRESH_AFTER_SECONDS } from "@/lib/auth/jwt";
 import { refreshSession } from "@/lib/auth/session";
+import { env } from "@/lib/config/env";
 import { translateMessage } from "@/lib/validation/messages";
 import type { ApiErrorBody } from "@/types/api";
 import { assertCsrf } from "./csrf";
@@ -53,11 +54,11 @@ export const created = (body: unknown) => new ApiResponse(201, body);
 export const accepted = (body: unknown = null) => new ApiResponse(202, body);
 export const noContent = () => new ApiResponse(204, null);
 
-function errorResponse(error: AppError, t: ServerTranslator): Response {
+function errorResponse(error: AppError, t: ServerTranslator, locale: AppLocale): Response {
   const body: ApiErrorBody = {
     statusCode: error.statusCode,
     error: error.code,
-    message: translateOr(t, `errors.${error.code}`, translateOr(t, "errors.GENERIC", error.code), stringValues(error.details)),
+    message: translateOr(t, `errors.${error.code}`, translateOr(t, "errors.GENERIC", error.code), messageValues(error.details, locale)),
     ...(error.validationErrors
       ? {
           validationErrors: error.validationErrors.map((v) => ({
@@ -71,11 +72,29 @@ function errorResponse(error: AppError, t: ServerTranslator): Response {
   return Response.json(body, { status: error.statusCode });
 }
 
-function stringValues(details?: Record<string, unknown>): Record<string, string | number> | undefined {
+const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+const FORMAT_LOCALES: Record<AppLocale, string> = { ar: "ar-EG", en: "en-GB" };
+
+/**
+ * Interpolation values for the translated message. ISO date-times (e.g. `lockedUntil`) are shown
+ * to humans in the request locale and the library timezone; the raw ISO stays in `details`.
+ */
+export function messageValues(
+  details: Record<string, unknown> | undefined,
+  locale: AppLocale,
+): Record<string, string | number> | undefined {
   if (!details) return undefined;
   const out: Record<string, string | number> = {};
   for (const [k, v] of Object.entries(details)) {
-    if (typeof v === "string" || typeof v === "number") out[k] = v;
+    if (typeof v === "string" && ISO_DATE_TIME.test(v) && !Number.isNaN(Date.parse(v))) {
+      out[k] = new Intl.DateTimeFormat(FORMAT_LOCALES[locale], {
+        dateStyle: "short",
+        timeStyle: "short",
+        timeZone: env.libraryTimezone,
+      }).format(new Date(v));
+    } else if (typeof v === "string" || typeof v === "number") {
+      out[k] = v;
+    }
   }
   return out;
 }
@@ -144,9 +163,9 @@ export function apiHandler<
       }
       return Response.json(result ?? null, { status: 200 });
     } catch (error) {
-      if (isAppError(error)) return errorResponse(error, t);
+      if (isAppError(error)) return errorResponse(error, t, locale);
       console.error("[api] unhandled error", request.method, request.nextUrl.pathname, error);
-      return errorResponse(new AppError(500, "INTERNAL_ERROR"), t);
+      return errorResponse(new AppError(500, "INTERNAL_ERROR"), t, locale);
     }
   };
 }
