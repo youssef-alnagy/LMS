@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/*
+ * LMS design tokens (C-10). The single source of colour, radius, shadow and font
+ * decisions for the whole UI. Components use the semantic names below
+ * (bg-surface, text-muted-foreground, bg-primary, border-border, ring-ring …),
+ * never raw colour values.
+ *
+ * Identity: "calm library" — deep teal primary, warm amber accent, slate neutrals.
+ */
+@theme {
+  /* Brand */
+  --color-primary: oklch(0.47 0.09 190);
+  --color-primary-hover: oklch(0.41 0.085 190);
+  --color-primary-foreground: oklch(0.99 0 0);
+  --color-primary-soft: oklch(0.95 0.03 190);
+  --color-primary-soft-foreground: oklch(0.36 0.07 190);
+
+  --color-accent: oklch(0.78 0.14 75);
+  --color-accent-foreground: oklch(0.3 0.06 60);
+  --color-accent-soft: oklch(0.96 0.04 85);
+
+  /* Neutrals */
+  --color-background: oklch(0.985 0.003 230);
+  --color-surface: oklch(1 0 0);
+  --color-surface-muted: oklch(0.965 0.005 230);
+  --color-surface-sunken: oklch(0.94 0.007 230);
+  --color-foreground: oklch(0.24 0.02 250);
+  --color-muted-foreground: oklch(0.5 0.02 250);
+  --color-subtle-foreground: oklch(0.62 0.015 250);
+  --color-border: oklch(0.9 0.008 240);
+  --color-border-strong: oklch(0.82 0.012 240);
+  --color-input: oklch(0.86 0.01 240);
+  --color-ring: oklch(0.6 0.1 190);
+
+  /* Semantic */
+  --color-success: oklch(0.55 0.13 150);
+  --color-success-soft: oklch(0.95 0.04 150);
+  --color-success-foreground: oklch(0.36 0.09 150);
+  --color-warning: oklch(0.72 0.15 70);
+  --color-warning-soft: oklch(0.96 0.05 85);
+  --color-warning-foreground: oklch(0.42 0.09 60);
+  --color-danger: oklch(0.56 0.19 25);
+  --color-danger-hover: oklch(0.5 0.19 25);
+  --color-danger-soft: oklch(0.95 0.03 25);
+  --color-danger-foreground: oklch(0.45 0.16 25);
+  --color-info: oklch(0.58 0.12 245);
+  --color-info-soft: oklch(0.95 0.03 245);
+  --color-info-foreground: oklch(0.42 0.1 245);
+
+  /* Shape */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px oklch(0.24 0.02 250 / 0.05), 0 1px 3px oklch(0.24 0.02 250 / 0.06);
+  --shadow-popover: 0 8px 24px oklch(0.24 0.02 250 / 0.12), 0 2px 6px oklch(0.24 0.02 250 / 0.08);
+  --shadow-dialog: 0 24px 48px oklch(0.24 0.02 250 / 0.18);
+
+  /* Type: Inter for Latin, IBM Plex Sans Arabic for Arabic (loaded by next/font in the locale layout). */
+  --font-sans: var(--font-inter), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: var(--font-plex-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  html[lang="ar"] body {
+    font-family: var(--font-arabic);
+  }
+  *,
+  ::after,
+  ::before {
+    @apply border-border;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+/* Print: used by the report print page (C-11). */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}

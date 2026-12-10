@@ -1,0 +1,101 @@
+{
+  "app": {
+    "name": "Library Management System",
+    "shortName": "LMS",
+    "tagline": "Catalogue, loans, reservations and fines for a single-branch public library."
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "create": "Create",
+    "update": "Save changes",
+    "reset": "Reset",
+    "delete": "Delete",
+    "edit": "Edit",
+    "view": "View",
+    "actions": "Actions",
+    "loading": "Loading…",
+    "search": "Search",
+    "searchPlaceholder": "Search…",
+    "yes": "Yes",
+    "no": "No",
+    "back": "Back",
+    "retry": "Try again",
+    "optional": "Optional",
+    "all": "All",
+    "noResults": "No results found",
+    "somethingWentWrong": "Something went wrong",
+    "networkError": "Could not reach the server. Check your connection and try again.",
+    "saved": "Saved successfully",
+    "clear": "Clear"
+  },
+  "form": {
+    "requiredMark": "required",
+    "unsavedChanges": "You have unsaved changes.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "table": {
+    "empty": "Nothing to show yet",
+    "emptyDescription": "Try changing the search or filters.",
+    "rowActions": "Row actions",
+    "sortAscending": "Sort ascending",
+    "sortDescending": "Sort descending",
+    "loadError": "Could not load the list",
+    "summary": "Showing {from}–{to} of {total}",
+    "filters": "Filters",
+    "clearFilters": "Clear filters"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {page} of {totalPages}",
+    "goToPage": "Go to page {page}",
+    "pageSize": "Rows per page"
+  },
+  "dialog": {
+    "confirmTitle": "Are you sure?",
+    "confirmDescription": "This action cannot be undone easily.",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "toast": {
+    "dismiss": "Dismiss notification",
+    "region": "Notifications"
+  },
+  "select": {
+    "placeholder": "Select an option"
+  },
+  "combobox": {
+    "placeholder": "Select…",
+    "searchPlaceholder": "Type to search…",
+    "empty": "No matches",
+    "clear": "Clear selection",
+    "remove": "Remove {label}",
+    "selectedCount": "{count} selected"
+  },
+  "validation": {
+    "required": "This field is required",
+    "invalid": "This value is not valid",
+    "invalidEmail": "Enter a valid email address",
+    "minLength": "Must be at least {min} characters",
+    "maxLength": "Must be at most {max} characters",
+    "min": "Must be at least {min}",
+    "max": "Must be at most {max}",
+    "integer": "Must be a whole number",
+    "number": "Must be a number",
+    "isbn": "Enter a valid ISBN-10 or ISBN-13",
+    "passwordPolicy": "Use 8–72 characters with at least one letter and one digit",
+    "passwordMismatch": "Passwords do not match",
+    "invalidDate": "Enter a valid date",
+    "dateRange": "The start date must be before the end date",
+    "invalidPhone": "Enter a valid phone number",
+    "selectAtLeastOne": "Select at least one option",
+    "moneyFormat": "Enter an amount with up to 2 decimals",
+    "fineCapBelowRate": "The fine cap must be at least the daily fine rate"
+  }
+}

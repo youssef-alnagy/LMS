@@ -1,0 +1,125 @@
+# Implementation Checklist — Library Management System
+
+> Use after approval. Work top to bottom; phases match `PROJECT_PLAN.md`. Tick items only when
+> verified (command output or manual check), not when code is merely written.
+> **Gate at the end of every phase:** `npm run lint` · `npm run typecheck` · `npm test` · `npm run build` all pass; no `@kira-joo`/`@skil-dev` references; docs updated if reality differs; commit + push.
+
+## Phase 0 — Approval
+- [x] Plan approved by the user (2026-12-10) with corrections C-09…C-12; no open questions
+
+## Phase 1 — Project setup + LMS UI system
+- [x] Scaffold Next.js (App Router, TS strict, `src/`, ESLint) with npm; pin Next 16.x / React 19.x; **no private registry, no `.npmrc`**
+- [x] Public deps only (DECISIONS §4.2); gate check `grep -rE "@kira-joo|@skil-dev" package.json package-lock.json src` → empty
+- [x] Tailwind v4 `globals.css`: LMS `@theme` tokens (palette, radii, shadows, focus ring), Arabic + Latin fonts via `next/font`
+- [x] Prettier, ESLint `no-restricted-imports` (client/server boundary, `@kira-joo/*`, `@skil-dev/*`), `server-only`
+- [x] Vitest config (unit + integration projects, jsdom for components)
+- [x] `docker-compose.yml`: Postgres 16 (`lms`, `lms_test`) + Mailpit
+- [~] `.env.example` with every variable in ARCHITECTURE §14 (placeholders only); `.gitignore` covers `.env*` except the example — *blocked: the agent is not permitted to write `.env*` files; variables are listed in ARCHITECTURE §14 and `src/lib/config/env.ts` has local dev defaults (README will document them)*
+- [x] next-intl: `i18n/routing.ts` (`ar` default, `en`), `request.ts`, `navigation.ts`, `proxy.ts`; `messages/ar.json`, `messages/en.json`
+- [x] UI system adapted from toolkit source (DECISIONS §4.1): `components/ui/*`, `components/forms/fields/*`, `components/forms/custom-form.tsx`, `components/table/*`; all strings via props/translations; logical CSS only
+- [x] `lib/api-client` (Endpoint, requester, ApiError, query/mutation hooks), `lib/money.ts`, `lib/utils.ts`, `types/api.ts`
+- [x] `[locale]/layout.tsx`: `<html lang dir>`, fonts, React Query provider, `DirectionProvider`, confirm-dialog host, toaster
+- [x] Component tests: CustomForm (Zod errors, required mark, server validationErrors mapping), DataTable/Pagination basics
+- [x] Verify: shell renders, `/ar` ↔ `/en` flips direction; select/combobox/dialog correct in RTL
+- [x] Phase gate
+
+## Phase 2 — Database foundation
+- [x] `tsconfig`: `experimentalDecorators`, `emitDecoratorMetadata`; `reflect-metadata` import; `serverExternalPackages: ['typeorm','pg']`
+- [x] `lib/database/naming-strategy.ts` (snake_case), `data-source.ts` (options, `synchronize:false`), `entities.ts`, `database.ts` (`globalThis` singleton + dev re-init guard), `transaction.ts`, `base.service.ts`
+- [x] `src/enums/*` (UserRole, UserStatus, Language, LoanStatus, ReservationStatus, FineStatus, NotificationType, AuditAction)
+- [x] Entities: `users`, `policy_settings`; migration #1 (enums, `pg_trgm`, both tables)
+- [x] Scripts: `db:migration:generate`, `db:migrate`, `db:revert`, `db:seed` (idempotent: policies with SRS defaults, admin from env)
+- [x] Unit tests: BaseService against the test DB (create/find/page/update)
+- [~] Verify: edit an entity file in dev → no "No metadata" error, no second pool (check `pg_stat_activity`) — *re-init guard implemented; manual check moves to Phase 3 (first DB-backed route)*
+- [x] Phase gate
+
+## Phase 3 — HTTP and auth foundation
+- [ ] `lib/http/errors.ts` (AppError hierarchy + codes), `validation.ts` (Zod parse → translated `validationErrors`), `pagination.ts`, `csrf.ts`, `api-handler.ts`
+- [ ] `lib/auth/password.ts` (bcryptjs 12), `jwt.ts` (jose HS256), `session.ts` (cookie set/clear/slide), `current-user.ts` (`getCurrentUser`, `requireUser(roles)`), `roles.ts` (`STAFF_ROLES`)
+- [ ] `lib/email/mailer.ts` (nodemailer; logs and skips when SMTP is unset)
+- [ ] `password_reset_tokens` entity + migration
+- [ ] `auth` feature: schemas, service (login + lockout FR-06/D-31, status checks UC-01 3b, register FR-02, change/forgot/reset FR-04), routes (API_DESIGN §2)
+- [ ] `users` feature: entity already in Phase 2; `PATCH /api/me/profile` (FR-20)
+- [ ] `proxy.ts` protects `/my`, `/staff`, `/admin`, `/profile`; protected layouts call `requireUser`
+- [ ] Pages: login, register, forgot-password, reset-password (built with `CustomForm` from Phase 1)
+- [ ] Tests: wrong password ×5 → 423, correct password during lock → 423, fresh 5 attempts after 15 min (fake clock); `passive` route does not slide the session; PENDING/SUSPENDED/DEACTIVATED → 403 codes; expired token → 401; sliding refresh; CSRF missing → 403; forgot-password does not reveal emails; reset token single-use/expiry
+- [ ] Phase gate
+
+## Phase 4 — App shell and shared UI
+- [ ] `components/layout`: app shell, role-based nav config, language switcher (persists `preferredLanguage` when logged in), user menu, unread-notification badge slot
+- [ ] `components/shared`: status badges (user/loan/reservation/fine), `MoneyText`, `DateText`, `IdText` (Latin digits)
+- [ ] Profile page (phone, language, change password)
+- [ ] Verify: nav per role; client and server validation errors in both languages; FeatureTable paging/search/sort with URL sync; confirm dialog in RTL
+- [ ] Phase gate
+
+## Phase 5 — Catalogue
+- [ ] `categories`: entity, schemas, service (unique name, delete guard), routes (Admin writes, public list), admin page
+- [ ] `authors`: entity, schemas, service, routes (Staff), staff page
+- [ ] `books`: entity + `book_authors`, ISBN normaliser/validator (ISBN-10/13 checksum) + tests, service (create, update incl. copy delta rule D-13, archive guard FR-09, unarchive), search query (trigram indexes, filters, sort, paging), routes, migration with indexes
+- [ ] Staff pages: books list (incl. archived filter), create/edit form (author multi-combobox, category select, language select)
+- [ ] Public pages: catalogue (search, filters, sort, pagination, availability badge), book details (all data + available copies; the Reserve button is added in Phase 7)
+- [ ] Tests: ISBN uniqueness/format, archive blocked with active loan/reservation, copy edit below in-use refused, search by title/author/ISBN/category, archived hidden from public (copy increase → queue promotion is tested in Phase 7 once reservations exist)
+- [ ] Phase gate
+
+## Phase 6 — People
+- [ ] `members`: service + routes (API_DESIGN §5) incl. lookup by ID/email and status transitions; pages: list, create, edit, profile with tabs (current loans, history, reservations, fines)
+- [ ] `users`: Admin list/create staff, role change (audit `ROLE_CHANGED`), activate/deactivate; guards (self, last admin)
+- [ ] Staff dashboard "pending approvals" data available (counts endpoint can come in Phase 9)
+- [ ] Tests: member endpoints reject staff IDs; Librarian cannot reach `/api/users`; role change audited; last admin protected
+- [ ] Phase gate
+
+## Phase 7 — Circulation core
+- [ ] `policies`: entity read service (cached per request); `audit-log`: entity + `auditService.record(manager, …)`
+- [ ] `notifications`: entity + migration; `notificationService.notify` (render in recipient language, insert row in the caller's transaction, queue email for after commit, stamp `email_sent_at`); `lib/email` wired
+- [ ] `loans`: entity + migration; `loan.rules.ts` (due date, issue eligibility, renewal eligibility, overdue days) with unit tests; service: issue (lock book row, consume READY hold), return (fine + hold/release), renew; lookups; routes (API_DESIGN §7)
+- [ ] `fines`: entity + migration; `fine.rules.ts` amount = min(days × rate, cap) with Decimal; creation inside the return transaction
+- [ ] `reservations`: entity + migration (partial unique index); service: create (FR-27, BR-07, BR-09), queue position, cancel (release/promote), `promoteNextOrRelease`; routes (API_DESIGN §8)
+- [ ] Desk pages: Issue (member ID/email → eligibility summary → ISBN → confirm → receipt; offer reservation on `NO_COPY_AVAILABLE`), Return (ISBN or loan number → pick loan → confirm → shows fine / hold result)
+- [ ] Member pages: my loans (renew), my reservations (cancel, queue position), Reserve action on book details
+- [ ] Books: copy increase while a queue exists → promote (D-13); member suspend/deactivate cancels open reservations (D-32)
+- [ ] Integration tests: every 409 code in API_DESIGN §7–8; copy invariant after issue/return/cancel/expire; two concurrent issues of the last copy → exactly one succeeds; concurrent reserve vs return → no PENDING reservation left beside an available copy; READY hold takes precedence on issue; renew blocked when another member reserved; renew resets reminder flag; fine cap applied; zero-amount fine not created; promotion skips non-ACTIVE members
+- [ ] Phase gate
+
+## Phase 8 — Fines, notifications, jobs
+- [ ] Fines: staff list + pay (`collected_by_id`, `paid_at`), Admin waive with reason (audit), member "my fines" with unpaid total
+- [ ] Notifications UI: routes (API_DESIGN §10), bell with unread count (`passive` polling), list, mark read; bilingual email templates finalised
+- [ ] Jobs: `markOverdueLoans`, `sendDueReminders`, `expireReservationHolds`; `lib/jobs/run-maintenance.ts` (advisory lock); `instrumentation.ts` registration; `POST /api/admin/jobs/run` (Admin or `CRON_SECRET`)
+- [ ] Tests: jobs idempotent (run twice → one notification); missed run catches up on due reminders; hold expiry promotes next or releases copy; email failure does not roll back; waive requires Admin + reason
+- [ ] Verify in Mailpit: issue, due-soon, overdue, reservation-ready, fine emails in ar and en
+- [ ] Phase gate
+
+## Phase 9 — Administration and reporting
+- [ ] Policies page (Admin) with validation and audit diff
+- [ ] Audit log page (filters: action, actor, date range)
+- [ ] Reports: four queries + page with date range and tables; Excel export (`exceljs`, RTL sheet for ar); print page + "Save as PDF" button (C-11)
+- [ ] Dashboards: `GET /api/dashboard/staff` + page (today's activity, overdue, pending approvals); `GET /api/dashboard/member` + page
+- [ ] Tests: report date boundaries (inclusive, library timezone), export content-type and Arabic headers, Admin-only access
+- [ ] Verify NFR-08: issue a book in ≤ 5 steps starting from the staff dashboard
+- [ ] Phase gate
+
+## Phase 10 — Hardening and localization QA
+- [ ] No hard-coded UI strings in LMS code (grep for JSX text literals); `ar.json` and `en.json` have identical key sets (test)
+- [ ] RTL audit of every screen; no physical `left/right/ml/mr/pl/pr` utilities in `src/` (lint/grep)
+- [ ] FR-45: dates/numbers per locale; identifiers in Latin digits
+- [ ] Responsive check at 375 / 768 / 1280 px (NFR-07); keyboard navigation, focus rings, labels, contrast (NFR-09)
+- [ ] Security headers (CSP where feasible, `X-Frame-Options`, `Referrer-Policy`, HSTS when https); confirm no secrets/stack traces in responses; no passwords in logs
+- [ ] 404 / error / forbidden pages in both languages
+- [ ] Seed 50,000 books locally → catalogue search < 2 s (NFR-02); `EXPLAIN` shows index use
+- [ ] NFR-01 smoke load test against `next start` (100 concurrent connections on catalogue + book details with an ad-hoc `npx autocannon` run, no new dependency) → p95 < 3 s
+- [ ] NFR-15: manual pass on the current Chrome, Edge, Firefox and Safari
+- [ ] Phase gate
+
+## Phase 11 — Final verification and handover
+- [ ] README: prerequisites (Node LTS, Docker), **no private packages or tokens needed**, `npm install`, `docker compose up`, env setup, migrate, seed (`--demo`), run, test, build, demo accounts, backup/restore commands, project structure, how to add a feature
+- [ ] Docs synced with the implementation (ARCHITECTURE, API_DESIGN, DATABASE_DESIGN, DECISIONS)
+- [ ] Full run from a clean clone following only the README, with an empty npm cache/no `~/.npmrc` scope config (proves no private registry dependency)
+- [ ] Final: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` — output recorded
+- [ ] Walk through every use case UC-01…UC-16 in ar and en with demo data
+- [ ] List any remaining limitations explicitly (e.g. NFR-10/12 depend on hosting)
+
+## Standing rules while implementing
+- Never `any`, `@ts-ignore`, or disabled lint rules to get green. Fix the cause.
+- Server-only code never imported into client components; no server re-exports through barrels.
+- Every mutating route: `apiHandler` with roles + Zod schema; every multi-write operation inside `withTransaction`.
+- New user-facing text goes into both `messages/ar.json` and `messages/en.json`.
+- Never read or use `@skil-dev/*`. `@kira-joo/*` source may be read and adapted into LMS, but never installed, imported, modified or published.
