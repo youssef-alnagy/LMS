@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   // TypeORM and pg must not be bundled (decorator metadata, optional native drivers).
   serverExternalPackages: ["typeorm", "pg"],
+  experimental: {
+    // TypeORM identifies entities by class name; server minification renames every entity
+    // class to the same short name and breaks metadata (CircularRelationsError). See D-36.
+    serverMinification: false,
+  },
   turbopack: {
     rules: {
       "*.css": {
