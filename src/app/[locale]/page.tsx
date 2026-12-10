@@ -1,25 +1,25 @@
-import { BookOpen } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Suspense } from "react";
 import { PublicHeader } from "@/components/layout/public-header";
-import { Card } from "@/components/ui/card";
+import { CatalogueBrowser } from "@/features/books/components/catalogue-browser";
 import { getCurrentUser } from "@/lib/auth/current-user";
 
-export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function CataloguePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, user] = await Promise.all([getTranslations("app"), getCurrentUser()]);
+  const [t, user] = await Promise.all([getTranslations("catalogue"), getCurrentUser()]);
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="bg-background min-h-dvh">
       <PublicHeader user={user} />
-      <main className="mx-auto flex w-full max-w-6xl items-center justify-center px-4 py-16 sm:px-6 lg:px-8">
-        <Card className="flex max-w-lg flex-col items-center gap-4 p-8 text-center">
-          <span className="flex size-14 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <BookOpen className="size-7" aria-hidden />
-          </span>
-          <h1 className="text-2xl font-semibold text-foreground">{t("name")}</h1>
-          <p className="text-muted-foreground">{t("tagline")}</p>
-        </Card>
+      <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="space-y-1 pb-6">
+          <h1 className="text-foreground text-2xl font-semibold tracking-tight">{t("title")}</h1>
+          <p className="text-muted-foreground text-sm">{t("subtitle")}</p>
+        </div>
+        <Suspense>
+          <CatalogueBrowser />
+        </Suspense>
       </main>
     </div>
   );

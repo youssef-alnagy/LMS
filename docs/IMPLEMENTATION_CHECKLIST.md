@@ -53,13 +53,13 @@
 - [x] Phase gate — lint/typecheck/141 tests/build green; production `next start`: 24/24 API checks + signed-in pages (ar RTL, en LTR); D-37 fix
 
 ## Phase 5 — Catalogue
-- [ ] `categories`: entity, schemas, service (unique name, delete guard), routes (Admin writes, public list), admin page
-- [ ] `authors`: entity, schemas, service, routes (Staff), staff page
-- [ ] `books`: entity + `book_authors`, ISBN normaliser/validator (ISBN-10/13 checksum) + tests, service (create, update incl. copy delta rule D-13, archive guard FR-09, unarchive), search query (trigram indexes, filters, sort, paging), routes, migration with indexes
-- [ ] Staff pages: books list (incl. archived filter), create/edit form (author multi-combobox, category select, language select)
-- [ ] Public pages: catalogue (search, filters, sort, pagination, availability badge), book details (all data + available copies; the Reserve button is added in Phase 7)
-- [ ] Tests: ISBN uniqueness/format, archive blocked with active loan/reservation, copy edit below in-use refused, search by title/author/ISBN/category, archived hidden from public (copy increase → queue promotion is tested in Phase 7 once reservations exist)
-- [ ] Phase gate
+- [x] `categories`: entity, schemas, service (unique name, delete guard), routes (Admin writes, public list), admin page
+- [x] `authors`: entity, schemas, service, routes (Staff), staff page
+- [x] `books`: entity + `book_authors`, ISBN normaliser/validator (ISBN-10/13 checksum) + tests, service (create, update incl. copy delta rule D-13, archive guard FR-09, unarchive), search query (trigram indexes, filters, sort, paging), routes, migration with indexes
+- [x] Staff pages: books list (incl. archived filter), create/edit form (author multi-combobox, category select, language select)
+- [x] Public pages: catalogue (search, filters, sort, pagination, availability badge), book details (all data + available copies; the Reserve button is added in Phase 7)
+- [x] Tests: ISBN uniqueness/format, archive blocked with active loan/reservation, copy edit below in-use refused, search by title/author/ISBN/category, archived hidden from public (copy increase → queue promotion is tested in Phase 7 once reservations exist)
+- [x] Phase gate — lint/typecheck/192 tests/build green; production `next start`: auth 24/24 + catalogue API/pages (public, librarian, admin-only redirect)
 
 ## Phase 6 — People
 - [ ] `members`: service + routes (API_DESIGN §5) incl. lookup by ID/email and status transitions; pages: list, create, edit, profile with tabs (current loans, history, reservations, fines)
