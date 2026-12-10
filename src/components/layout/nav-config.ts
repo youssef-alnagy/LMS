@@ -1,0 +1,134 @@
+import {
+  BookCopy,
+  BookOpen,
+  Bell,
+  CalendarClock,
+  FolderTree,
+  History,
+  LayoutDashboard,
+  Library,
+  Receipt,
+  ScrollText,
+  Settings2,
+  UserCircle,
+  Users,
+  UserCog,
+  BarChart3,
+  BookDown,
+  BookUp,
+  PenLine,
+  type LucideIcon,
+} from "lucide-react";
+import { UserRole } from "@/enums";
+
+export type NavSectionId = "main" | "circulation" | "catalogue" | "people" | "administration" | "account";
+
+export interface NavItem {
+  /** Key under the `nav` message namespace. */
+  labelKey: string;
+  /** Locale-less path (the i18n `Link` adds the locale). */
+  href: string;
+  icon: LucideIcon;
+  /** Active only on the exact path (dashboards and the public home); otherwise prefix match. */
+  exact?: boolean;
+}
+
+export interface NavSection {
+  id: NavSectionId;
+  /** Key under `nav.sections`. */
+  labelKey: NavSectionId;
+  items: readonly NavItem[];
+}
+
+const catalogue: NavItem = { labelKey: "catalogue", href: "/", icon: BookOpen, exact: true };
+const profile: NavItem = { labelKey: "profile", href: "/profile", icon: UserCircle };
+
+const memberNav: readonly NavSection[] = [
+  {
+    id: "main",
+    labelKey: "main",
+    items: [{ labelKey: "myDashboard", href: "/my", icon: LayoutDashboard, exact: true }, catalogue],
+  },
+  {
+    id: "account",
+    labelKey: "account",
+    items: [
+      { labelKey: "myLoans", href: "/my/loans", icon: BookCopy },
+      { labelKey: "myReservations", href: "/my/reservations", icon: CalendarClock },
+      { labelKey: "myFines", href: "/my/fines", icon: Receipt },
+      { labelKey: "notifications", href: "/my/notifications", icon: Bell },
+      profile,
+    ],
+  },
+];
+
+const librarianNav: readonly NavSection[] = [
+  {
+    id: "main",
+    labelKey: "main",
+    items: [{ labelKey: "staffDashboard", href: "/staff", icon: LayoutDashboard, exact: true }, catalogue],
+  },
+  {
+    id: "circulation",
+    labelKey: "circulation",
+    items: [
+      { labelKey: "issue", href: "/staff/issue", icon: BookUp },
+      { labelKey: "return", href: "/staff/return", icon: BookDown },
+      { labelKey: "loans", href: "/staff/loans", icon: History },
+      { labelKey: "reservations", href: "/staff/reservations", icon: CalendarClock },
+      { labelKey: "fines", href: "/staff/fines", icon: Receipt },
+    ],
+  },
+  {
+    id: "catalogue",
+    labelKey: "catalogue",
+    items: [
+      { labelKey: "books", href: "/staff/books", icon: Library },
+      { labelKey: "authors", href: "/staff/authors", icon: PenLine },
+    ],
+  },
+  {
+    id: "people",
+    labelKey: "people",
+    items: [{ labelKey: "members", href: "/staff/members", icon: Users }],
+  },
+  { id: "account", labelKey: "account", items: [profile] },
+];
+
+const adminSection: NavSection = {
+  id: "administration",
+  labelKey: "administration",
+  items: [
+    { labelKey: "users", href: "/admin/users", icon: UserCog },
+    { labelKey: "categories", href: "/admin/categories", icon: FolderTree },
+    { labelKey: "policies", href: "/admin/policies", icon: Settings2 },
+    { labelKey: "reports", href: "/admin/reports", icon: BarChart3 },
+    { labelKey: "auditLog", href: "/admin/audit-log", icon: ScrollText },
+  ],
+};
+
+// Admin inherits every Librarian item; the Administration section sits before "My account".
+const adminNav: readonly NavSection[] = [
+  ...librarianNav.filter((section) => section.id !== "account"),
+  adminSection,
+  ...librarianNav.filter((section) => section.id === "account"),
+];
+
+/** Navigation sections for a role. Display only: the server still authorises every page and request. */
+export function navFor(role: UserRole): readonly NavSection[] {
+  switch (role) {
+    case UserRole.ADMIN:
+      return adminNav;
+    case UserRole.LIBRARIAN:
+      return librarianNav;
+    default:
+      return memberNav;
+  }
+}
+
+/** True when `pathname` (locale-less) belongs to the nav item. */
+export function isNavItemActive(item: NavItem, pathname: string): boolean {
+  if (item.exact) return pathname === item.href;
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+}
+

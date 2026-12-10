@@ -23,15 +23,15 @@ afterEach(() => {
   router.refresh.mockReset();
 });
 
-function user(role: "MEMBER" | "LIBRARIAN") {
-  return { id: 1, fullName: "Test User", email: "t@example.com", role, status: "ACTIVE", phone: null };
+function user(role: "MEMBER" | "LIBRARIAN", preferredLanguage: "ar" | "en" = "en") {
+  return { id: 1, fullName: "Test User", email: "t@example.com", role, status: "ACTIVE", phone: null, preferredLanguage };
 }
 
-function stubLogin(role: "MEMBER" | "LIBRARIAN") {
+function stubLogin(role: "MEMBER" | "LIBRARIAN", preferredLanguage: "ar" | "en" = "en") {
   vi.stubGlobal(
     "fetch",
     vi.fn().mockResolvedValue(
-      new Response(JSON.stringify(user(role)), { status: 200, headers: { "Content-Type": "application/json" } }),
+      new Response(JSON.stringify(user(role, preferredLanguage)), { status: 200, headers: { "Content-Type": "application/json" } }),
     ),
   );
 }
@@ -52,14 +52,20 @@ describe("LoginForm", () => {
   it("redirects to a safe next path (dropping a locale prefix) and refreshes", async () => {
     stubLogin("MEMBER");
     await submit("/en/my/loans");
-    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/my/loans"));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/my/loans", { locale: "en" }));
     expect(router.refresh).toHaveBeenCalled();
   });
 
   it("ignores an unsafe next path and uses the role home", async () => {
     stubLogin("LIBRARIAN");
     await submit("//evil.example.com");
-    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/staff"));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/staff", { locale: "en" }));
+  });
+
+  it("navigates in the user's preferred language", async () => {
+    stubLogin("MEMBER", "ar");
+    await submit();
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/my", { locale: "ar" }));
   });
 
   it("shows the translated server error and does not navigate", async () => {

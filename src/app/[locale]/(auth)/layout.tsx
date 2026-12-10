@@ -1,7 +1,7 @@
 import { BookOpen } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Suspense, type ReactNode } from "react";
-import { AuthLanguageSwitch } from "@/features/auth/components/auth-language-switch";
+import type { ReactNode } from "react";
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Link } from "@/i18n/navigation";
 
 export default async function AuthLayout({
@@ -29,9 +29,7 @@ export default async function AuthLayout({
           </span>
           <span className="text-base font-semibold text-foreground">{t("name")}</span>
         </Link>
-        <Suspense fallback={null}>
-          <AuthLanguageSwitch />
-        </Suspense>
+        <LanguageSwitcher />
       </div>
       <div className="w-full max-w-md">{children}</div>
     </main>

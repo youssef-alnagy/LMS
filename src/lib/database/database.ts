@@ -12,35 +12,47 @@ import { buildDataSourceOptions } from "./data-source-options";
 import { entities } from "./entities";
 
 /**
- * One shared DataSource per process (ARCHITECTURE §6). The initialising promise is cached
- * on globalThis so Next.js hot reload / repeated module evaluation never opens a second pool.
+ * DataSources are cached on globalThis, keyed by the entity registry array (ARCHITECTURE §6, D-37).
+ *
+ * TypeORM matches metadata by class identity. A production Next server can load the entity
+ * modules more than once (e.g. one copy for Route Handlers and one for page rendering), and
+ * development hot reload re-evaluates them. Each distinct copy of `entities` therefore gets its
+ * own DataSource; in development, stale copies beyond a small cap are closed so pools don't leak.
  */
-const globalForDb = globalThis as unknown as { __lmsDataSource?: Promise<DataSource> };
+interface CachedDataSource {
+  promise: Promise<DataSource>;
+  lastUsed: number;
+}
+const globalForDb = globalThis as unknown as { __lmsDataSources?: Map<unknown, CachedDataSource> };
+const registry = (globalForDb.__lmsDataSources ??= new Map<unknown, CachedDataSource>());
+const DEV_MAX_DATA_SOURCES = 4;
 
 async function createDataSource(): Promise<DataSource> {
   const dataSource = new DataSource(buildDataSourceOptions(env.databaseUrl));
   return dataSource.initialize();
 }
 
+function evictStale(): void {
+  if (env.isProduction || registry.size <= DEV_MAX_DATA_SOURCES) return;
+  const oldest = [...registry.entries()].sort((a, b) => a[1].lastUsed - b[1].lastUsed)[0];
+  if (!oldest) return;
+  registry.delete(oldest[0]);
+  void oldest[1].promise.then((dataSource) => dataSource.destroy()).catch(() => undefined);
+}
+
 export async function getDataSource(): Promise<DataSource> {
-  let pending = globalForDb.__lmsDataSource;
-  if (!pending) {
-    pending = createDataSource().catch((error: unknown) => {
-      globalForDb.__lmsDataSource = undefined;
+  let cached = registry.get(entities);
+  if (!cached) {
+    const promise = createDataSource().catch((error: unknown) => {
+      registry.delete(entities);
       throw error;
     });
-    globalForDb.__lmsDataSource = pending;
+    cached = { promise, lastUsed: Date.now() };
+    registry.set(entities, cached);
+    evictStale();
   }
-  const dataSource = await pending;
-
-  // Development hot reload re-evaluates entity modules, producing new class identities that the
-  // cached DataSource has no metadata for. Rebuild the DataSource once in that case.
-  if (!env.isProduction && !entities.every((entity) => dataSource.hasMetadata(entity))) {
-    await dataSource.destroy().catch(() => undefined);
-    globalForDb.__lmsDataSource = createDataSource();
-    return globalForDb.__lmsDataSource;
-  }
-  return dataSource;
+  cached.lastUsed = Date.now();
+  return cached.promise;
 }
 
 /** Repository for an entity, bound to the given transaction manager when provided. */
@@ -52,9 +64,9 @@ export async function repo<T extends ObjectLiteral>(
   return (await getDataSource()).getRepository(entity);
 }
 
-/** Closes the shared DataSource (tests / scripts). */
+/** Closes every cached DataSource (tests / scripts). */
 export async function closeDataSource(): Promise<void> {
-  const pending = globalForDb.__lmsDataSource;
-  globalForDb.__lmsDataSource = undefined;
-  if (pending) await (await pending).destroy();
+  const pending = [...registry.values()].map((cached) => cached.promise);
+  registry.clear();
+  await Promise.all(pending.map(async (promise) => (await promise.catch(() => null))?.destroy()));
 }

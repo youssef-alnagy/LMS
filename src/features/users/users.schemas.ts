@@ -7,7 +7,7 @@ export const updateProfileSchema = z
   .object({
     // An omitted phone must stay `undefined` (leave unchanged); `phoneField()` alone would turn it
     // into `null` and silently clear the stored number. "" / null still clear it.
-    phone: z.union([z.undefined(), phoneField()]),
+    phone: z.union([z.undefined(), phoneField()]).optional(),
     preferredLanguage: z.enum(enumValues(Language), { error: "validation.required" }).optional(),
   })
   .strict();

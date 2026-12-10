@@ -194,5 +194,121 @@
       "admin": "المدير",
       "profile": "الملف الشخصي"
     }
+  },
+  "nav": {
+    "sections": {
+      "main": "الرئيسية",
+      "circulation": "الإعارة",
+      "catalogue": "الفهرس",
+      "people": "الأشخاص",
+      "administration": "الإدارة",
+      "account": "حسابي"
+    },
+    "catalogue": "الفهرس",
+    "myDashboard": "لوحتي",
+    "myLoans": "إعاراتي",
+    "myReservations": "حجوزاتي",
+    "myFines": "غراماتي",
+    "notifications": "الإشعارات",
+    "staffDashboard": "لوحة التحكم",
+    "issue": "إعارة كتاب",
+    "return": "إرجاع كتاب",
+    "loans": "الإعارات",
+    "reservations": "الحجوزات",
+    "fines": "الغرامات",
+    "books": "الكتب",
+    "authors": "المؤلفون",
+    "members": "الأعضاء",
+    "users": "حسابات الموظفين",
+    "categories": "التصنيفات",
+    "policies": "سياسات المكتبة",
+    "reports": "التقارير",
+    "auditLog": "سجل التدقيق",
+    "profile": "الملف الشخصي"
+  },
+  "shell": {
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "mainNavigation": "التنقل الرئيسي",
+    "skipToContent": "انتقل إلى المحتوى",
+    "language": "اللغة",
+    "switchLanguage": "تغيير اللغة",
+    "languageName": {
+      "ar": "العربية",
+      "en": "English"
+    },
+    "userMenu": "قائمة الحساب",
+    "signIn": "تسجيل الدخول",
+    "register": "إنشاء حساب",
+    "signOut": "تسجيل الخروج",
+    "comingSoon": "ستتوفر هذه الصفحة قريبًا."
+  },
+  "roles": {
+    "ADMIN": "مدير النظام",
+    "LIBRARIAN": "أمين المكتبة",
+    "MEMBER": "عضو"
+  },
+  "status": {
+    "user": {
+      "PENDING": "بانتظار الموافقة",
+      "ACTIVE": "نشط",
+      "SUSPENDED": "موقوف",
+      "DEACTIVATED": "معطّل"
+    },
+    "loan": {
+      "ACTIVE": "معار",
+      "OVERDUE": "متأخر",
+      "RETURNED": "مُعاد"
+    },
+    "reservation": {
+      "PENDING": "في الانتظار",
+      "READY": "جاهز للاستلام",
+      "FULFILLED": "تم التسليم",
+      "CANCELLED": "ملغى",
+      "EXPIRED": "منتهي"
+    },
+    "fine": {
+      "UNPAID": "غير مدفوعة",
+      "PAID": "مدفوعة",
+      "WAIVED": "معفاة"
+    },
+    "book": {
+      "available": "متاح",
+      "unavailable": "غير متاح",
+      "archived": "مؤرشف"
+    }
+  },
+  "format": {
+    "currency": "ج.م",
+    "notSet": "—"
+  },
+  "languages": {
+    "ar": "العربية",
+    "en": "الإنجليزية"
+  },
+  "profile": {
+    "title": "ملفي الشخصي",
+    "description": "بيانات حسابك وتفضيلاتك.",
+    "accountSection": "الحساب",
+    "preferencesSection": "التواصل والتفضيلات",
+    "passwordSection": "تغيير كلمة المرور",
+    "passwordHint": "استخدم من 8 إلى 72 حرفًا تتضمن حرفًا ورقمًا على الأقل.",
+    "fullName": "الاسم الكامل",
+    "email": "البريد الإلكتروني",
+    "memberId": "رقم العضوية",
+    "role": "الدور",
+    "status": "الحالة",
+    "memberSince": "عضو منذ",
+    "phone": "الهاتف",
+    "preferredLanguage": "اللغة المفضلة",
+    "preferredLanguageHint": "تُستخدم للواجهة والإشعارات ورسائل البريد.",
+    "readOnlyHint": "لتغيير اسمك أو بريدك الإلكتروني يرجى التواصل مع موظفي المكتبة.",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة",
+    "confirmPassword": "تأكيد كلمة المرور الجديدة",
+    "saveProfile": "حفظ التغييرات",
+    "changePassword": "تغيير كلمة المرور",
+    "profileSaved": "تم تحديث ملفك الشخصي.",
+    "passwordChanged": "تم تغيير كلمة المرور."
   }
 }

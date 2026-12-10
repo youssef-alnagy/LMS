@@ -1,6 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { STAFF_ROLES } from "@/enums";
+import { AppShell } from "@/components/layout/app-shell";
 import { requirePageUser } from "@/lib/auth/page-guard";
 
 export default async function StaffLayout({
@@ -12,6 +13,6 @@ export default async function StaffLayout({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requirePageUser(locale, STAFF_ROLES, "/staff");
-  return children;
+  const user = await requirePageUser(locale, STAFF_ROLES, "/staff");
+  return <AppShell user={user}>{children}</AppShell>;
 }

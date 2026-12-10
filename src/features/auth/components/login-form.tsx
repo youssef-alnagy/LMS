@@ -38,7 +38,10 @@ export function LoginForm({ next }: { next?: string | null }) {
         onSuccess={(user) => {
           queryClient.clear();
           const safe = safeReturnPath(next);
-          router.replace(safe ? withoutLocalePrefix(safe) : homePathFor(user.role));
+          // Continue in the user's saved language, whatever language the login page was in.
+          router.replace(safe ? withoutLocalePrefix(safe) : homePathFor(user.role), {
+            locale: user.preferredLanguage,
+          });
           router.refresh();
         }}
       />

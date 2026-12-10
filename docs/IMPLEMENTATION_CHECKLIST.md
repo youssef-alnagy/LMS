@@ -46,11 +46,11 @@
 - [x] Phase gate — lint/typecheck/111 tests/build green. Production runtime verified with `next start` after D-36 (24/24 API checks).
 
 ## Phase 4 — App shell and shared UI
-- [ ] `components/layout`: app shell, role-based nav config, language switcher (persists `preferredLanguage` when logged in), user menu, unread-notification badge slot
-- [ ] `components/shared`: status badges (user/loan/reservation/fine), `MoneyText`, `DateText`, `IdText` (Latin digits)
-- [ ] Profile page (phone, language, change password)
-- [ ] Verify: nav per role; client and server validation errors in both languages; FeatureTable paging/search/sort with URL sync; confirm dialog in RTL
-- [ ] Phase gate
+- [x] `components/layout`: app shell, role-based nav config, language switcher (persists `preferredLanguage` when logged in), user menu, unread-notification badge slot
+- [x] `components/shared`: status badges (user/loan/reservation/fine), `MoneyText`, `DateText`, `IdText` (Latin digits)
+- [x] Profile page (phone, language, change password)
+- [x] Verify: nav per role (unit test + curl as admin; member/staff redirects); validation messages translated client+server (CustomForm + apiHandler tests); FeatureTable URL sync and confirm-in-RTL covered by Phase 1 component tests — visual browser check pending
+- [x] Phase gate — lint/typecheck/141 tests/build green; production `next start`: 24/24 API checks + signed-in pages (ar RTL, en LTR); D-37 fix
 
 ## Phase 5 — Catalogue
 - [ ] `categories`: entity, schemas, service (unique name, delete guard), routes (Admin writes, public list), admin page

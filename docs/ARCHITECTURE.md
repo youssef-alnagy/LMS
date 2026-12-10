@@ -164,7 +164,7 @@ Errors are thrown from services as typed `AppError` subclasses (`NotFoundError`,
 
 ## 6. Database access (TypeORM)
 
-- **One DataSource**: `lib/database/database.ts` exports `getDataSource()`, which caches the initialising promise on `globalThis` so Next.js hot reload and repeated module evaluation never open a second pool.
+- **DataSource cache**: `lib/database/database.ts` exports `getDataSource()`, which caches one initialised DataSource per loaded copy of the entity registry on `globalThis` (D-37). A production server holds two (Route Handlers and page rendering); development hot reload closes stale copies so pools never leak.
 - **Entity registry**: `lib/database/entities.ts` lists every feature entity explicitly. Glob patterns do not work once Next bundles the code.
 - **Next.js/TypeORM specifics** (validated in Phase 1 before features are built):
   - `tsconfig`: `experimentalDecorators` + `emitDecoratorMetadata`; `reflect-metadata` imported once in `data-source.ts`.

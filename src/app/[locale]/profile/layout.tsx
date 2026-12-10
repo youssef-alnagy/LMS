@@ -1,5 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
+import { AppShell } from "@/components/layout/app-shell";
 import { requirePageUser } from "@/lib/auth/page-guard";
 
 export default async function ProfileLayout({
@@ -11,6 +12,6 @@ export default async function ProfileLayout({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requirePageUser(locale, undefined, "/profile");
-  return children;
+  const user = await requirePageUser(locale, undefined, "/profile");
+  return <AppShell user={user}>{children}</AppShell>;
 }
