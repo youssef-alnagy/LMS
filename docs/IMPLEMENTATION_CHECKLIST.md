@@ -62,14 +62,14 @@
 - [x] Phase gate — lint/typecheck/192 tests/build green; production `next start`: auth 24/24 + catalogue API/pages (public, librarian, admin-only redirect)
 
 ## Phase 6 — People
-- [ ] `members`: service + routes (API_DESIGN §5) incl. lookup by ID/email and status transitions; pages: list, create, edit, profile with tabs (current loans, history, reservations, fines)
-- [ ] `users`: Admin list/create staff, role change (audit `ROLE_CHANGED`), activate/deactivate; guards (self, last admin)
-- [ ] Staff dashboard "pending approvals" data available (counts endpoint can come in Phase 9)
-- [ ] Tests: member endpoints reject staff IDs; Librarian cannot reach `/api/users`; role change audited; last admin protected
-- [ ] Phase gate
+- [x] `members`: service + routes (API_DESIGN §5) incl. lookup by ID/email and status transitions; pages: list, create, edit, profile with tabs (current loans, history, reservations, fines)
+- [x] `users`: Admin list/create staff, role change (audit `ROLE_CHANGED`), activate/deactivate; guards (self, last admin)
+- [x] Staff dashboard "pending approvals" data available: `GET /api/members?status=PENDING` and `/staff/members?status=PENDING` (counts endpoint in Phase 9)
+- [x] Tests: member endpoints reject staff IDs; Librarian cannot reach `/api/users`; role change audited; last admin protected
+- [x] Phase gate — lint/typecheck/250 tests/build green; production `next start`: auth 24/24 + people API/pages per role (librarian 403 on /api/users, member 403 on /api/members, page redirects)
 
 ## Phase 7 — Circulation core
-- [ ] `policies`: entity read service (cached per request); `audit-log`: entity + `auditService.record(manager, …)`
+- [ ] `policies`: entity read service (cached per request); `audit-log`: entity + `auditLogService.record(manager, …)` *(done early in Phase 6, D-39)*
 - [ ] `notifications`: entity + migration; `notificationService.notify` (render in recipient language, insert row in the caller's transaction, queue email for after commit, stamp `email_sent_at`); `lib/email` wired
 - [ ] `loans`: entity + migration; `loan.rules.ts` (due date, issue eligibility, renewal eligibility, overdue days) with unit tests; service: issue (lock book row, consume READY hold), return (fine + hold/release), renew; lookups; routes (API_DESIGN §7)
 - [ ] `fines`: entity + migration; `fine.rules.ts` amount = min(days × rate, cap) with Decimal; creation inside the return transaction

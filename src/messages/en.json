@@ -125,7 +125,12 @@
     "BOOK_NOT_FOUND": "Book not found.",
     "ISBN_TAKEN": "A book with this ISBN already exists.",
     "COPIES_BELOW_IN_USE": "The number of copies cannot be lower than the copies currently on loan or on hold ({inUse}).",
-    "BOOK_HAS_ACTIVE_LOANS_OR_RESERVATIONS": "This book has active loans or reservations and cannot be archived."
+    "BOOK_HAS_ACTIVE_LOANS_OR_RESERVATIONS": "This book has active loans or reservations and cannot be archived.",
+    "MEMBER_NOT_FOUND": "No member found with this ID or email.",
+    "INVALID_STATUS_TRANSITION": "This status change is not allowed.",
+    "CANNOT_CHANGE_OWN_ROLE": "You cannot change your own role.",
+    "CANNOT_DEACTIVATE_SELF": "You cannot deactivate your own account.",
+    "LAST_ADMIN": "At least one active administrator must remain."
   },
   "emails": {
     "greeting": "Hello {name},",
@@ -227,7 +232,7 @@
     "books": "Books",
     "authors": "Authors",
     "members": "Members",
-    "users": "Staff accounts",
+    "users": "Users & roles",
     "categories": "Categories",
     "policies": "Library policies",
     "reports": "Reports",
@@ -474,5 +479,155 @@
       "name": "Name",
       "description": "Description"
     }
+  },
+  "members": {
+    "listDescription": "Register, approve and manage library members.",
+    "new": "New member",
+    "newTitle": "Add a member",
+    "newDescription": "Register a member at the desk. The account is active immediately.",
+    "editTitle": "Edit member",
+    "editDescription": "Update this member's contact details.",
+    "view": "View profile",
+    "edit": "Edit",
+    "created": "The member was added.",
+    "updated": "The member was updated.",
+    "searchPlaceholder": "Search by name, email or member ID…",
+    "emptyTitle": "No members found",
+    "emptyDescription": "Add a member or change the search and filters.",
+    "loadError": "Could not load this member",
+    "notFoundTitle": "Member not found",
+    "notFoundDescription": "This member does not exist or was removed.",
+    "backToList": "Back to members",
+    "filters": {
+      "status": "Status"
+    },
+    "columns": {
+      "id": "Member ID",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "status": "Status",
+      "activeLoans": "Active loans",
+      "unpaidFines": "Unpaid fines",
+      "joined": "Joined"
+    },
+    "form": {
+      "fullName": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "preferredLanguage": "Preferred language",
+      "preferredLanguageHint": "Used for the interface, notifications and emails.",
+      "password": "Initial password",
+      "passwordHint": "Use 8–72 characters with at least one letter and one digit. Share it with the member in person."
+    },
+    "statusActions": {
+      "approve": {
+        "label": "Approve",
+        "title": "Approve this member?",
+        "description": "{name} will be able to sign in, borrow and reserve books.",
+        "confirm": "Approve",
+        "success": "The member was approved."
+      },
+      "reject": {
+        "label": "Reject",
+        "title": "Reject this registration?",
+        "description": "{name}'s registration will be rejected and the account deactivated. You can reactivate it later.",
+        "confirm": "Reject",
+        "success": "The registration was rejected."
+      },
+      "suspend": {
+        "label": "Suspend",
+        "title": "Suspend this member?",
+        "description": "{name} will not be able to sign in or borrow books, and all open reservations will be cancelled.",
+        "confirm": "Suspend",
+        "success": "The member was suspended."
+      },
+      "reactivate": {
+        "label": "Reactivate",
+        "title": "Reactivate this member?",
+        "description": "{name} will be able to sign in and borrow books again.",
+        "confirm": "Reactivate",
+        "success": "The member was reactivated."
+      },
+      "deactivate": {
+        "label": "Deactivate",
+        "title": "Deactivate this member?",
+        "description": "{name}'s account will be closed and all open reservations will be cancelled. You can reactivate it later.",
+        "confirm": "Deactivate",
+        "success": "The member was deactivated."
+      }
+    },
+    "profile": {
+      "contact": "Contact details",
+      "memberId": "Member ID",
+      "email": "Email",
+      "phone": "Phone",
+      "language": "Preferred language",
+      "joined": "Member since",
+      "summary": {
+        "activeLoans": "Active loans",
+        "unpaidFines": "Unpaid fines",
+        "reservations": "Reservations",
+        "reservationsValue": "{pending} waiting · {ready} ready"
+      },
+      "tabs": {
+        "label": "Member records",
+        "currentLoans": "Current loans",
+        "loanHistory": "Loan history",
+        "reservations": "Reservations",
+        "fines": "Fines",
+        "comingSoonTitle": "Not available yet",
+        "comingSoonDescription": "This list will appear here once loans, reservations and fines are enabled."
+      }
+    }
+  },
+  "staffAccounts": {
+    "listDescription": "Manage all user accounts: create staff accounts, change roles and activate or deactivate accounts.",
+    "new": "New staff account",
+    "newTitle": "Add a staff account",
+    "newDescription": "The account is active immediately and can sign in with the initial password.",
+    "searchPlaceholder": "Search by name or email…",
+    "emptyTitle": "No accounts found",
+    "emptyDescription": "Add a staff account or change the search and filters.",
+    "created": "The account was created.",
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "created": "Created"
+    },
+    "filters": {
+      "role": "Role",
+      "status": "Status"
+    },
+    "form": {
+      "fullName": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "preferredLanguage": "Preferred language",
+      "role": "Role",
+      "rolePlaceholder": "Select a role",
+      "password": "Initial password",
+      "passwordHint": "Use 8–72 characters with at least one letter and one digit."
+    },
+    "changeRole": "Change role",
+    "changeRoleTitle": "Change role",
+    "changeRoleDescription": "Choose the new role for {name}.",
+    "changeRoleSubmit": "Continue",
+    "changeRoleConfirmTitle": "Change this account's role?",
+    "changeRoleConfirmDescription": "{name} will change from {from} to {to}. Their permissions apply from the next request.",
+    "changeRoleConfirm": "Change role",
+    "roleChanged": "The role was changed.",
+    "activate": "Activate",
+    "activateTitle": "Activate this account?",
+    "activateDescription": "{name} will be able to sign in again.",
+    "activateConfirm": "Activate",
+    "activated": "The account was activated.",
+    "deactivate": "Deactivate",
+    "deactivateTitle": "Deactivate this account?",
+    "deactivateDescription": "{name} will no longer be able to sign in. You can activate the account again later.",
+    "deactivateConfirm": "Deactivate",
+    "deactivated": "The account was deactivated."
   }
 }

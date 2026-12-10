@@ -1,7 +1,11 @@
 import "server-only";
 import type { DeepPartial, EntityManager } from "typeorm";
+import type { Language, UserRole, UserStatus } from "@/enums";
+import { hashPassword } from "@/lib/auth/password";
 import { BaseService } from "@/lib/database/base.service";
 import { repo } from "@/lib/database/database";
+import { isUniqueViolation } from "@/lib/database/search";
+import { ConflictError } from "@/lib/http/errors";
 import type { UpdateProfileBody } from "../users.schemas";
 import type { UserProfile } from "../users.types";
 import { toUserProfile } from "./user.mapper";
@@ -13,6 +17,17 @@ interface FindByEmailOptions {
   withPassword?: boolean;
   /** `SELECT … FOR UPDATE`; requires `manager` inside a transaction. */
   lock?: boolean;
+}
+
+/** Fields of an account created by staff (members by Librarians, staff by Admins; D-04). */
+export interface NewAccount {
+  fullName: string;
+  email: string;
+  phone?: string | null;
+  preferredLanguage: Language;
+  password: string;
+  role: UserRole;
+  status: UserStatus;
 }
 
 class UsersService extends BaseService<User> {
@@ -54,6 +69,36 @@ class UsersService extends BaseService<User> {
     manager?: EntityManager,
   ): Promise<void> {
     await (await repo(User, manager)).update({ id }, state);
+  }
+
+  /** 409 EMAIL_TAKEN when another user (not `exceptId`) already has this (lower-cased) email. */
+  async assertEmailFree(email: string, manager: EntityManager, exceptId?: number): Promise<void> {
+    const query = manager.getRepository(User).createQueryBuilder("u").where("u.email = :email", { email });
+    if (exceptId !== undefined) query.andWhere("u.id <> :exceptId", { exceptId });
+    if ((await query.getCount()) > 0) throw new ConflictError("EMAIL_TAKEN");
+  }
+
+  /** Creates an account with a bcrypt-hashed password (pre-check plus the unique index for races). */
+  async createAccount(input: NewAccount, manager: EntityManager): Promise<User> {
+    await this.assertEmailFree(input.email, manager);
+    const passwordHash = await hashPassword(input.password);
+    const users = manager.getRepository(User);
+    try {
+      return await users.save(
+        users.create({
+          fullName: input.fullName,
+          email: input.email,
+          passwordHash,
+          phone: input.phone ?? null,
+          role: input.role,
+          status: input.status,
+          preferredLanguage: input.preferredLanguage,
+        }),
+      );
+    } catch (error) {
+      if (isUniqueViolation(error)) throw new ConflictError("EMAIL_TAKEN");
+      throw error;
+    }
   }
 }
 

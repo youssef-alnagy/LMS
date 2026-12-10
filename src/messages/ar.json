@@ -125,7 +125,12 @@
     "BOOK_NOT_FOUND": "الكتاب غير موجود.",
     "ISBN_TAKEN": "يوجد كتاب بهذا الرقم الدولي (ISBN) بالفعل.",
     "COPIES_BELOW_IN_USE": "لا يمكن أن يقل عدد النسخ عن النسخ المعارة أو المحجوزة حاليًا ({inUse}).",
-    "BOOK_HAS_ACTIVE_LOANS_OR_RESERVATIONS": "لا يمكن أرشفة هذا الكتاب لوجود إعارات أو حجوزات نشطة عليه."
+    "BOOK_HAS_ACTIVE_LOANS_OR_RESERVATIONS": "لا يمكن أرشفة هذا الكتاب لوجود إعارات أو حجوزات نشطة عليه.",
+    "MEMBER_NOT_FOUND": "لا يوجد عضو بهذا الرقم أو البريد الإلكتروني.",
+    "INVALID_STATUS_TRANSITION": "تغيير الحالة هذا غير مسموح.",
+    "CANNOT_CHANGE_OWN_ROLE": "لا يمكنك تغيير دورك بنفسك.",
+    "CANNOT_DEACTIVATE_SELF": "لا يمكنك تعطيل حسابك بنفسك.",
+    "LAST_ADMIN": "يجب أن يبقى مدير نظام نشط واحد على الأقل."
   },
   "emails": {
     "greeting": "مرحبًا {name}،",
@@ -227,7 +232,7 @@
     "books": "الكتب",
     "authors": "المؤلفون",
     "members": "الأعضاء",
-    "users": "حسابات الموظفين",
+    "users": "المستخدمون والأدوار",
     "categories": "التصنيفات",
     "policies": "سياسات المكتبة",
     "reports": "التقارير",
@@ -474,5 +479,155 @@
       "name": "الاسم",
       "description": "الوصف"
     }
+  },
+  "members": {
+    "listDescription": "تسجيل الأعضاء واعتمادهم وإدارة حساباتهم.",
+    "new": "عضو جديد",
+    "newTitle": "إضافة عضو",
+    "newDescription": "سجّل العضو من مكتب الاستقبال. يكون الحساب فعّالًا فورًا.",
+    "editTitle": "تعديل العضو",
+    "editDescription": "حدّث بيانات التواصل الخاصة بهذا العضو.",
+    "view": "عرض الملف",
+    "edit": "تعديل",
+    "created": "تمت إضافة العضو.",
+    "updated": "تم تحديث بيانات العضو.",
+    "searchPlaceholder": "ابحث بالاسم أو البريد أو رقم العضوية…",
+    "emptyTitle": "لا يوجد أعضاء",
+    "emptyDescription": "أضف عضوًا أو غيّر البحث والتصفية.",
+    "loadError": "تعذّر تحميل بيانات هذا العضو",
+    "notFoundTitle": "العضو غير موجود",
+    "notFoundDescription": "هذا العضو غير موجود أو تمت إزالته.",
+    "backToList": "العودة إلى الأعضاء",
+    "filters": {
+      "status": "الحالة"
+    },
+    "columns": {
+      "id": "رقم العضوية",
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "phone": "الهاتف",
+      "status": "الحالة",
+      "activeLoans": "الإعارات الحالية",
+      "unpaidFines": "الغرامات غير المسددة",
+      "joined": "تاريخ الانضمام"
+    },
+    "form": {
+      "fullName": "الاسم الكامل",
+      "email": "البريد الإلكتروني",
+      "phone": "الهاتف",
+      "preferredLanguage": "اللغة المفضلة",
+      "preferredLanguageHint": "تُستخدم للواجهة والإشعارات والرسائل الإلكترونية.",
+      "password": "كلمة المرور المبدئية",
+      "passwordHint": "استخدم من 8 إلى 72 حرفًا تشمل حرفًا ورقمًا على الأقل. سلّمها للعضو مباشرة."
+    },
+    "statusActions": {
+      "approve": {
+        "label": "اعتماد",
+        "title": "اعتماد هذا العضو؟",
+        "description": "سيتمكن {name} من تسجيل الدخول واستعارة الكتب وحجزها.",
+        "confirm": "اعتماد",
+        "success": "تم اعتماد العضو."
+      },
+      "reject": {
+        "label": "رفض",
+        "title": "رفض هذا التسجيل؟",
+        "description": "سيتم رفض تسجيل {name} وتعطيل الحساب. يمكنك إعادة تفعيله لاحقًا.",
+        "confirm": "رفض",
+        "success": "تم رفض التسجيل."
+      },
+      "suspend": {
+        "label": "إيقاف مؤقت",
+        "title": "إيقاف هذا العضو مؤقتًا؟",
+        "description": "لن يتمكن {name} من تسجيل الدخول أو استعارة الكتب، وسيتم إلغاء جميع الحجوزات المفتوحة.",
+        "confirm": "إيقاف مؤقت",
+        "success": "تم إيقاف العضو مؤقتًا."
+      },
+      "reactivate": {
+        "label": "إعادة التفعيل",
+        "title": "إعادة تفعيل هذا العضو؟",
+        "description": "سيتمكن {name} من تسجيل الدخول واستعارة الكتب مرة أخرى.",
+        "confirm": "إعادة التفعيل",
+        "success": "تمت إعادة تفعيل العضو."
+      },
+      "deactivate": {
+        "label": "تعطيل",
+        "title": "تعطيل هذا العضو؟",
+        "description": "سيتم إغلاق حساب {name} وإلغاء جميع الحجوزات المفتوحة. يمكنك إعادة تفعيله لاحقًا.",
+        "confirm": "تعطيل",
+        "success": "تم تعطيل العضو."
+      }
+    },
+    "profile": {
+      "contact": "بيانات التواصل",
+      "memberId": "رقم العضوية",
+      "email": "البريد الإلكتروني",
+      "phone": "الهاتف",
+      "language": "اللغة المفضلة",
+      "joined": "عضو منذ",
+      "summary": {
+        "activeLoans": "الإعارات الحالية",
+        "unpaidFines": "الغرامات غير المسددة",
+        "reservations": "الحجوزات",
+        "reservationsValue": "{pending} في الانتظار · {ready} جاهز"
+      },
+      "tabs": {
+        "label": "سجلات العضو",
+        "currentLoans": "الإعارات الحالية",
+        "loanHistory": "سجل الإعارات",
+        "reservations": "الحجوزات",
+        "fines": "الغرامات",
+        "comingSoonTitle": "غير متاح بعد",
+        "comingSoonDescription": "ستظهر هذه القائمة هنا بعد تفعيل الإعارات والحجوزات والغرامات."
+      }
+    }
+  },
+  "staffAccounts": {
+    "listDescription": "إدارة جميع حسابات المستخدمين: إنشاء حسابات الموظفين وتغيير الأدوار وتفعيل الحسابات أو تعطيلها.",
+    "new": "حساب موظف جديد",
+    "newTitle": "إضافة حساب موظف",
+    "newDescription": "يكون الحساب فعّالًا فورًا ويمكن تسجيل الدخول به بكلمة المرور المبدئية.",
+    "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني…",
+    "emptyTitle": "لا توجد حسابات",
+    "emptyDescription": "أضف حساب موظف أو غيّر البحث والتصفية.",
+    "created": "تم إنشاء الحساب.",
+    "columns": {
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "role": "الدور",
+      "status": "الحالة",
+      "created": "تاريخ الإنشاء"
+    },
+    "filters": {
+      "role": "الدور",
+      "status": "الحالة"
+    },
+    "form": {
+      "fullName": "الاسم الكامل",
+      "email": "البريد الإلكتروني",
+      "phone": "الهاتف",
+      "preferredLanguage": "اللغة المفضلة",
+      "role": "الدور",
+      "rolePlaceholder": "اختر الدور",
+      "password": "كلمة المرور المبدئية",
+      "passwordHint": "استخدم من 8 إلى 72 حرفًا تشمل حرفًا ورقمًا على الأقل."
+    },
+    "changeRole": "تغيير الدور",
+    "changeRoleTitle": "تغيير الدور",
+    "changeRoleDescription": "اختر الدور الجديد لـ {name}.",
+    "changeRoleSubmit": "متابعة",
+    "changeRoleConfirmTitle": "تغيير دور هذا الحساب؟",
+    "changeRoleConfirmDescription": "سيتغير دور {name} من {from} إلى {to}. تسري الصلاحيات الجديدة من الطلب التالي.",
+    "changeRoleConfirm": "تغيير الدور",
+    "roleChanged": "تم تغيير الدور.",
+    "activate": "تفعيل",
+    "activateTitle": "تفعيل هذا الحساب؟",
+    "activateDescription": "سيتمكن {name} من تسجيل الدخول مرة أخرى.",
+    "activateConfirm": "تفعيل",
+    "activated": "تم تفعيل الحساب.",
+    "deactivate": "تعطيل",
+    "deactivateTitle": "تعطيل هذا الحساب؟",
+    "deactivateDescription": "لن يتمكن {name} من تسجيل الدخول. يمكنك إعادة تفعيل الحساب لاحقًا.",
+    "deactivateConfirm": "تعطيل",
+    "deactivated": "تم تعطيل الحساب."
   }
 }

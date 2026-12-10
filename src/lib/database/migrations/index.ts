@@ -3,5 +3,6 @@ import { InitialSchema1796933600463 } from "./1796933600463-InitialSchema";
 import { AddPasswordResetTokens1796934127771 } from "./1796934127771-AddPasswordResetTokens";
 import { AddCatalogue1796935824875 } from "./1796935824875-AddCatalogue";
 import { CategoryNameCaseInsensitive1796936900000 } from "./1796936900000-CategoryNameCaseInsensitive";
+import { AddAuditLogs1796936446844 } from "./1796936446844-AddAuditLogs";
 
-export const migrations = [InitialSchema1796933600463, AddPasswordResetTokens1796934127771, AddCatalogue1796935824875, CategoryNameCaseInsensitive1796936900000];
+export const migrations = [InitialSchema1796933600463, AddPasswordResetTokens1796934127771, AddCatalogue1796935824875, CategoryNameCaseInsensitive1796936900000, AddAuditLogs1796936446844];

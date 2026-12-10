@@ -16,8 +16,8 @@ type PasswordFormInput = {
 /** A wrong current password returns as a server validation error on `currentPassword`. */
 export function ChangePasswordForm() {
   const t = useTranslations("profile");
-  const tCommon = useTranslations("common");
-  const revealLabels = { show: tCommon("showPassword"), hide: tCommon("hidePassword") };
+  const tForm = useTranslations("form");
+  const revealLabels = { show: tForm("showPassword"), hide: tForm("hidePassword") };
 
   const fields: FieldConfig<PasswordFormInput>[] = [
     {

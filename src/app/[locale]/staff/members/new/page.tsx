@@ -1,0 +1,19 @@
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { PageHeader } from "@/components/ui/page-header";
+import { STAFF_ROLES } from "@/enums";
+import { MemberForm } from "@/features/members/components/member-form";
+import { requirePageUser } from "@/lib/auth/page-guard";
+
+export default async function NewMemberPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  await requirePageUser(locale, STAFF_ROLES, "/staff/members/new");
+  const t = await getTranslations("members");
+
+  return (
+    <>
+      <PageHeader title={t("newTitle")} description={t("newDescription")} />
+      <MemberForm />
+    </>
+  );
+}

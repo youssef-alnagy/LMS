@@ -14,3 +14,9 @@ execFileSync(
   { stdio: "inherit" },
 );
 console.log("\nNow add the new class to src/lib/database/migrations/index.ts.");
+console.log(
+  "Review the SQL and REMOVE known drift the generator always emits (D-35): DROP/CREATE of\n" +
+    "idx_users_full_name_trgm, idx_books_title_trgm, idx_authors_name_trgm, idx_books_catalogue,\n" +
+    "uq_categories_name_ci, policy_settings SET DEFAULT changes, and the book_authors author_id\n" +
+    "FK flip from RESTRICT to CASCADE. Keep only the changes you intended.",
+);
