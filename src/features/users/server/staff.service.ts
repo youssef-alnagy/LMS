@@ -22,7 +22,9 @@ async function lockUser(id: number, manager: EntityManager): Promise<User> {
   const user = await manager
     .getRepository(User)
     .createQueryBuilder("u")
-    .setLock("pessimistic_write")
+    // NO KEY UPDATE: serialises status changes but, unlike FOR UPDATE, does not block the
+    // key-share lock a concurrent loan/fine insert takes on the user row (books → users deadlock).
+    .setLock("for_no_key_update")
     .where("u.id = :id", { id })
     .getOne();
   if (!user) throw new NotFoundError("USER_NOT_FOUND");
@@ -125,7 +127,7 @@ class StaffService {
     if (targetId === actorId && body.status === UserStatus.DEACTIVATED) {
       throw new ConflictError("CANNOT_DEACTIVATE_SELF");
     }
-    return withTransaction(async ({ manager }) => {
+    return withTransaction(async ({ manager, afterCommit }) => {
       const activeAdmins = await lockActiveAdminIds(manager);
       const target = await lockUser(targetId, manager);
       if (target.status === body.status) return toUserProfile(target);
@@ -141,7 +143,7 @@ class StaffService {
       target.status = body.status;
       const saved = await manager.getRepository(User).save(target);
       if (target.role === UserRole.MEMBER && body.status === UserStatus.DEACTIVATED) {
-        await cancelOpenReservations(targetId, manager);
+        await cancelOpenReservations(targetId, manager, afterCommit);
       }
       return toUserProfile(saved);
     });

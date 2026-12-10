@@ -2,6 +2,7 @@ import "server-only";
 import type { EntityManager } from "typeorm";
 import { STAFF_ROLES, type UserRole } from "@/enums";
 import { Author } from "@/features/authors/server/author.entity";
+import { reservationsService } from "@/features/reservations/server/reservations.service";
 import { Category } from "@/features/categories/server/category.entity";
 import { toPage } from "@/lib/database/base.service";
 import { getDataSource } from "@/lib/database/database";
@@ -99,9 +100,10 @@ class BooksService {
    * `availableCopies` by the same delta and is refused below the in-use count (loans + holds).
    */
   async updateBook(id: number, body: UpdateBookBody): Promise<BookDetails> {
-    return withTransaction(async ({ manager }) => {
+    return withTransaction(async ({ manager, afterCommit }) => {
       const book = await this.lockBook(id, manager);
       const patch: Partial<Book> = {};
+      let copiesAdded = 0;
 
       if (body.title !== undefined) patch.title = body.title;
       if (body.publisher !== undefined) patch.publisher = body.publisher;
@@ -128,11 +130,10 @@ class BooksService {
         if (body.totalCopies < inUse) throw new ConflictError("COPIES_BELOW_IN_USE", { inUse });
         const delta = body.totalCopies - book.totalCopies;
         patch.totalCopies = body.totalCopies;
-        patch.availableCopies = book.availableCopies + delta;
-        // Phase 7: offer added copies to the reservation queue (D-13). For `delta > 0`, each added
-        // copy must first go through reservationsService.promoteNextOrRelease(bookId, manager)
-        // (FIFO, FR-28), which converts it to a READY hold instead of leaving it available while
-        // members wait. Keep it inside this transaction, after the row update below.
+        // Removed copies come out of the available ones. Added copies are NOT made available here:
+        // they are offered to the reservation queue first (D-13), after the row update below.
+        if (delta < 0) patch.availableCopies = book.availableCopies + delta;
+        else copiesAdded = delta;
       }
 
       try {
@@ -141,6 +142,7 @@ class BooksService {
         if (isUniqueViolation(error)) throw new ConflictError("ISBN_TAKEN");
         throw error;
       }
+      if (copiesAdded > 0) await reservationsService.releaseCopies(manager, afterCommit, id, copiesAdded);
       return this.loadDetails({ id }, manager);
     });
   }
@@ -172,15 +174,9 @@ class BooksService {
     });
   }
 
-  /**
-   * Number of members waiting for the book (PENDING reservations; D-33 `queueLength`, FR-09 guard).
-   * Phase 7: count `reservations` with status PENDING for `bookId` (wire it through the
-   * reservations service); reservations do not exist yet, so nobody is waiting.
-   */
+  /** Members waiting for the book (PENDING reservations): `queueLength` and the FR-09 archive guard. */
   async countWaiting(bookId: number, manager?: EntityManager): Promise<number> {
-    void bookId;
-    void manager;
-    return 0;
+    return reservationsService.countPending(bookId, manager);
   }
 
   // --- internals -----------------------------------------------------------------------------

@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { MemberLoansTable } from "@/features/loans/components/member-loans-table";
+import { MemberReservationsTable } from "@/features/reservations/components/member-reservations-table";
 
 const TABS = ["currentLoans", "loanHistory", "reservations", "fines"] as const;
 
@@ -12,10 +14,10 @@ function ComingSoonPanel() {
 }
 
 /**
- * Member record tabs. The lists arrive with their features, so each tab is a placeholder for now;
- * every `// Phase N:` marker is where the FeatureTable (with `query={{ ... }}` for this member) goes.
+ * Member record tabs (staff view): loans and reservations come from the circulation feature (Phase 7);
+ * the fines list arrives with Phase 8 and stays a placeholder until then.
  */
-export function MemberRecordsTabs() {
+export function MemberRecordsTabs({ memberId }: { memberId: number }) {
   const t = useTranslations("members.profile.tabs");
   return (
     <Tabs defaultValue="currentLoans">
@@ -29,16 +31,13 @@ export function MemberRecordsTabs() {
         </TabsList>
       </div>
       <TabsContent value="currentLoans">
-        {/* Phase 7: FeatureTable over membersApi loans (scope=current) — GET /api/members/:id/loans. */}
-        <ComingSoonPanel />
+        <MemberLoansTable memberId={memberId} scope="current" />
       </TabsContent>
       <TabsContent value="loanHistory">
-        {/* Phase 7: FeatureTable over membersApi loans (scope=history) — GET /api/members/:id/loans. */}
-        <ComingSoonPanel />
+        <MemberLoansTable memberId={memberId} scope="history" />
       </TabsContent>
       <TabsContent value="reservations">
-        {/* Phase 7: FeatureTable over member reservations — GET /api/members/:id/reservations. */}
-        <ComingSoonPanel />
+        <MemberReservationsTable memberId={memberId} />
       </TabsContent>
       <TabsContent value="fines">
         {/* Phase 8: FeatureTable over member fines — GET /api/members/:id/fines. */}

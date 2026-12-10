@@ -46,7 +46,7 @@ export default async function BookDetailsPage({ params }: Props) {
     <div className="bg-background min-h-dvh">
       <PublicHeader user={user} />
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        <BookDetailsView book={book} />
+        <BookDetailsView book={book} viewerRole={user?.role ?? null} />
       </main>
     </div>
   );

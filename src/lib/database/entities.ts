@@ -7,7 +7,11 @@ import { Author } from "@/features/authors/server/author.entity";
 import { PasswordResetToken } from "@/features/auth/server/password-reset-token.entity";
 import { Book } from "@/features/books/server/book.entity";
 import { Category } from "@/features/categories/server/category.entity";
+import { Fine } from "@/features/fines/server/fine.entity";
+import { Loan } from "@/features/loans/server/loan.entity";
+import { Notification } from "@/features/notifications/server/notification.entity";
 import { PolicySettings } from "@/features/policies/server/policy-settings.entity";
+import { Reservation } from "@/features/reservations/server/reservation.entity";
 import { User } from "@/features/users/server/user.entity";
 
-export const entities = [User, PolicySettings, PasswordResetToken, Category, Author, Book, AuditLog];
+export const entities = [User, PolicySettings, PasswordResetToken, Category, Author, Book, AuditLog, Loan, Reservation, Fine, Notification];

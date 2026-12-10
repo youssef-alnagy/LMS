@@ -1,4 +1,26 @@
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Suspense } from "react";
+import { PageHeader } from "@/components/ui/page-header";
 import { UserRole } from "@/enums";
-import { placeholderPage } from "@/app/[locale]/_placeholder-page";
+import { MyReservationsView } from "@/features/reservations/components/my-reservations-view";
+import { requirePageUser } from "@/lib/auth/page-guard";
 
-export default placeholderPage({ titleKey: "myReservations", roles: [UserRole.MEMBER], returnTo: "/my/reservations" });
+export default async function MyReservationsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  await requirePageUser(locale, [UserRole.MEMBER], "/my/reservations");
+  const t = await getTranslations("reservations.my");
+
+  return (
+    <>
+      <PageHeader title={t("title")} description={t("description")} />
+      <Suspense>
+        <MyReservationsView />
+      </Suspense>
+    </>
+  );
+}

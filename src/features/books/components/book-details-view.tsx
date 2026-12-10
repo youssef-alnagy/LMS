@@ -8,6 +8,8 @@ import { BookAvailabilityBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { UserRole } from "@/enums";
+import { ReserveBookAction } from "@/features/reservations/components/reserve-book-action";
 import { Link } from "@/i18n/navigation";
 import type { BookDetails } from "../books.types";
 import { useBookLanguageLabel } from "../hooks/use-book-language-options";
@@ -33,8 +35,17 @@ function BackLink() {
   );
 }
 
-/** Public book details (FR-15): all data, copy counts, availability and the reservation queue length. */
-export function BookDetailsView({ book }: { book: BookDetails }) {
+/**
+ * Public book details (FR-15): all data, copy counts, availability and the reservation queue length,
+ * plus the Reserve action for members (FR-27). `viewerRole` is null for visitors.
+ */
+export function BookDetailsView({
+  book,
+  viewerRole = null,
+}: {
+  book: BookDetails;
+  viewerRole?: UserRole | null;
+}) {
   const t = useTranslations("books.details");
   const format = useFormatter();
   const languageLabel = useBookLanguageLabel();
@@ -87,8 +98,9 @@ export function BookDetailsView({ book }: { book: BookDetails }) {
                   </p>
                 ) : null}
               </div>
-              {/* PHASE 7 SLOT: the "Reserve" button (FR-27) is rendered here. */}
-              <div data-slot="reserve-action" />
+              <div data-slot="reserve-action">
+                <ReserveBookAction book={book} viewerRole={viewerRole} />
+              </div>
             </CardContent>
           </Card>
 

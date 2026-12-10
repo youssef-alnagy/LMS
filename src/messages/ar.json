@@ -130,7 +130,24 @@
     "INVALID_STATUS_TRANSITION": "تغيير الحالة هذا غير مسموح.",
     "CANNOT_CHANGE_OWN_ROLE": "لا يمكنك تغيير دورك بنفسك.",
     "CANNOT_DEACTIVATE_SELF": "لا يمكنك تعطيل حسابك بنفسك.",
-    "LAST_ADMIN": "يجب أن يبقى مدير نظام نشط واحد على الأقل."
+    "LAST_ADMIN": "يجب أن يبقى مدير نظام نشط واحد على الأقل.",
+    "MEMBER_NOT_ACTIVE": "حساب هذا العضو غير نشط.",
+    "LOAN_LIMIT_REACHED": "وصل هذا العضو إلى الحد الأقصى للإعارات النشطة ({max}).",
+    "MEMBER_HAS_UNPAID_FINES": "لدى هذا العضو غرامات غير مدفوعة ({unpaidTotal} ج.م). يجب سدادها أولًا.",
+    "BOOK_ARCHIVED": "هذا الكتاب مؤرشف ولا يمكن إعارته أو حجزه.",
+    "NO_COPY_AVAILABLE": "لا توجد نسخة متاحة من هذا الكتاب. يمكنك حجزه للعضو بدلًا من ذلك.",
+    "NO_ACTIVE_LOAN": "لم يتم العثور على إعارة نشطة لهذا الرقم الدولي أو رقم الإعارة.",
+    "LOAN_NOT_FOUND": "الإعارة غير موجودة.",
+    "LOAN_NOT_ACTIVE": "هذه الإعارة مغلقة بالفعل.",
+    "LOAN_OVERDUE": "لا يمكن تجديد الإعارات المتأخرة. يرجى إرجاع الكتاب.",
+    "RENEWAL_LIMIT_REACHED": "وصلت هذه الإعارة إلى الحد الأقصى لعدد مرات التجديد ({max}).",
+    "BOOK_RESERVED_BY_OTHER": "قام عضو آخر بحجز هذا الكتاب، لذا لا يمكن تجديد الإعارة.",
+    "BOOK_AVAILABLE": "يتوفر من هذا الكتاب نسخة متاحة. استعره من المكتب بدلًا من حجزه.",
+    "ALREADY_RESERVED": "لديك حجز قائم لهذا الكتاب بالفعل.",
+    "ALREADY_ON_LOAN": "هذا الكتاب معار لهذا العضو بالفعل.",
+    "RESERVATION_NOT_FOUND": "الحجز غير موجود.",
+    "RESERVATION_NOT_CANCELLABLE": "لم يعد بالإمكان إلغاء هذا الحجز.",
+    "MEMBER_ID_REQUIRED": "اختر العضو الذي سيتم الحجز له."
   },
   "emails": {
     "greeting": "مرحبًا {name}،",
@@ -432,7 +449,18 @@
       "notFoundTitle": "الكتاب غير موجود",
       "notFoundDescription": "هذا الكتاب غير موجود أو لم يعد ضمن الفهرس.",
       "noDescription": "لم تتم إضافة وصف بعد.",
-      "unknown": "غير محدد"
+      "unknown": "غير محدد",
+      "reserve": {
+        "button": "حجز الكتاب",
+        "title": "حجز هذا الكتاب؟",
+        "description": "ستنضم إلى قائمة الانتظار لكتاب «{title}». سنُشعرك عندما تصبح النسخة جاهزة للاستلام.",
+        "confirm": "حجز",
+        "success": "تم الحجز. ترتيبك في قائمة الانتظار: {position}.",
+        "reservedLabel": "تم الحجز — ترتيبك في قائمة الانتظار: {position}.",
+        "signIn": "سجّل الدخول لحجز الكتاب",
+        "unavailableHint": "جميع النسخ معارة حاليًا. احجز الكتاب لتنضم إلى قائمة الانتظار.",
+        "availableHint": "توجد نسخة متاحة. يمكنك استعارته من مكتب المكتبة."
+      }
     }
   },
   "authors": {
@@ -629,5 +657,212 @@
     "deactivateDescription": "لن يتمكن {name} من تسجيل الدخول. يمكنك إعادة تفعيل الحساب لاحقًا.",
     "deactivateConfirm": "تعطيل",
     "deactivated": "تم تعطيل الحساب."
+  },
+  "notifications": {
+    "templates": {
+      "LOAN_ISSUED": "استعرت «{title}». يرجى إرجاعه بحلول {dueDate}.",
+      "LOAN_DUE_SOON": "موعد إرجاع «{title}» هو {dueDate}. جدّد الإعارة أو أرجع الكتاب في الموعد لتجنب الغرامة.",
+      "LOAN_OVERDUE": "كان موعد إرجاع «{title}» في {dueDate} وهو الآن متأخر. يرجى إرجاعه في أقرب وقت.",
+      "RESERVATION_READY": "«{title}» جاهز للاستلام، وهو محجوز لك حتى {expiresAt}.",
+      "FINE_CREATED": "أُضيفت غرامة قدرها {amount} ج.م لإرجاع «{title}» متأخرًا {days} يوم."
+    },
+    "subjects": {
+      "LOAN_ISSUED": "تمت إعارة كتاب",
+      "LOAN_DUE_SOON": "موعد إرجاع كتاب قريب",
+      "LOAN_OVERDUE": "كتاب متأخر",
+      "RESERVATION_READY": "حجزك جاهز",
+      "FINE_CREATED": "غرامة جديدة"
+    },
+    "fineReason": "أُرجع متأخرًا {days} يوم",
+    "viewInApp": "افتح في تطبيق المكتبة"
+  },
+  "circulation": {
+    "issue": {
+      "title": "إعارة كتاب",
+      "description": "ابحث عن العضو، امسح رقم ISBN ثم أكّد الإعارة. ثلاث خطوات فقط.",
+      "member": {
+        "title": "١. البحث عن العضو",
+        "label": "رقم العضو أو البريد الإلكتروني",
+        "placeholder": "مثال: 1042 أو name@example.com",
+        "submit": "بحث عن العضو",
+        "change": "تغيير العضو"
+      },
+      "eligibility": {
+        "title": "العضو",
+        "id": "رقم العضو",
+        "activeLoans": "الإعارات الحالية",
+        "activeLoansValue": "{count} من {max}",
+        "unpaidFines": "الغرامات غير المسددة",
+        "holds": "جاهزة للاستلام",
+        "holdsHint": "هذه الكتب محجوزة لهذا العضو.",
+        "holdExpires": "محجوز حتى {date}",
+        "issueHeld": "إعارة هذا الكتاب"
+      },
+      "blocked": {
+        "notActive": "لا يمكن إعارة الكتب إلا للأعضاء ذوي الحسابات النشطة.",
+        "limit": "لدى هذا العضو {count} من {max} إعارات نشطة وقد بلغ الحد الأقصى.",
+        "fines": "على هذا العضو غرامات غير مسددة بقيمة {amount}. يجب سدادها قبل الاستعارة."
+      },
+      "isbn": {
+        "title": "٢. امسح رقم ISBN أو أدخله",
+        "label": "رقم ISBN",
+        "placeholder": "امسح الباركود أو اكتب رقم ISBN",
+        "submit": "متابعة"
+      },
+      "confirm": {
+        "title": "٣. تأكيد الإعارة",
+        "book": "الكتاب",
+        "member": "العضو",
+        "availability": "التوفر",
+        "copies": "{available} من {total} متاحة",
+        "heldNote": "هذا الكتاب محجوز للعضو وسيتم إعارته من حجزه.",
+        "archived": "هذا الكتاب مؤرشف ولا يمكن إعارته.",
+        "submit": "إعارة الكتاب",
+        "changeBook": "تغيير الكتاب"
+      },
+      "noCopy": {
+        "title": "لا توجد نسخة متاحة",
+        "description": "جميع نسخ هذا الكتاب معارة حاليًا. يمكنك حجزه لهذا العضو بدلًا من ذلك.",
+        "reserve": "حجز الكتاب لهذا العضو",
+        "reserved": "تم الحجز للعضو. ترتيبه في قائمة الانتظار: {position}."
+      },
+      "receipt": {
+        "title": "تمت الإعارة",
+        "loanNumber": "رقم الإعارة",
+        "book": "الكتاب",
+        "member": "العضو",
+        "issueDate": "تاريخ الإعارة",
+        "dueDate": "تاريخ الإرجاع",
+        "another": "إعارة كتاب آخر",
+        "newMember": "عضو جديد"
+      }
+    },
+    "return": {
+      "title": "إرجاع كتاب",
+      "description": "امسح رقم ISBN أو أدخل رقم الإعارة.",
+      "lookup": {
+        "label": "رقم ISBN أو رقم الإعارة",
+        "placeholder": "امسح الباركود أو اكتب رقم الإعارة",
+        "submit": "بحث عن الإعارة"
+      },
+      "pick": {
+        "title": "اختر الإعارة المراد إرجاعها",
+        "description": "عدة نسخ من هذا الكتاب معارة حاليًا. اختر النسخة التي يتم إرجاعها.",
+        "single": "تم العثور على الإعارة"
+      },
+      "loan": {
+        "loanNumber": "رقم الإعارة",
+        "member": "العضو",
+        "dueDate": "تاريخ الإرجاع",
+        "issueDate": "تاريخ الإعارة",
+        "book": "الكتاب"
+      },
+      "confirmTitle": "إرجاع هذا الكتاب؟",
+      "confirmDescription": "«{title}» المستعار بواسطة {member}، موعد إرجاعه {dueDate}.",
+      "confirmLabel": "إرجاع الكتاب",
+      "action": "إرجاع",
+      "result": {
+        "title": "تم إرجاع الكتاب",
+        "returnedOn": "تاريخ الإرجاع",
+        "lateness": "{count, plural, =0 {أُرجع في الموعد} one {أُرجع متأخرًا يومًا واحدًا} two {أُرجع متأخرًا يومين} few {أُرجع متأخرًا # أيام} many {أُرجع متأخرًا # يومًا} other {أُرجع متأخرًا # يوم}}",
+        "fine": "تم إنشاء غرامة",
+        "noFine": "لم تُفرض أي غرامة.",
+        "held": "محجوز للحجز: {member} حتى {date}.",
+        "shelf": "عادت النسخة إلى الرف.",
+        "another": "إرجاع كتاب آخر"
+      }
+    }
+  },
+  "loans": {
+    "columns": {
+      "loanNumber": "رقم الإعارة",
+      "book": "الكتاب",
+      "member": "العضو",
+      "issueDate": "تاريخ الإعارة",
+      "dueDate": "تاريخ الاستحقاق",
+      "returnDate": "تاريخ الإرجاع",
+      "status": "الحالة",
+      "renewals": "التجديدات"
+    },
+    "filters": {
+      "status": "الحالة"
+    },
+    "searchPlaceholder": "ابحث بالعنوان أو ISBN أو العضو أو رقم الإعارة",
+    "emptyTitle": "لا توجد إعارات",
+    "emptyDescription": "ستظهر الإعارات هنا بعد إعارة الكتب.",
+    "overdueBy": "{count, plural, =0 {متأخرة} one {متأخرة يومًا واحدًا} two {متأخرة يومين} few {متأخرة # أيام} many {متأخرة # يومًا} other {متأخرة # يوم}}",
+    "return": "إرجاع الكتاب",
+    "returnTitle": "إرجاع هذا الكتاب؟",
+    "returnDescription": "سيتم تسجيل «{title}» المستعار بواسطة {member} على أنه مُرجَع.",
+    "returnConfirm": "إرجاع الكتاب",
+    "returned": "تم إرجاع «{title}».",
+    "returnedWithFine": "تم إرجاع «{title}» متأخرًا وفُرضت غرامة بقيمة {amount}.",
+    "renew": "تجديد",
+    "renewTitle": "تجديد هذه الإعارة؟",
+    "renewDescription": "موعد إرجاع «{title}» هو {dueDate}. سيؤدي التجديد إلى تمديد الموعد بمدة الإعارة المعتادة.",
+    "renewConfirm": "تجديد",
+    "renewed": "تم التجديد. موعد الإرجاع الجديد هو {date}.",
+    "my": {
+      "title": "إعاراتي",
+      "description": "الكتب التي استعرتها. جدّد الكتاب قبل موعد إرجاعه.",
+      "tabsLabel": "قوائم الإعارات",
+      "current": "الإعارات الحالية",
+      "history": "سجل الإعارات",
+      "emptyCurrentTitle": "ليست لديك كتب معارة",
+      "emptyCurrentDescription": "استعر كتابًا من مكتب المكتبة وسيظهر هنا.",
+      "emptyHistoryTitle": "لا يوجد سجل إعارات بعد",
+      "emptyHistoryDescription": "ستظهر هنا الكتب التي أرجعتها."
+    },
+    "staff": {
+      "title": "الإعارات",
+      "description": "جميع إعارات المكتبة. يمكنك الإرجاع أو التجديد من قائمة الصف."
+    },
+    "member": {
+      "emptyCurrent": "لا توجد كتب معارة",
+      "emptyCurrentDescription": "ليس لدى هذا العضو إعارات نشطة.",
+      "emptyHistory": "لا يوجد سجل إعارات",
+      "emptyHistoryDescription": "لم يرجع هذا العضو أي كتب بعد."
+    }
+  },
+  "reservations": {
+    "columns": {
+      "book": "الكتاب",
+      "member": "العضو",
+      "reservedAt": "تاريخ الحجز",
+      "status": "الحالة",
+      "queue": "الترتيب في الانتظار",
+      "expiresAt": "ينتهي الحجز"
+    },
+    "queuePosition": "#{position}",
+    "readyPickup": "جاهز — يُستلم قبل {date}",
+    "searchPlaceholder": "ابحث في الحجوزات",
+    "emptyTitle": "لا توجد حجوزات",
+    "emptyDescription": "ستظهر الحجوزات هنا عندما يحجز الأعضاء الكتب.",
+    "staff": {
+      "title": "الحجوزات",
+      "description": "الكتب المحجوزة عند المكتب للأعضاء وقائمة الانتظار.",
+      "tabsLabel": "عروض الحجوزات",
+      "ready": "جاهزة للاستلام",
+      "waiting": "في الانتظار",
+      "all": "الكل",
+      "emptyReadyTitle": "لا توجد كتب بانتظار الاستلام",
+      "emptyReadyDescription": "ستظهر هنا الكتب المحجوزة عند إرجاع نسخة محجوزة."
+    },
+    "my": {
+      "title": "حجوزاتي",
+      "description": "الكتب التي تنتظرها. سنُشعرك عندما تصبح النسخة جاهزة.",
+      "emptyTitle": "ليست لديك حجوزات",
+      "emptyDescription": "عندما يكون الكتاب غير متاح يمكنك حجزه من صفحته.",
+      "filterStatus": "الحالة"
+    },
+    "cancel": "إلغاء الحجز",
+    "cancelTitle": "إلغاء هذا الحجز؟",
+    "cancelDescription": "ستفقد مكانك في قائمة الانتظار لكتاب «{title}».",
+    "cancelConfirm": "إلغاء الحجز",
+    "cancelled": "تم إلغاء الحجز.",
+    "member": {
+      "emptyTitle": "لا توجد حجوزات",
+      "emptyDescription": "ليس لدى هذا العضو أي حجوزات."
+    }
   }
 }

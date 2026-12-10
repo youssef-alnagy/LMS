@@ -168,7 +168,7 @@ export function MemberProfileView({ id }: { id: number }) {
           </CardContent>
         </Card>
 
-        <MemberRecordsTabs />
+        <MemberRecordsTabs memberId={member.id} />
       </div>
     </>
   );

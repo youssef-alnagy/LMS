@@ -130,7 +130,24 @@
     "INVALID_STATUS_TRANSITION": "This status change is not allowed.",
     "CANNOT_CHANGE_OWN_ROLE": "You cannot change your own role.",
     "CANNOT_DEACTIVATE_SELF": "You cannot deactivate your own account.",
-    "LAST_ADMIN": "At least one active administrator must remain."
+    "LAST_ADMIN": "At least one active administrator must remain.",
+    "MEMBER_NOT_ACTIVE": "This member's account is not active.",
+    "LOAN_LIMIT_REACHED": "This member has reached the maximum number of active loans ({max}).",
+    "MEMBER_HAS_UNPAID_FINES": "This member has unpaid fines ({unpaidTotal} EGP). They must be paid first.",
+    "BOOK_ARCHIVED": "This book is archived and cannot be borrowed or reserved.",
+    "NO_COPY_AVAILABLE": "No copy of this book is available. You can reserve it for the member instead.",
+    "NO_ACTIVE_LOAN": "No active loan was found for this ISBN or loan number.",
+    "LOAN_NOT_FOUND": "Loan not found.",
+    "LOAN_NOT_ACTIVE": "This loan is already closed.",
+    "LOAN_OVERDUE": "Overdue loans cannot be renewed. Please return the book.",
+    "RENEWAL_LIMIT_REACHED": "This loan has reached the maximum number of renewals ({max}).",
+    "BOOK_RESERVED_BY_OTHER": "Another member has reserved this book, so the loan cannot be renewed.",
+    "BOOK_AVAILABLE": "This book has an available copy. Borrow it at the desk instead of reserving.",
+    "ALREADY_RESERVED": "You already have an open reservation for this book.",
+    "ALREADY_ON_LOAN": "This book is already on loan to this member.",
+    "RESERVATION_NOT_FOUND": "Reservation not found.",
+    "RESERVATION_NOT_CANCELLABLE": "This reservation can no longer be cancelled.",
+    "MEMBER_ID_REQUIRED": "Select the member to reserve for."
   },
   "emails": {
     "greeting": "Hello {name},",
@@ -432,7 +449,18 @@
       "notFoundTitle": "Book not found",
       "notFoundDescription": "This book does not exist or is no longer in the catalogue.",
       "noDescription": "No description has been added yet.",
-      "unknown": "Not specified"
+      "unknown": "Not specified",
+      "reserve": {
+        "button": "Reserve",
+        "title": "Reserve this book?",
+        "description": "You will join the waiting queue for “{title}”. We will notify you when a copy is ready for pickup.",
+        "confirm": "Reserve",
+        "success": "Reserved. Your queue position is {position}.",
+        "reservedLabel": "Reserved — your queue position is {position}.",
+        "signIn": "Sign in to reserve",
+        "unavailableHint": "All copies are on loan. Reserve it to join the waiting queue.",
+        "availableHint": "A copy is available. Borrow it at the library desk."
+      }
     }
   },
   "authors": {
@@ -629,5 +657,212 @@
     "deactivateDescription": "{name} will no longer be able to sign in. You can activate the account again later.",
     "deactivateConfirm": "Deactivate",
     "deactivated": "The account was deactivated."
+  },
+  "notifications": {
+    "templates": {
+      "LOAN_ISSUED": "You borrowed “{title}”. Please return it by {dueDate}.",
+      "LOAN_DUE_SOON": "“{title}” is due on {dueDate}. Renew it or return it on time to avoid a fine.",
+      "LOAN_OVERDUE": "“{title}” was due on {dueDate} and is now overdue. Please return it as soon as possible.",
+      "RESERVATION_READY": "“{title}” is ready for pickup. It is held for you until {expiresAt}.",
+      "FINE_CREATED": "A fine of {amount} EGP was added for returning “{title}” {days} days late."
+    },
+    "subjects": {
+      "LOAN_ISSUED": "Book borrowed",
+      "LOAN_DUE_SOON": "Book due soon",
+      "LOAN_OVERDUE": "Book overdue",
+      "RESERVATION_READY": "Your reservation is ready",
+      "FINE_CREATED": "New fine"
+    },
+    "fineReason": "Returned {days} days late",
+    "viewInApp": "Open in the library app"
+  },
+  "circulation": {
+    "issue": {
+      "title": "Issue a book",
+      "description": "Find the member, scan the ISBN and confirm. Three steps.",
+      "member": {
+        "title": "1. Find the member",
+        "label": "Member ID or email",
+        "placeholder": "e.g. 1042 or name@example.com",
+        "submit": "Find member",
+        "change": "Change member"
+      },
+      "eligibility": {
+        "title": "Member",
+        "id": "Member ID",
+        "activeLoans": "Active loans",
+        "activeLoansValue": "{count} of {max}",
+        "unpaidFines": "Unpaid fines",
+        "holds": "Ready for pickup",
+        "holdsHint": "These books are being held for this member.",
+        "holdExpires": "held until {date}",
+        "issueHeld": "Issue this book"
+      },
+      "blocked": {
+        "notActive": "Only active members can borrow books.",
+        "limit": "This member already has {count} of {max} active loans. The limit has been reached.",
+        "fines": "This member has unpaid fines of {amount}. They must be paid before borrowing."
+      },
+      "isbn": {
+        "title": "2. Scan or enter the ISBN",
+        "label": "ISBN",
+        "placeholder": "Scan the barcode or type the ISBN",
+        "submit": "Continue"
+      },
+      "confirm": {
+        "title": "3. Confirm the loan",
+        "book": "Book",
+        "member": "Member",
+        "availability": "Availability",
+        "copies": "{available} of {total} available",
+        "heldNote": "This book is held for the member and will be issued from their reservation.",
+        "archived": "This book is archived and cannot be borrowed.",
+        "submit": "Issue book",
+        "changeBook": "Change book"
+      },
+      "noCopy": {
+        "title": "No copy is available",
+        "description": "All copies of this book are on loan. You can reserve it for this member instead.",
+        "reserve": "Reserve for this member",
+        "reserved": "Reserved for the member. Queue position: {position}."
+      },
+      "receipt": {
+        "title": "Book issued",
+        "loanNumber": "Loan number",
+        "book": "Book",
+        "member": "Member",
+        "issueDate": "Issue date",
+        "dueDate": "Due date",
+        "another": "Issue another",
+        "newMember": "New member"
+      }
+    },
+    "return": {
+      "title": "Return a book",
+      "description": "Scan the ISBN or enter the loan number.",
+      "lookup": {
+        "label": "ISBN or loan number",
+        "placeholder": "Scan the barcode or type the loan number",
+        "submit": "Find loan"
+      },
+      "pick": {
+        "title": "Choose the loan to return",
+        "description": "Several copies of this book are on loan. Pick the one being returned.",
+        "single": "Loan found"
+      },
+      "loan": {
+        "loanNumber": "Loan number",
+        "member": "Member",
+        "dueDate": "Due date",
+        "issueDate": "Issue date",
+        "book": "Book"
+      },
+      "confirmTitle": "Return this book?",
+      "confirmDescription": "“{title}” borrowed by {member}, due {dueDate}.",
+      "confirmLabel": "Return book",
+      "action": "Return",
+      "result": {
+        "title": "Book returned",
+        "returnedOn": "Returned on",
+        "lateness": "{count, plural, =0 {Returned on time} one {Returned # day late} other {Returned # days late}}",
+        "fine": "Fine created",
+        "noFine": "No fine was charged.",
+        "held": "Held for reservation: {member} until {date}.",
+        "shelf": "The copy is back on the shelf.",
+        "another": "Return another"
+      }
+    }
+  },
+  "loans": {
+    "columns": {
+      "loanNumber": "Loan no.",
+      "book": "Book",
+      "member": "Member",
+      "issueDate": "Issued",
+      "dueDate": "Due",
+      "returnDate": "Returned",
+      "status": "Status",
+      "renewals": "Renewals"
+    },
+    "filters": {
+      "status": "Status"
+    },
+    "searchPlaceholder": "Search by title, ISBN, member or loan number",
+    "emptyTitle": "No loans found",
+    "emptyDescription": "Loans will appear here once books are issued.",
+    "overdueBy": "{count, plural, one {# day overdue} other {# days overdue}}",
+    "return": "Return book",
+    "returnTitle": "Return this book?",
+    "returnDescription": "“{title}” borrowed by {member} will be marked as returned.",
+    "returnConfirm": "Return book",
+    "returned": "“{title}” was returned.",
+    "returnedWithFine": "“{title}” was returned late. A fine of {amount} was charged.",
+    "renew": "Renew",
+    "renewTitle": "Renew this loan?",
+    "renewDescription": "“{title}” is due on {dueDate}. Renewing extends the due date by the standard loan period.",
+    "renewConfirm": "Renew",
+    "renewed": "Renewed. The new due date is {date}.",
+    "my": {
+      "title": "My loans",
+      "description": "Books you have borrowed. Renew a book before its due date.",
+      "tabsLabel": "Loan lists",
+      "current": "Current loans",
+      "history": "Loan history",
+      "emptyCurrentTitle": "You have no books on loan",
+      "emptyCurrentDescription": "Borrow a book at the library desk and it will show up here.",
+      "emptyHistoryTitle": "No loan history yet",
+      "emptyHistoryDescription": "Books you have returned will be listed here."
+    },
+    "staff": {
+      "title": "Loans",
+      "description": "Every loan in the library. Return or renew from the row menu."
+    },
+    "member": {
+      "emptyCurrent": "No books on loan",
+      "emptyCurrentDescription": "This member has no active loans.",
+      "emptyHistory": "No loan history",
+      "emptyHistoryDescription": "This member has not returned any books yet."
+    }
+  },
+  "reservations": {
+    "columns": {
+      "book": "Book",
+      "member": "Member",
+      "reservedAt": "Reserved on",
+      "status": "Status",
+      "queue": "Queue position",
+      "expiresAt": "Hold expires"
+    },
+    "queuePosition": "#{position}",
+    "readyPickup": "Ready — pick up by {date}",
+    "searchPlaceholder": "Search reservations",
+    "emptyTitle": "No reservations found",
+    "emptyDescription": "Reservations will appear here once members reserve books.",
+    "staff": {
+      "title": "Reservations",
+      "description": "Books held at the desk for members, and the waiting queue.",
+      "tabsLabel": "Reservation views",
+      "ready": "Ready for pickup",
+      "waiting": "Waiting",
+      "all": "All",
+      "emptyReadyTitle": "Nothing is waiting at the desk",
+      "emptyReadyDescription": "Held books will be listed here when a returned copy is reserved."
+    },
+    "my": {
+      "title": "My reservations",
+      "description": "Books you are waiting for. We will notify you when a copy is ready.",
+      "emptyTitle": "You have no reservations",
+      "emptyDescription": "When a book is unavailable you can reserve it from its page.",
+      "filterStatus": "Status"
+    },
+    "cancel": "Cancel reservation",
+    "cancelTitle": "Cancel this reservation?",
+    "cancelDescription": "You will lose your place in the queue for “{title}”.",
+    "cancelConfirm": "Cancel reservation",
+    "cancelled": "The reservation was cancelled.",
+    "member": {
+      "emptyTitle": "No reservations",
+      "emptyDescription": "This member has no reservations."
+    }
   }
 }

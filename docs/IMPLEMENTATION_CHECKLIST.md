@@ -69,16 +69,16 @@
 - [x] Phase gate — lint/typecheck/250 tests/build green; production `next start`: auth 24/24 + people API/pages per role (librarian 403 on /api/users, member 403 on /api/members, page redirects)
 
 ## Phase 7 — Circulation core
-- [ ] `policies`: entity read service (cached per request); `audit-log`: entity + `auditLogService.record(manager, …)` *(done early in Phase 6, D-39)*
-- [ ] `notifications`: entity + migration; `notificationService.notify` (render in recipient language, insert row in the caller's transaction, queue email for after commit, stamp `email_sent_at`); `lib/email` wired
-- [ ] `loans`: entity + migration; `loan.rules.ts` (due date, issue eligibility, renewal eligibility, overdue days) with unit tests; service: issue (lock book row, consume READY hold), return (fine + hold/release), renew; lookups; routes (API_DESIGN §7)
-- [ ] `fines`: entity + migration; `fine.rules.ts` amount = min(days × rate, cap) with Decimal; creation inside the return transaction
-- [ ] `reservations`: entity + migration (partial unique index); service: create (FR-27, BR-07, BR-09), queue position, cancel (release/promote), `promoteNextOrRelease`; routes (API_DESIGN §8)
-- [ ] Desk pages: Issue (member ID/email → eligibility summary → ISBN → confirm → receipt; offer reservation on `NO_COPY_AVAILABLE`), Return (ISBN or loan number → pick loan → confirm → shows fine / hold result)
-- [ ] Member pages: my loans (renew), my reservations (cancel, queue position), Reserve action on book details
-- [ ] Books: copy increase while a queue exists → promote (D-13); member suspend/deactivate cancels open reservations (D-32)
-- [ ] Integration tests: every 409 code in API_DESIGN §7–8; copy invariant after issue/return/cancel/expire; two concurrent issues of the last copy → exactly one succeeds; concurrent reserve vs return → no PENDING reservation left beside an available copy; READY hold takes precedence on issue; renew blocked when another member reserved; renew resets reminder flag; fine cap applied; zero-amount fine not created; promotion skips non-ACTIVE members
-- [ ] Phase gate
+- [x] `policies`: entity read service (cached per request); `audit-log`: entity + `auditLogService.record(manager, …)` *(done early in Phase 6, D-39)*
+- [x] `notifications`: entity + migration; `notificationService.notify` (render in recipient language, insert row in the caller's transaction, queue email for after commit, stamp `email_sent_at`); `lib/email` wired
+- [x] `loans`: entity + migration; `loan.rules.ts` (due date, issue eligibility, renewal eligibility, overdue days) with unit tests; service: issue (lock book row, consume READY hold), return (fine + hold/release), renew; lookups; routes (API_DESIGN §7)
+- [x] `fines`: entity + migration; `fine.rules.ts` amount = min(days × rate, cap) with Decimal; creation inside the return transaction
+- [x] `reservations`: entity + migration (partial unique index); service: create (FR-27, BR-07, BR-09), queue position, cancel (release/promote), `promoteNextOrRelease`; routes (API_DESIGN §8)
+- [x] Desk pages: Issue (member ID/email → eligibility summary → ISBN → confirm → receipt; offer reservation on `NO_COPY_AVAILABLE`), Return (ISBN or loan number → pick loan → confirm → shows fine / hold result)
+- [x] Member pages: my loans (renew), my reservations (cancel, queue position), Reserve action on book details
+- [x] Books: copy increase while a queue exists → promote (D-13); member suspend/deactivate cancels open reservations (D-32)
+- [x] Integration tests: every 409 code in API_DESIGN §7–8; copy invariant after issue/return/cancel/expire; two concurrent issues of the last copy → exactly one succeeds; concurrent reserve vs return → no PENDING reservation left beside an available copy; READY hold takes precedence on issue; renew blocked when another member reserved; renew resets reminder flag; fine cap applied; zero-amount fine not created; promotion skips non-ACTIVE members
+- [x] Phase gate — lint/typecheck/372 tests/build green; production `next start`: auth 24/24, full circulation cycle 11/11 (issue, no-copy → reserve, renew blocked by reservation, late return → fine + hold, collect hold, renew, on-time return), emails delivered to Mailpit with SMTP set
 
 ## Phase 8 — Fines, notifications, jobs
 - [ ] Fines: staff list + pay (`collected_by_id`, `paid_at`), Admin waive with reason (audit), member "my fines" with unpaid total
