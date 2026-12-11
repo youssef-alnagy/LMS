@@ -2,6 +2,7 @@ import { setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { UserRole } from "@/enums";
 import { AppShell } from "@/components/layout/app-shell";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import { requirePageUser } from "@/lib/auth/page-guard";
 
 export default async function MyLayout({
@@ -14,5 +15,5 @@ export default async function MyLayout({
   const { locale } = await params;
   setRequestLocale(locale);
   const user = await requirePageUser(locale, [UserRole.MEMBER], "/my");
-  return <AppShell user={user}>{children}</AppShell>;
+  return <AppShell user={user} notificationSlot={<NotificationBell />}>{children}</AppShell>;
 }

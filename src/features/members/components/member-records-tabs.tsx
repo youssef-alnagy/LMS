@@ -1,22 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { EmptyState } from "@/components/ui/empty-state";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { MemberFinesTable } from "@/features/fines/components/member-fines-table";
 import { MemberLoansTable } from "@/features/loans/components/member-loans-table";
 import { MemberReservationsTable } from "@/features/reservations/components/member-reservations-table";
 
 const TABS = ["currentLoans", "loanHistory", "reservations", "fines"] as const;
 
-function ComingSoonPanel() {
-  const t = useTranslations("members.profile.tabs");
-  return <EmptyState title={t("comingSoonTitle")} description={t("comingSoonDescription")} />;
-}
-
-/**
- * Member record tabs (staff view): loans and reservations come from the circulation feature (Phase 7);
- * the fines list arrives with Phase 8 and stays a placeholder until then.
- */
+/** Member record tabs (staff view): loans, reservations and fines, each from its own feature. */
 export function MemberRecordsTabs({ memberId }: { memberId: number }) {
   const t = useTranslations("members.profile.tabs");
   return (
@@ -40,8 +32,7 @@ export function MemberRecordsTabs({ memberId }: { memberId: number }) {
         <MemberReservationsTable memberId={memberId} />
       </TabsContent>
       <TabsContent value="fines">
-        {/* Phase 8: FeatureTable over member fines — GET /api/members/:id/fines. */}
-        <ComingSoonPanel />
+        <MemberFinesTable memberId={memberId} />
       </TabsContent>
     </Tabs>
   );

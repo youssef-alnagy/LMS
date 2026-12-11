@@ -4,10 +4,15 @@ import type { NotificationType } from "@/enums";
 import { User } from "@/features/users/server/user.entity";
 import type { AppLocale } from "@/i18n/routing";
 import { env } from "@/lib/config/env";
+import { toPage } from "@/lib/database/base.service";
 import { getDataSource } from "@/lib/database/database";
 import { sendEmail } from "@/lib/email/mailer";
 import { notificationEmail } from "@/lib/email/templates";
+import { NotFoundError } from "@/lib/http/errors";
 import { serverTranslator } from "@/lib/http/translator";
+import type { PaginatedResponse } from "@/types/api";
+import type { MyNotificationsParams } from "../notifications.schemas";
+import type { NotificationDto } from "../notifications.types";
 import { Notification } from "./notification.entity";
 
 /** Values interpolated into `notifications.templates.<TYPE>`; dates and money are formatted per locale. */
@@ -96,3 +101,44 @@ export async function notify(
   });
   return row;
 }
+
+function toNotificationDto(row: Notification): NotificationDto {
+  return {
+    id: row.id,
+    type: row.type,
+    message: row.message,
+    link: row.link,
+    isRead: row.isRead,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+/** The signed-in user's inbox (FR-36, API_DESIGN §10). Every method is scoped to `userId`. */
+export const notificationsService = {
+  /** Newest first; `unreadOnly` hides read rows. */
+  async list(userId: number, params: MyNotificationsParams): Promise<PaginatedResponse<NotificationDto>> {
+    const repository = (await getDataSource()).getRepository(Notification);
+    const [rows, total] = await repository.findAndCount({
+      where: params.unreadOnly ? { userId, isRead: false } : { userId },
+      order: { createdAt: "DESC", id: "DESC" },
+      skip: (params.page - 1) * params.limit,
+      take: params.limit,
+    });
+    return toPage(rows.map(toNotificationDto), total, params.page, params.limit);
+  },
+
+  async unreadCount(userId: number): Promise<number> {
+    return (await getDataSource()).getRepository(Notification).countBy({ userId, isRead: false });
+  },
+
+  /** Owner only (another user's or a missing id is 404); idempotent. */
+  async markRead(userId: number, id: number): Promise<void> {
+    const repository = (await getDataSource()).getRepository(Notification);
+    if (!(await repository.existsBy({ id, userId }))) throw new NotFoundError("NOTIFICATION_NOT_FOUND");
+    await repository.update({ id, userId, isRead: false }, { isRead: true });
+  },
+
+  async markAllRead(userId: number): Promise<void> {
+    await (await getDataSource()).getRepository(Notification).update({ userId, isRead: false }, { isRead: true });
+  },
+};

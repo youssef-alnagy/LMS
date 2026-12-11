@@ -14,7 +14,7 @@ import { UserMenu } from "./user-menu";
 
 export interface AppShellProps {
   user: ShellUser;
-  /** Slot for the unread-notification badge (Phase 8). */
+  /** Top-bar slot for the notification bell (members only; staff receive no notifications). */
   notificationSlot?: ReactNode;
   children: ReactNode;
 }

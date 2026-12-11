@@ -81,12 +81,12 @@
 - [x] Phase gate — lint/typecheck/372 tests/build green; production `next start`: auth 24/24, full circulation cycle 11/11 (issue, no-copy → reserve, renew blocked by reservation, late return → fine + hold, collect hold, renew, on-time return), emails delivered to Mailpit with SMTP set
 
 ## Phase 8 — Fines, notifications, jobs
-- [ ] Fines: staff list + pay (`collected_by_id`, `paid_at`), Admin waive with reason (audit), member "my fines" with unpaid total
-- [ ] Notifications UI: routes (API_DESIGN §10), bell with unread count (`passive` polling), list, mark read; bilingual email templates finalised
-- [ ] Jobs: `markOverdueLoans`, `sendDueReminders`, `expireReservationHolds`; `lib/jobs/run-maintenance.ts` (advisory lock); `instrumentation.ts` registration; `POST /api/admin/jobs/run` (Admin or `CRON_SECRET`)
-- [ ] Tests: jobs idempotent (run twice → one notification); missed run catches up on due reminders; hold expiry promotes next or releases copy; email failure does not roll back; waive requires Admin + reason
-- [ ] Verify in Mailpit: issue, due-soon, overdue, reservation-ready, fine emails in ar and en
-- [ ] Phase gate
+- [x] Fines: staff list + pay (`collected_by_id`, `paid_at`), Admin waive with reason (audit), member "my fines" with unpaid total
+- [x] Notifications UI: routes (API_DESIGN §10), bell with unread count (`passive` polling), list, mark read; bilingual email templates finalised
+- [x] Jobs: `markOverdueLoans`, `sendDueReminders`, `expireReservationHolds`; `lib/jobs/run-maintenance.ts` (advisory lock); `instrumentation.ts` registration; `POST /api/admin/jobs/run` (Admin or `CRON_SECRET`)
+- [x] Tests: jobs idempotent (run twice → one notification); missed run catches up on due reminders; hold expiry promotes next or releases copy; email failure does not roll back; waive requires Admin + reason
+- [x] Verify in Mailpit: issue, due-soon, overdue, reservation-ready, fine emails in ar and en
+- [x] Phase gate — lint, typecheck, 456 tests, build green; `next start` smoke 24 auth + 11 circulation + 47 Phase 8 checks; emails verified in Mailpit (ar + en)
 
 ## Phase 9 — Administration and reporting
 - [ ] Policies page (Admin) with validation and audit diff

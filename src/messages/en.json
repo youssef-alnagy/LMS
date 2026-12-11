@@ -147,7 +147,10 @@
     "ALREADY_ON_LOAN": "This book is already on loan to this member.",
     "RESERVATION_NOT_FOUND": "Reservation not found.",
     "RESERVATION_NOT_CANCELLABLE": "This reservation can no longer be cancelled.",
-    "MEMBER_ID_REQUIRED": "Select the member to reserve for."
+    "MEMBER_ID_REQUIRED": "Select the member to reserve for.",
+    "FINE_NOT_FOUND": "Fine not found.",
+    "FINE_NOT_UNPAID": "This fine has already been paid or waived.",
+    "NOTIFICATION_NOT_FOUND": "Notification not found."
   },
   "emails": {
     "greeting": "Hello {name},",
@@ -863,6 +866,112 @@
     "member": {
       "emptyTitle": "No reservations",
       "emptyDescription": "This member has no reservations."
+    }
+  },
+  "fines": {
+    "staff": {
+      "title": "Fines",
+      "description": "Record cash payments for late-return fines. Administrators can also waive a fine with a reason.",
+      "tabsLabel": "Fine views",
+      "views": {
+        "unpaid": "Unpaid",
+        "paid": "Paid",
+        "waived": "Waived",
+        "all": "All"
+      },
+      "searchPlaceholder": "Search by member, book or fine number…",
+      "emptyTitle": "No fines found",
+      "emptyDescription": "Fines appear here when a book is returned late.",
+      "emptyUnpaidTitle": "No unpaid fines",
+      "emptyUnpaidDescription": "Every fine has been paid or waived."
+    },
+    "columns": {
+      "fineNumber": "Fine no.",
+      "member": "Member",
+      "book": "Book",
+      "amount": "Amount",
+      "reason": "Reason",
+      "status": "Status",
+      "createdAt": "Issued",
+      "paidAt": "Paid on",
+      "waivedReason": "Waived: {reason}"
+    },
+    "pay": {
+      "action": "Record payment",
+      "title": "Record cash payment?",
+      "description": "Confirm that {member} paid {amount} in cash for “{book}”. The full amount is collected at once.",
+      "confirm": "Record payment",
+      "done": "Payment of {amount} recorded."
+    },
+    "waive": {
+      "action": "Waive fine",
+      "title": "Waive this fine",
+      "description": "Waive the {amount} fine for {member}. The reason is kept in the audit log.",
+      "reason": "Reason",
+      "reasonPlaceholder": "Why is this fine being waived?",
+      "submit": "Waive fine",
+      "confirmTitle": "Waive this fine?",
+      "confirmDescription": "The {amount} fine for {member} will be written off. This cannot be undone.",
+      "confirm": "Waive fine",
+      "done": "The fine was waived."
+    },
+    "my": {
+      "title": "My fines",
+      "description": "Fines for books returned late. Fines are paid in cash at the library desk.",
+      "unpaidTotal": "Unpaid total",
+      "unpaidWarning": "You have unpaid fines. Until they are paid or waived you cannot borrow or reserve books.",
+      "noUnpaid": "You have no unpaid fines.",
+      "payAtDesk": "To pay, visit the library desk.",
+      "tabsLabel": "Fine views",
+      "emptyTitle": "No fines",
+      "emptyDescription": "You have no fines in this view."
+    },
+    "member": {
+      "emptyTitle": "No fines",
+      "emptyDescription": "This member has no fines."
+    },
+    "filters": {
+      "status": "Status"
+    }
+  },
+  "notificationsUi": {
+    "title": "Notifications",
+    "description": "Reminders and updates about your loans, reservations and fines.",
+    "markAllRead": "Mark all as read",
+    "markedAllRead": "All notifications were marked as read.",
+    "unreadOnly": "Unread only",
+    "unread": "Unread",
+    "emptyTitle": "No notifications yet",
+    "emptyDescription": "Loan reminders and reservation updates will appear here.",
+    "emptyUnreadTitle": "You are all caught up",
+    "emptyUnreadDescription": "There are no unread notifications.",
+    "loadError": "Could not load your notifications",
+    "listLabel": "Notifications",
+    "bell": {
+      "label": "Notifications",
+      "labelWithCount": "Notifications, {count} unread",
+      "heading": "Latest notifications",
+      "empty": "No notifications yet.",
+      "markAllRead": "Mark all as read",
+      "viewAll": "View all notifications",
+      "loadError": "Could not load notifications."
+    }
+  },
+  "maintenance": {
+    "title": "Scheduled maintenance",
+    "description": "Marks overdue loans, sends due-date reminders and expires reservation holds. This also runs automatically; run it now to catch up or to demonstrate it.",
+    "run": "Run maintenance now",
+    "confirmTitle": "Run maintenance now?",
+    "confirmDescription": "Overdue loans will be marked, reminders sent and expired holds released. Running it twice is safe.",
+    "confirm": "Run now",
+    "notRan": "Another maintenance run is already in progress, so nothing was changed. Try again in a moment.",
+    "resultTitle": "Maintenance finished",
+    "finishedAt": "Finished {time}",
+    "counts": {
+      "overdueMarked": "Loans marked overdue",
+      "overdueNotified": "Overdue notices sent",
+      "dueRemindersSent": "Due-date reminders sent",
+      "holdsExpired": "Reservation holds expired"
     }
   }
 }

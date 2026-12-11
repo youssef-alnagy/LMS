@@ -1,4 +1,22 @@
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Suspense } from "react";
+import { PageHeader } from "@/components/ui/page-header";
 import { UserRole } from "@/enums";
-import { placeholderPage } from "@/app/[locale]/_placeholder-page";
+import { MyFinesView } from "@/features/fines/components/my-fines-view";
+import { requirePageUser } from "@/lib/auth/page-guard";
 
-export default placeholderPage({ titleKey: "myFines", roles: [UserRole.MEMBER], returnTo: "/my/fines" });
+export default async function MyFinesPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  await requirePageUser(locale, [UserRole.MEMBER], "/my/fines");
+  const t = await getTranslations("fines.my");
+
+  return (
+    <>
+      <PageHeader title={t("title")} description={t("description")} />
+      <Suspense>
+        <MyFinesView />
+      </Suspense>
+    </>
+  );
+}
