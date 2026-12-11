@@ -17,6 +17,22 @@ export const createStaffSchema = z.object({
 export type CreateStaffInput = z.input<typeof createStaffSchema>;
 export type CreateStaffBody = z.output<typeof createStaffSchema>;
 
+/**
+ * PATCH /api/users/:id (Admin): profile fields of a Librarian/Admin account. Role and status have
+ * their own endpoints; the password is never edited here. Omitted = unchanged, phone "" / null clears.
+ */
+export const updateStaffSchema = z
+  .object({
+    fullName: requiredText(150, 2),
+    email: emailField(),
+    phone: z.union([z.undefined(), phoneField()]).optional(),
+    preferredLanguage: z.enum(enumValues(Language), { error: REQUIRED }),
+  })
+  .partial()
+  .strict();
+export type UpdateStaffInput = z.input<typeof updateStaffSchema>;
+export type UpdateStaffBody = z.output<typeof updateStaffSchema>;
+
 /** PATCH /api/users/:id/role — any role, so an Admin can also promote a member (FR-38). */
 export const changeRoleSchema = z.object({ role: z.enum(enumValues(UserRole), { error: REQUIRED }) });
 export type ChangeRoleBody = z.output<typeof changeRoleSchema>;

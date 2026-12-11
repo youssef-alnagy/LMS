@@ -5,11 +5,17 @@ import { auditLogService } from "@/features/audit-log/server/audit-log.service";
 import { cancelOpenReservations } from "@/features/members/server/member-hooks";
 import { toPage } from "@/lib/database/base.service";
 import { getDataSource } from "@/lib/database/database";
-import { containsPattern } from "@/lib/database/search";
+import { containsPattern, isUniqueViolation } from "@/lib/database/search";
 import { withTransaction } from "@/lib/database/transaction";
 import { ConflictError, NotFoundError } from "@/lib/http/errors";
 import type { PaginatedResponse } from "@/types/api";
-import type { ChangeRoleBody, CreateStaffBody, ListUsersParams, StaffStatusBody } from "../staff.schemas";
+import type {
+  ChangeRoleBody,
+  CreateStaffBody,
+  ListUsersParams,
+  StaffStatusBody,
+  UpdateStaffBody,
+} from "../staff.schemas";
 import type { UserDetails, UserProfile } from "../users.types";
 import { User } from "./user.entity";
 import { toUserDetails, toUserProfile } from "./user.mapper";
@@ -94,6 +100,32 @@ class StaffService {
     return withTransaction(async ({ manager }) =>
       toUserProfile(await usersService.createAccount({ ...body, status: UserStatus.ACTIVE }, manager)),
     );
+  }
+
+  /**
+   * Edits the profile fields of a Librarian/Admin account (FR-38). Role, status and password are not
+   * touched. Members are edited through the members feature, so a member id is 404 here. Only the
+   * keys sent are applied (an omitted phone is unchanged; null clears it).
+   */
+  async update(id: number, body: UpdateStaffBody): Promise<UserProfile> {
+    return withTransaction(async ({ manager }) => {
+      const target = await lockUser(id, manager);
+      if (target.role === UserRole.MEMBER) throw new NotFoundError("USER_NOT_FOUND");
+      const patch: Partial<User> = {};
+      if (body.fullName !== undefined) patch.fullName = body.fullName;
+      if (body.phone !== undefined) patch.phone = body.phone;
+      if (body.preferredLanguage !== undefined) patch.preferredLanguage = body.preferredLanguage;
+      if (body.email !== undefined && body.email !== target.email) {
+        await usersService.assertEmailFree(body.email, manager, id);
+        patch.email = body.email;
+      }
+      try {
+        return toUserProfile(await manager.getRepository(User).save(Object.assign(target, patch)));
+      } catch (error) {
+        if (isUniqueViolation(error)) throw new ConflictError("EMAIL_TAKEN");
+        throw error;
+      }
+    });
   }
 
   /**

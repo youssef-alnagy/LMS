@@ -8,6 +8,9 @@
     "emptyTitle": "No accounts found",
     "emptyDescription": "Add a staff account or change the search and filters.",
     "created": "The account was created.",
+    "editTitle": "Edit staff account",
+    "editDescription": "Update the name, email, phone and preferred language. Use the account actions to change the role or status.",
+    "updated": "The account was updated.",
     "columns": {
       "name": "Name",
       "email": "Email",

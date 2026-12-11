@@ -25,6 +25,39 @@ test.describe("administration", () => {
     await expect(guest).toHaveURL(/\/staff$/);
   });
 
+  test("UC-13 an admin edits a staff account with the same form, on pages (no role or password field)", async ({ pageAs, apiAs, t, url }) => {
+    const id = uid();
+    const email = `e2e.edit.${id}@library.local`;
+    const admin = await apiAs("admin");
+    const account = await admin.ok(
+      admin.post<{ id: number }>("/api/users", {
+        fullName: `Staff ${id}`,
+        email,
+        preferredLanguage: "en",
+        password: PASSWORD,
+        role: "LIBRARIAN",
+      }),
+    );
+    const page = await pageAs("admin");
+    await page.goto(url(`/admin/users/${account.id}`));
+    await page.getByRole("link", { name: t("common.edit") }).click();
+    await expect(page).toHaveURL(new RegExp(`/admin/users/${account.id}/edit$`));
+
+    const nameField = page.getByLabel(new RegExp(`^${esc(t("staffAccounts.form.fullName"))}`));
+    await expect(nameField).toHaveValue(`Staff ${id}`);
+    await expect(page.getByLabel(new RegExp(`^${esc(t("staffAccounts.form.email"))}`))).toHaveValue(email);
+    await expect(page.getByRole("combobox", { name: new RegExp(`^${esc(t("staffAccounts.form.role"))}`) })).toHaveCount(0);
+    await expect(page.getByLabel(new RegExp(`^${esc(t("staffAccounts.form.password"))}`))).toHaveCount(0);
+
+    const renamed = `Renamed ${id}`;
+    await nameField.fill(renamed);
+    await page.getByRole("button", { name: t("common.update") }).click();
+    await expectToast(page, t("staffAccounts.updated"));
+    await expect(page).toHaveURL(new RegExp(`/admin/users/${account.id}$`));
+    await expect(page.getByRole("heading", { level: 1, name: renamed })).toBeVisible();
+    await expect(page.getByText(email)).toBeVisible();
+  });
+
   test("UC-13 changing a role asks for confirmation and applies from the next request", async ({ pageAs, page: guest, apiAs, t, url }) => {
     const member = await createMember(await apiAs("librarian"));
     const page = await pageAs("admin");
@@ -166,5 +199,25 @@ test.describe("administration", () => {
   test("UC-15 the report API rejects an inverted date range", async ({ apiAs }) => {
     const admin = await apiAs("admin");
     expect((await admin.get(`/api/reports/loans?from=${today()}&to=2020-01-01`)).status).toBe(400);
+  });
+
+  test("table pattern: an audit-log target about an account links to that account's details", async ({ pageAs, apiAs, t, url }) => {
+    const admin = await apiAs("admin");
+    const id = uid();
+    const account = await admin.ok(
+      admin.post<{ id: number }>("/api/users", {
+        fullName: `Staff ${id}`,
+        email: `e2e.audit.${id}@library.local`,
+        preferredLanguage: "en",
+        password: PASSWORD,
+        role: "LIBRARIAN",
+      }),
+    );
+    await admin.ok(admin.patch(`/api/users/${account.id}/role`, { role: "ADMIN" }));
+    const page = await pageAs("admin");
+    await page.goto(url("/admin/audit-log?action=ROLE_CHANGED"));
+    await page.getByRole("link", { name: new RegExp(`${esc(t("auditLog.entityTypes.user"))}\\s*#${account.id}$`) }).click();
+    await expect(page).toHaveURL(new RegExp(`/admin/users/${account.id}$`));
+    await expect(page.getByRole("heading", { level: 1, name: `Staff ${id}` })).toBeVisible();
   });
 });

@@ -109,7 +109,7 @@ NFRs: NFR-01/02/14 → indexes + paging + 50k seed check (phase 10); NFR-03/05/0
 | Issue / Return | Dialogs opened from the staff dashboard (member picker) and from a member's details page (member preset); `/staff/issue` and `/staff/return` open the dialog on the dashboard | Staff | 7, redesigned 2026-12-11 |
 | Book, author & member management | `/[locale]/staff/books…` (new, edit), `/staff/authors…` (details, new, edit), `/staff/members…` (details, new, edit), `/staff/loans`, `/staff/reservations` | Staff | 5–7 |
 | Fines | `/[locale]/staff/fines` | Staff | 8 |
-| Admin panel & reports | `/[locale]/admin` (opens the dashboard with the admin summary), `/admin/users…` (details, new), `/admin/categories…` (details, new, edit), `/admin/policies`, `/admin/reports`, `/admin/audit-log` | Admin | 5, 6, 9 |
+| Admin panel & reports | `/[locale]/admin` (opens the dashboard with the admin summary), `/admin/users…` (details, new, edit), `/admin/categories…` (details, new, edit), `/admin/policies`, `/admin/reports`, `/admin/audit-log` | Admin | 5, 6, 9 |
 
 Every screen has the language switch, translated validation messages, and a confirmation dialog before destructive actions: archive, deactivate, suspend, delete category, waive, cancel reservation, role change (SRS §3.3.1).
 

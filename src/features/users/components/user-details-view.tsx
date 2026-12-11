@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { DateTimeText } from "@/components/shared/date-text";
@@ -96,6 +96,7 @@ function AccountCard({ user }: { user: UserDetails }) {
  */
 export function UserDetailsView({ id, currentUserId }: { id: number; currentUserId: number }) {
   const t = useTranslations("staffAccounts.details");
+  const tc = useTranslations("common");
   const tRoles = useTranslations("roles");
   const query = useApiQuery(usersApi.get, { params: { id } });
 
@@ -144,7 +145,17 @@ export function UserDetailsView({ id, currentUserId }: { id: number; currentUser
             {user.id === currentUserId ? <span>{t("thisIsYou")}</span> : null}
           </span>
         }
-        actions={<AccountActions user={user} currentUserId={currentUserId} />}
+        actions={
+          <>
+            <Button asChild variant="outline">
+              <Link href={`/admin/users/${user.id}/edit`}>
+                <Pencil aria-hidden="true" className="size-4" />
+                {tc("edit")}
+              </Link>
+            </Button>
+            <AccountActions user={user} currentUserId={currentUserId} />
+          </>
+        }
       />
       <div className="space-y-6">
         <AccountCard user={user} />

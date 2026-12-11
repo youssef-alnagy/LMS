@@ -144,6 +144,8 @@ These endpoints only operate on users with role `MEMBER`. A staff ID returns `40
 |---|---|---|---|---|
 | `GET /api/users` | Admin | `role`, `status`, `search`, paging | `200 Paginated<UserProfile>` | — |
 | `POST /api/users` | Admin | `{ fullName, email, phone?, preferredLanguage, password, role: 'LIBRARIAN' \| 'ADMIN' }` → `ACTIVE` | `201 UserProfile` | `409 EMAIL_TAKEN` |
+| `GET /api/users/:id` | Admin | — | `200 UserDetails` (any role) | `404 USER_NOT_FOUND` |
+| `PATCH /api/users/:id` | Admin | strict, all optional: `{ fullName?, email?, phone? (''/null clears), preferredLanguage? }`; role, status and password are rejected (400) | `200 UserProfile`; transaction + row lock; no audit row | `404 USER_NOT_FOUND` (unknown id or a MEMBER — members use `PATCH /api/members/:id`); `409 EMAIL_TAKEN` |
 | `PATCH /api/users/:id/role` | Admin | `{ role }` | `200 UserProfile`; audit `ROLE_CHANGED` | `409 CANNOT_CHANGE_OWN_ROLE`; `409 LAST_ADMIN` (guards: D-33) |
 | `PATCH /api/users/:id/status` | Admin | `{ status: 'ACTIVE' \| 'DEACTIVATED' }` | `200 UserProfile` | `409 CANNOT_DEACTIVATE_SELF`; `409 LAST_ADMIN` |
 

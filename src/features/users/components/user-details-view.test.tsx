@@ -116,6 +116,10 @@ describe("UserDetailsView", () => {
     expect(screen.getByText("0100 111 2222")).toBeInTheDocument();
     expect(screen.getByText("Account created")).toBeInTheDocument();
     expect(screen.getByText("Last updated")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Edit" })).toHaveAttribute(
+      "href",
+      "/admin/users/2/edit",
+    );
 
     const table = await screen.findByRole("table");
     await waitFor(() => expect(within(table).getAllByRole("row")).toHaveLength(2));
@@ -153,6 +157,8 @@ describe("UserDetailsView", () => {
     expect(screen.getByRole("button", { name: "Change role" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Deactivate" })).not.toBeInTheDocument();
     expect(screen.queryByText("Activity history")).not.toBeInTheDocument();
+    // Members are edited on their own profile page, not through the staff form.
+    expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
   });
 
   it("hides role and status actions on your own account", async () => {
@@ -161,6 +167,7 @@ describe("UserDetailsView", () => {
     expect(await screen.findByText("This is your account")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Change role" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Deactivate" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Edit" })).toBeInTheDocument();
   });
 
   it("confirms before deactivating", async () => {

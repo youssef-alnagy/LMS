@@ -14,6 +14,7 @@ import type { UserProfile } from "../users.types";
 export function ProfilePreferencesForm({ profile }: { profile: UserProfile }) {
   const t = useTranslations("profile");
   const tLanguages = useTranslations("languages");
+  const tc = useTranslations("common");
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
@@ -46,7 +47,7 @@ export function ProfilePreferencesForm({ profile }: { profile: UserProfile }) {
           columns={2}
           submitEndpoint={usersApi.updateMyProfile}
           transformValues={(values) => ({ phone: values.phone, preferredLanguage: values.preferredLanguage })}
-          submitLabel={t("saveProfile")}
+          submitLabel={tc("update")}
           onSuccess={(saved, _values, form) => {
             toast.success(t("profileSaved"));
             form.reset({ phone: saved.phone ?? "", preferredLanguage: saved.preferredLanguage });

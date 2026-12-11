@@ -5,7 +5,7 @@ import * as hooks from "@/features/members/server/member-hooks";
 import { repo } from "@/lib/database/database";
 import { insertUser } from "../../../../test/people";
 import { resetDatabase } from "../../../../test/db";
-import { createStaffSchema, listUsersQuery } from "../staff.schemas";
+import { createStaffSchema, listUsersQuery, updateStaffSchema } from "../staff.schemas";
 import { User } from "./user.entity";
 import { staffService } from "./staff.service";
 
@@ -64,6 +64,70 @@ describe("staffService.list / create", () => {
     expect(profile).toMatchObject({ role: "LIBRARIAN", status: "ACTIVE", email: "new.lib@test.local", phone: null });
     await expect(staffService.create(body)).rejects.toMatchObject({ statusCode: 409, code: "EMAIL_TAKEN" });
     expect(createStaffSchema.safeParse({ ...body, role: "MEMBER" }).success).toBe(false);
+  });
+});
+
+describe("staffService.update", () => {
+  it("edits name, phone, language and email of a librarian; role, status and password stay", async () => {
+    const lib = await insertUser({ role: UserRole.LIBRARIAN, fullName: "Old Name", email: "old@test.local" });
+    const before = await (await repo(User)).createQueryBuilder("u").addSelect("u.passwordHash").where("u.id = :id", { id: lib.id }).getOneOrFail();
+    const body = updateStaffSchema.parse({
+      fullName: "  New Name ",
+      email: "New.Email@Test.local",
+      phone: "0100 111 2222",
+      preferredLanguage: "en",
+    });
+    const result = await staffService.update(lib.id, body);
+    expect(result).toMatchObject({
+      id: lib.id,
+      fullName: "New Name",
+      email: "new.email@test.local",
+      phone: "0100 111 2222",
+      preferredLanguage: "en",
+      role: "LIBRARIAN",
+      status: "ACTIVE",
+    });
+    const after = await (await repo(User)).createQueryBuilder("u").addSelect("u.passwordHash").where("u.id = :id", { id: lib.id }).getOneOrFail();
+    expect(after.passwordHash).toBe(before.passwordHash);
+    expect(await audits()).toHaveLength(0);
+  });
+
+  it("applies only the keys sent: omitted phone is kept, empty phone clears it; same email is allowed", async () => {
+    const adminUser = await insertUser({ role: UserRole.ADMIN, fullName: "Ada Admin", email: "ada@test.local", phone: "0100 000 0001" });
+    const kept = await staffService.update(adminUser.id, updateStaffSchema.parse({ fullName: "Ada A." }));
+    expect(kept).toMatchObject({ fullName: "Ada A.", phone: "0100 000 0001", email: "ada@test.local" });
+    const same = await staffService.update(adminUser.id, updateStaffSchema.parse({ email: "ada@test.local" }));
+    expect(same.email).toBe("ada@test.local");
+    const cleared = await staffService.update(adminUser.id, updateStaffSchema.parse({ phone: "" }));
+    expect(cleared.phone).toBeNull();
+  });
+
+  it("409 EMAIL_TAKEN when another account owns the email (case-insensitive)", async () => {
+    const lib = await insertUser({ role: UserRole.LIBRARIAN, email: "lib@test.local" });
+    await insertUser({ email: "taken@test.local" });
+    await expect(
+      staffService.update(lib.id, updateStaffSchema.parse({ email: "Taken@Test.local" })),
+    ).rejects.toMatchObject({ statusCode: 409, code: "EMAIL_TAKEN" });
+    expect((await (await repo(User)).findOneByOrFail({ id: lib.id })).email).toBe("lib@test.local");
+  });
+
+  it("404 USER_NOT_FOUND for a member (members use the members feature) and an unknown id", async () => {
+    const member = await insertUser({ fullName: "Mo Member", email: "mo@test.local" });
+    await expect(staffService.update(member.id, updateStaffSchema.parse({ fullName: "Hacked" }))).rejects.toMatchObject({
+      statusCode: 404,
+      code: "USER_NOT_FOUND",
+    });
+    expect((await (await repo(User)).findOneByOrFail({ id: member.id })).fullName).toBe("Mo Member");
+    await expect(staffService.update(999999, updateStaffSchema.parse({ fullName: "Nobody" }))).rejects.toMatchObject({
+      statusCode: 404,
+      code: "USER_NOT_FOUND",
+    });
+  });
+
+  it("rejects role, status and password keys (strict schema)", () => {
+    for (const extra of [{ role: "ADMIN" }, { status: "DEACTIVATED" }, { password: "Secret123" }]) {
+      expect(updateStaffSchema.safeParse({ fullName: "Ok Name", ...extra }).success).toBe(false);
+    }
   });
 });
 

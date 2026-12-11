@@ -87,6 +87,7 @@ const cases: Case[] = [
   { name: "GET /users", handler: userRoot.GET, method: "GET", allowed: ADMIN },
   { name: "GET /users/:id", handler: userOne.GET, method: "GET", params: ids, allowed: ADMIN },
   { name: "POST /users", handler: userRoot.POST, method: "POST", body: validStaff, allowed: ADMIN },
+  { name: "PATCH /users/:id", handler: userOne.PATCH, method: "PATCH", params: ids, body: { fullName: "Lena L." }, allowed: ADMIN },
   { name: "PATCH /users/:id/role", handler: userRole.PATCH, method: "PATCH", params: ids, body: { role: "ADMIN" }, allowed: ADMIN },
   { name: "PATCH /users/:id/status", handler: userStatus.PATCH, method: "PATCH", params: ids, body: { status: "ACTIVE" }, allowed: ADMIN },
 ];
