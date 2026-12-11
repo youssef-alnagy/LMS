@@ -1,12 +1,14 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
+import { useDateTimeFormatter } from "@/components/shared/date-text";
 import { formatMoney } from "@/lib/money";
 
 /** Plain-text counterparts of `DateText` / `MoneyText`, for toasts and dialog descriptions. */
 export function useDisplayFormatters() {
   const format = useFormatter();
   const tf = useTranslations("format");
+  const formatDateTime = useDateTimeFormatter();
   return {
     /** Calendar date ("YYYY-MM-DD") shown the same way in every timezone. */
     date(value: string): string {
@@ -17,7 +19,7 @@ export function useDisplayFormatters() {
     },
     /** An ISO instant in the configured library timezone. */
     dateTime(value: string): string {
-      return format.dateTime(new Date(value), { dateStyle: "medium", timeStyle: "short" });
+      return formatDateTime(new Date(value));
     },
     money(amount: string): string {
       const text = format.number(Number(formatMoney(amount)), {

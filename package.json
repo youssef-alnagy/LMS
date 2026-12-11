@@ -17,7 +17,11 @@
     "db:revert": "tsx --env-file-if-exists=.env ./node_modules/typeorm/cli.js migration:revert -d src/lib/database/data-source.ts",
     "db:migration:generate": "node scripts/generate-migration.mjs",
     "db:test:migrate": "NODE_ENV=test tsx --env-file-if-exists=.env ./node_modules/typeorm/cli.js migration:run -d src/lib/database/data-source.ts",
-    "db:seed": "tsx --env-file-if-exists=.env --conditions=react-server src/lib/database/seeds/run-seed.ts"
+    "db:seed": "tsx --env-file-if-exists=.env --conditions=react-server src/lib/database/seeds/run-seed.ts",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:prod": "E2E_PROD=1 playwright test",
+    "test:e2e:browsers": "E2E_BROWSERS=1 playwright test --project=setup --project='firefox-*' --project='webkit-*' --project='chrome-*'"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.13",
@@ -53,6 +57,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

@@ -138,7 +138,8 @@
   },
   "format": {
     "currency": "ج.م",
-    "notSet": "—"
+    "notSet": "—",
+    "dateTime": "{date}، {time}"
   },
   "languages": {
     "ar": "العربية",

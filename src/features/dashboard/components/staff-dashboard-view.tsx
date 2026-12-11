@@ -3,7 +3,7 @@
 import { AlertTriangle, BookCopy, CalendarCheck, Receipt, UserCheck } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { DateText, DateTimeText } from "@/components/shared/date-text";
+import { DateText, DateTimeText, useDateTimeFormatter } from "@/components/shared/date-text";
 import { MoneyText } from "@/components/shared/money-text";
 import { AuditAction } from "@/enums";
 import { Link } from "@/i18n/navigation";
@@ -205,6 +205,7 @@ const MESSAGE_KEY = {
 function ActivityLine({ item }: { item: ActivityItem }) {
   const t = useTranslations("dashboard.staff.activity");
   const format = useFormatter();
+  const formatDateTime = useDateTimeFormatter();
   const { book, member } = item;
   const memberHref = item.action === AuditAction.ROLE_CHANGED ? `/admin/users/${member?.id}` : `/staff/members/${member?.id}`;
   // `dir="auto"` keeps an English name readable inside Arabic text and vice versa.
@@ -238,7 +239,12 @@ function ActivityLine({ item }: { item: ActivityItem }) {
   return (
     <li className="px-4 py-2.5">
       <p className="text-sm leading-snug">{text}</p>
-      <time dateTime={item.createdAt} title={format.dateTime(created, { dateStyle: "medium", timeStyle: "short" })} className="text-muted-foreground text-xs">
+      <time
+        dateTime={item.createdAt}
+        title={formatDateTime(created)}
+        className="text-muted-foreground text-xs"
+        suppressHydrationWarning
+      >
         {format.relativeTime(created, new Date())}
       </time>
     </li>

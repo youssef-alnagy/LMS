@@ -29,7 +29,12 @@ export function NameList({
       type,
       style: type === "unit" ? "short" : "long",
     });
-    return formatter.formatToParts(names);
+    // Safari's Arabic list formatter wraps every element in bidi isolates (U+2066…U+2069) that Node
+    // does not add; each name already gets its own `dir="auto"` span, so they are dropped to keep
+    // server and browser output identical (hydration).
+    return formatter
+      .formatToParts(names)
+      .map((part) => ({ ...part, value: part.value.replace(/[\u2066-\u2069]/g, "") }));
   }, [locale, names, type]);
 
   if (names.length === 0) return <>{empty ?? ""}</>;

@@ -138,7 +138,8 @@
   },
   "format": {
     "currency": "EGP",
-    "notSet": "—"
+    "notSet": "—",
+    "dateTime": "{date}, {time}"
   },
   "languages": {
     "ar": "Arabic",
