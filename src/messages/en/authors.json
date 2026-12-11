@@ -1,22 +1,57 @@
 {
   "authors": {
-    "listDescription": "Authors linked to books in the catalogue.",
+    "listDescription": "Browse the authors of the catalogue, their profiles and their books.",
     "new": "New author",
     "newTitle": "Add an author",
+    "newDescription": "Enter the author's name and, if known, their profile.",
     "editTitle": "Edit author",
+    "editDescription": "Update this author's profile.",
     "edit": "Edit",
     "created": "The author was added.",
     "updated": "The author was updated.",
     "searchPlaceholder": "Search authors…",
-    "emptyTitle": "No authors yet",
-    "emptyDescription": "Add an author to start linking books.",
+    "emptyTitle": "No authors found",
+    "emptyDescription": "Add an author or change the search.",
+    "loadError": "Could not load this author",
+    "notFoundTitle": "Author not found",
+    "notFoundDescription": "This author does not exist.",
+    "backToList": "Back to authors",
+    "booksValue": "{count, plural, one {# book} other {# books}}",
     "columns": {
-      "name": "Name",
+      "name": "Author",
+      "biography": "Biography",
       "bookCount": "Books"
+    },
+    "lifeSpan": {
+      "range": "{birth} – {death}",
+      "born": "Born {year}",
+      "died": "Died {year}"
     },
     "form": {
       "name": "Name",
-      "biography": "Biography"
+      "nationality": "Nationality",
+      "birthYear": "Birth year",
+      "deathYear": "Death year",
+      "biography": "Biography",
+      "achievements": "Achievements",
+      "achievementsHint": "One achievement per line."
+    },
+    "details": {
+      "biography": "Biography",
+      "achievements": "Achievements and notable works",
+      "nationality": "Nationality",
+      "born": "Born",
+      "died": "Died",
+      "books": "Books in the library",
+      "lastUpdated": "Last updated",
+      "booksTitle": "Books by this author",
+      "booksSearchPlaceholder": "Search this author's books…",
+      "booksEmptyTitle": "No books found",
+      "booksEmptyDescription": "No books by this author match the search and filters.",
+      "editBook": "Edit book"
+    },
+    "validation": {
+      "deathBeforeBirth": "The death year cannot be before the birth year"
     }
   }
 }

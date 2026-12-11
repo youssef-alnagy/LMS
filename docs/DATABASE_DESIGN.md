@@ -103,9 +103,13 @@ Delete rule: `RESTRICT` from `books.category_id`; the service also checks usage 
 | `id` | int identity PK | no | |
 | `name` | varchar(150) | no | Not unique (two authors may share a name) |
 | `biography` | text | yes | |
+| `nationality` | varchar(100) | yes | Author profile (details page); migration `AddAuthorProfile` |
+| `birth_year` | smallint | yes | Calendar year 1…current year; shown with `death_year` as the life span |
+| `death_year` | smallint | yes | Must not be before `birth_year` (schema and service check) |
+| `achievements` | text | yes | One notable achievement per line |
 | `created_at`, `updated_at` | timestamptz | no | |
 
-No delete operation (FR-13 only lists add and edit). Index: trigram GIN on `name` (search by author, FR-14).
+The profile columns are optional extensions of the SRS Author (FR-13); the UI hides any that are empty. No delete operation (FR-13 only lists add and edit). Index: trigram GIN on `name` (search by author, FR-14).
 
 ### 4.4 `books` — [SRS] Book
 

@@ -6,6 +6,7 @@ import { CategoryNameCaseInsensitive1796936900000 } from "./1796936900000-Catego
 import { AddAuditLogs1796936446844 } from "./1796936446844-AddAuditLogs";
 import { AddCirculation1796937117374 } from "./1796937117374-AddCirculation";
 import { AddBookCoverUrl1796978321589 } from "./1796978321589-AddBookCoverUrl";
+import { AddAuthorProfile1796980106730 } from "./1796980106730-AddAuthorProfile";
 
 export const migrations = [
   InitialSchema1796933600463,
@@ -15,4 +16,5 @@ export const migrations = [
   AddAuditLogs1796936446844,
   AddCirculation1796937117374,
   AddBookCoverUrl1796978321589,
+  AddAuthorProfile1796980106730,
 ];

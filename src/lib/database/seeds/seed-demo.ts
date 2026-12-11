@@ -43,29 +43,156 @@ const CATEGORIES = [
 const AUTHORS = {
   martin: {
     name: "Robert C. Martin",
-    biography: "Software engineer and author known as Uncle Bob.",
+    biography: "Robert C. Martin, known as \"Uncle Bob\", is an American software engineer, instructor and author. He was a signatory of the Agile Manifesto in 2001 and was the first chairman of the Agile Alliance. His books include Clean Code (2009) and Clean Architecture (2017).",
+    achievements: "Signatory of the Agile Manifesto (2001)\nFirst chairman of the Agile Alliance\nClean Code: A Handbook of Agile Software Craftsmanship (2009)\nClean Architecture (2017)",
+    nationality: "American",
+    birthYear: 1952,
+    deathYear: null,
   },
-  hunt: { name: "Andrew Hunt", biography: "Co-author of The Pragmatic Programmer." },
-  thomas: { name: "David Thomas", biography: "Co-author of The Pragmatic Programmer." },
+  hunt: {
+    name: "Andrew Hunt",
+    biography: "Andy Hunt is an American computer programmer and author. He co-wrote The Pragmatic Programmer (1999) with David Thomas and is one of the 17 original authors of the Agile Manifesto. With Thomas he founded the Pragmatic Bookshelf, a series of books for software developers.",
+    achievements: "Co-author of The Pragmatic Programmer (1999), with David Thomas\nOne of the 17 original authors of the Agile Manifesto\nCo-founded the Pragmatic Bookshelf with David Thomas",
+    nationality: "American",
+    birthYear: null,
+    deathYear: null,
+  },
+  thomas: {
+    name: "David Thomas",
+    biography: "Dave Thomas is a British computer programmer, author and editor who moved to the United States in 1994. With Andy Hunt he co-authored The Pragmatic Programmer and runs The Pragmatic Bookshelf publishing company. He has also written about the Ruby language, including Programming Ruby (2000) with Hunt.",
+    achievements: "Co-author of The Pragmatic Programmer (1999), with Andrew Hunt\nCo-founded the Pragmatic Bookshelf with Andy Hunt\nCo-author of Programming Ruby (2000), with Andrew Hunt",
+    nationality: "British",
+    birthYear: null,
+    deathYear: null,
+  },
   cormen: {
     name: "Thomas H. Cormen",
-    biography: "Computer scientist, co-author of Introduction to Algorithms.",
+    biography: "Thomas H. Cormen is an American computer scientist and emeritus professor of computer science at Dartmouth College, where he was chair of the computer science department. He is a co-author, with Charles Leiserson, Ron Rivest and Cliff Stein, of Introduction to Algorithms, a standard textbook first published in 1990. He has also served in the New Hampshire House of Representatives since 2022.",
+    achievements: "Co-author of Introduction to Algorithms (first edition 1990), with Leiserson, Rivest and Stein\nEmeritus professor of computer science, Dartmouth College\nMember of the New Hampshire House of Representatives (from December 2022)",
+    nationality: "American",
+    birthYear: null,
+    deathYear: null,
   },
-  gamma: { name: "Erich Gamma", biography: "Co-author of Design Patterns (the Gang of Four)." },
-  haverbeke: { name: "Marijn Haverbeke", biography: "Author of Eloquent JavaScript." },
-  orwell: { name: "George Orwell", biography: "English novelist and essayist." },
-  austen: { name: "Jane Austen", biography: "English novelist of the Regency era." },
-  lee: { name: "Harper Lee", biography: "American novelist." },
-  hawking: { name: "Stephen Hawking", biography: "Theoretical physicist and cosmologist." },
-  sagan: { name: "Carl Sagan", biography: "Astronomer and science communicator." },
-  harari: { name: "Yuval Noah Harari", biography: "Historian and author of Sapiens." },
-  kahneman: { name: "Daniel Kahneman", biography: "Psychologist and Nobel laureate in economics." },
-  mahfouz: { name: "نجيب محفوظ", biography: "روائي مصري حاصل على جائزة نوبل للآداب عام 1988." },
-  taha: { name: "طه حسين", biography: "أديب ومفكر مصري لُقّب بعميد الأدب العربي." },
-  kanafani: { name: "غسان كنفاني", biography: "روائي وصحفي فلسطيني." },
-  khaldun: { name: "ابن خلدون", biography: "مؤرخ وعالم اجتماع عربي، صاحب المقدمة." },
-  aswany: { name: "علاء الأسواني", biography: "روائي وطبيب أسنان مصري." },
-  darwish: { name: "محمود درويش", biography: "شاعر فلسطيني، من أبرز شعراء العربية المعاصرين." },
+  gamma: {
+    name: "Erich Gamma",
+    biography: "Erich Gamma is a Swiss computer scientist and one of the four co-authors of Design Patterns: Elements of Reusable Object-Oriented Software, known as the \"Gang of Four\" book. He co-wrote the JUnit testing framework with Kent Beck and led the team developing Eclipse's Java Development Tools. He joined Microsoft in 2011 and leads a development lab in Zürich.",
+    achievements: "Co-author of Design Patterns (the \"Gang of Four\" book)\nCo-wrote the JUnit testing framework with Kent Beck\nDahl–Nygaard Prize (2006)\nACM SIGSOFT Outstanding Research Award (2010)",
+    nationality: "Swiss",
+    birthYear: 1961,
+    deathYear: null,
+  },
+  haverbeke: {
+    name: "Marijn Haverbeke",
+    biography: "Marijn Haverbeke is a programmer who works on open-source software for the web. His listed projects include CodeMirror, a code editor component for the web, ProseMirror, a rich-text editor, and Acorn, a JavaScript parsing library. He is also the author of Eloquent JavaScript, an online JavaScript textbook.",
+    achievements: "Author of Eloquent JavaScript, an online JavaScript textbook\nProjects include CodeMirror, a code editor component for the web\nProjects include Acorn, a JavaScript parsing library",
+    nationality: null,
+    birthYear: null,
+    deathYear: null,
+  },
+  orwell: {
+    name: "George Orwell",
+    biography: "George Orwell, born Eric Arthur Blair, was an English novelist, poet, essayist, journalist and critic. His works include Down and Out in Paris and London (1933), Homage to Catalonia (1938), Animal Farm (1945) and Nineteen Eighty-Four (1949). The Orwell Prize is named after him.",
+    achievements: "Animal Farm (1945)\nNineteen Eighty-Four (1949)\nHomage to Catalonia (1938)",
+    nationality: "English",
+    birthYear: 1903,
+    deathYear: 1950,
+  },
+  austen: {
+    name: "Jane Austen",
+    biography: "Jane Austen was an English novelist who lived from 1775 to 1817. Her novels include Sense and Sensibility (1811), Pride and Prejudice (1813), Mansfield Park (1814) and Emma (1815). Critics praise her social commentary, wit and irony, and she was the first English novelist to use free indirect speech extensively.",
+    achievements: "Sense and Sensibility (1811) and Pride and Prejudice (1813)\nMansfield Park (1814) and Emma (1815)\nNorthanger Abbey and Persuasion, published posthumously in 1817",
+    nationality: "English",
+    birthYear: 1775,
+    deathYear: 1817,
+  },
+  lee: {
+    name: "Harper Lee",
+    biography: "Harper Lee was an American novelist born in Monroeville, Alabama. Her novel To Kill a Mockingbird (1960) won the Pulitzer Prize for Fiction in 1961. Her earlier draft Go Set a Watchman was published in 2015.",
+    achievements: "Pulitzer Prize for Fiction (1961) for To Kill a Mockingbird\nPresidential Medal of Freedom (2007)\nNational Medal of Arts (2010)",
+    nationality: "American",
+    birthYear: 1926,
+    deathYear: 2016,
+  },
+  hawking: {
+    name: "Stephen Hawking",
+    biography: "Stephen Hawking was an English theoretical physicist born in Oxford. He worked on the large-scale structure of space-time with George Ellis (1973), and in 1974 predicted that black holes emit radiation, known as Hawking radiation. His popular book A Brief History of Time (1988) became a bestseller.",
+    achievements: "Hawking radiation, theoretical prediction (1974)\nA Brief History of Time (1988), a popular science bestseller\nWolf Prize (1988)\nPresidential Medal of Freedom (2009)",
+    nationality: "English",
+    birthYear: 1942,
+    deathYear: 2018,
+  },
+  sagan: {
+    name: "Carl Sagan",
+    biography: "Carl Sagan was an American scientist and writer known for popular science. His 1980 documentary series Cosmos: A Personal Voyage is among his best-known works, and his book The Dragons of Eden won the Pulitzer Prize for General Nonfiction in 1978. His other works include the novel Contact and The Demon-Haunted World.",
+    achievements: "Pulitzer Prize for General Nonfiction (1978) for The Dragons of Eden\nCosmos: A Personal Voyage, documentary series (1980)\nCarl Sagan Award for Public Understanding of Science (1993)",
+    nationality: "American",
+    birthYear: 1934,
+    deathYear: 1996,
+  },
+  harari: {
+    name: "Yuval Noah Harari",
+    biography: "Yuval Noah Harari, born in 1976, is an Israeli medievalist, military historian and public intellectual. He is known for Sapiens: A Brief History of Humankind (2011), Homo Deus (2016) and 21 Lessons for the 21st Century (2018). He received the Polonsky Prize for Creativity and Originality in 2009 and 2012.",
+    achievements: "Sapiens: A Brief History of Humankind (2011)\nPolonsky Prize for Creativity and Originality (2009 and 2012)\nMoncado Award, Society for Military History (2011)",
+    nationality: "Israeli",
+    birthYear: 1976,
+    deathYear: null,
+  },
+  kahneman: {
+    name: "Daniel Kahneman",
+    biography: "Daniel Kahneman was an Israeli-American psychologist known for his research with Amos Tversky on judgment and decision-making under uncertainty. He received the Nobel Memorial Prize in Economic Sciences in 2002. His book Thinking, Fast and Slow was published in 2011, and he died in 2024.",
+    achievements: "Nobel Memorial Prize in Economic Sciences (2002)\nJudgment Under Uncertainty: Heuristics and Biases (1982, with Slovic and Tversky)\nThinking, Fast and Slow (2011)",
+    nationality: "Israeli-American",
+    birthYear: 1934,
+    deathYear: 2024,
+  },
+  mahfouz: {
+    name: "نجيب محفوظ",
+    biography: "نجيب محفوظ كاتب وروائي مصري وُلد في القاهرة في 11 ديسمبر 1911، وتوفي في 30 أغسطس 2006. من أعماله الثلاثية (1956–1957) و«أولاد حارتنا» (1959) و«اللص والكلاب» (1961). فاز بجائزة نوبل في الأدب عام 1988، وكان أول أديب مصري وعربي ينالها.",
+    achievements: "جائزة نوبل في الأدب (1988)، وهو أول أديب مصري وعربي يفوز بها\nالثلاثية (1956–1957)\nأولاد حارتنا (1959)",
+    nationality: "مصري",
+    birthYear: 1911,
+    deathYear: 2006,
+  },
+  taha: {
+    name: "طه حسين",
+    biography: "طه حسين أديب وناقد مصري، وُلد في 14 نوفمبر 1889 وتوفي في 28 أكتوبر 1973. ألّف «في الشعر الجاهلي» (1926) و«مستقبل الثقافة في مصر» (1938)، وشغل عمادة كلية الآداب بجامعة القاهرة ومنصب وزير المعارف بين عامي 1950 و1952. ترأس مجمع اللغة العربية بالقاهرة بين عامي 1963 و1973.",
+    achievements: "في الشعر الجاهلي (1926)\nمستقبل الثقافة في مصر (1938)\nرئيس مجمع اللغة العربية بالقاهرة (1963–1973)",
+    nationality: "مصري",
+    birthYear: 1889,
+    deathYear: 1973,
+  },
+  kanafani: {
+    name: "غسان كنفاني",
+    biography: "غسان كنفاني روائي وقاص وصحفي فلسطيني، وُلد في عكا عام 1936، واغتيل في بيروت عام 1972. من أعماله «رجال في الشمس» (1963) و«عائد إلى حيفا» (1970). كان متحدثًا رسميًا باسم الجبهة الشعبية لتحرير فلسطين، وأسس مجلة «الهدف» وتولى تحريرها.",
+    achievements: "رجال في الشمس (1963)\nعائد إلى حيفا (1970)\nمؤسس مجلة «الهدف» الناطقة باسم الجبهة الشعبية لتحرير فلسطين",
+    nationality: "فلسطيني",
+    birthYear: 1936,
+    deathYear: 1972,
+  },
+  khaldun: {
+    name: "ابن خلدون",
+    biography: "ابن خلدون عربي وُلد في تونس عام 732هـ (1332م)، وتوفي في القاهرة عام 808هـ (1406م). ألّف «المقدمة»، وهي مقدمة لكتابه التاريخي «كتاب العبر»، وانتهى من كتابتها نحو عام 779هـ (1377م).",
+    achievements: "المقدمة، وقد أُنجزت نحو عام 779هـ (1377م)\nكتاب العبر، الذي تُعد المقدمة مدخلًا له",
+    nationality: "عربي",
+    birthYear: 1332,
+    deathYear: 1406,
+  },
+  aswany: {
+    name: "علاء الأسواني",
+    biography: "علاء الأسواني روائي مصري وُلد في القاهرة في 26 مايو 1957، وهو أيضًا طبيب أسنان وناشط سياسي. من أشهر رواياته «عمارة يعقوبيان» (2002)، ومن أعماله «شيكاغو» (2007) و«نادي السيارات» (2013). حصل على جائزة باشرحيل للرواية العربية عام 2005.",
+    achievements: "عمارة يعقوبيان (2002)\nجائزة كافافي للتميز الأدبي (2005)\nجائزة باشرحيل للرواية العربية (2005)",
+    nationality: "مصري",
+    birthYear: 1957,
+    deathYear: null,
+  },
+  darwish: {
+    name: "محمود درويش",
+    biography: "محمود درويش شاعر فلسطيني، وُلد في قرية البروة في 13 مارس 1941، وتوفي في الولايات المتحدة الأمريكية في 9 أغسطس 2008. من دواوينه «أوراق الزيتون» (1964) و«العصافير تموت في الجليل» (1969) و«جدارية» (2000). حصل على جائزة لوتس للأدب عام 1969 وجائزة الأمير كلاوس عام 2004.",
+    achievements: "أوراق الزيتون (1964)\nجائزة لوتس للأدب (1969)\nجائزة الأمير كلاوس (2004)",
+    nationality: "فلسطيني",
+    birthYear: 1941,
+    deathYear: 2008,
+  },
 } as const;
 type AuthorKey = keyof typeof AUTHORS;
 
@@ -452,10 +579,21 @@ export async function seedDemo(dataSource: DataSource): Promise<void> {
   const authorRepo = dataSource.getRepository(Author);
   const authorIds = new Map<AuthorKey, number>();
   for (const [key, a] of Object.entries(AUTHORS) as [AuthorKey, (typeof AUTHORS)[AuthorKey]][]) {
+    const profile = {
+      biography: a.biography,
+      achievements: a.achievements,
+      nationality: a.nationality,
+      birthYear: a.birthYear,
+      deathYear: a.deathYear,
+    };
     let row = await authorRepo.findOneBy({ name: a.name });
     if (!row) {
-      row = await authorRepo.save(authorRepo.create({ name: a.name, biography: a.biography }));
+      row = await authorRepo.save(authorRepo.create({ name: a.name, ...profile }));
       created.authors++;
+    } else if ((Object.keys(profile) as (keyof typeof profile)[]).some((key) => row?.[key] !== profile[key])) {
+      // Refresh the profile fields only (idempotent); the name is the match key.
+      await authorRepo.update({ id: row.id }, profile);
+      created.refreshed++;
     }
     authorIds.set(key, row.id);
   }

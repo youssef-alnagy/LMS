@@ -13,6 +13,19 @@ export class Author {
   @Column({ type: "text", nullable: true })
   biography: string | null;
 
+  @Column({ type: "varchar", length: 100, nullable: true })
+  nationality: string | null;
+
+  @Column({ type: "smallint", nullable: true })
+  birthYear: number | null;
+
+  @Column({ type: "smallint", nullable: true })
+  deathYear: number | null;
+
+  /** One notable achievement per line. */
+  @Column({ type: "text", nullable: true })
+  achievements: string | null;
+
   @CreatedAtColumn()
   createdAt: Date;
 

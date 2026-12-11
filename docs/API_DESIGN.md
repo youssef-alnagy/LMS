@@ -78,7 +78,7 @@ Validation [Proposal D-33 for exact limits]: email format, lower-cased; password
 
 | Method & path | Access | Request | Success | Errors |
 |---|---|---|---|---|
-| `GET /api/books` | Public | Query: `search` (title, author name, ISBN, category name — FR-14), `categoryId`, `language`, `availability=available\|unavailable`, `sortBy=title\|publicationYear`, `sortOrder`, `page`, `limit`, `includeArchived` (Staff only) | `200 Paginated<BookListItem>` | `400` |
+| `GET /api/books` | Public | Query: `search` (title, author name, ISBN, category name — FR-14), `categoryId`, `authorId` (books written by that author), `language`, `availability=available\|unavailable`, `sortBy=title\|publicationYear`, `sortOrder`, `page`, `limit`, `includeArchived` (Staff only) | `200 Paginated<BookListItem>` | `400` |
 | `GET /api/books/:id` | Public (archived → Staff only) | — | `200 BookDetails` | `404` |
 | `GET /api/books/:id/related` | Public (archived or unknown → `404`, as for details) | — | `200 { byAuthors: BookListItem[], sameCategory: BookListItem[] }`: up to 8 each; excludes the book itself and archived books; `sameCategory` omits books already in `byAuthors`; ordered available first, then title | `404` |
 | `GET /api/books/by-isbn/:isbn` | Staff | — | `200 BookDetails` (issue/return lookup, barcode scanner input) | `404` |
@@ -95,10 +95,20 @@ ISBN input is normalised (hyphens and spaces stripped, `x` → `X`) before valid
 
 | Method & path | Access | Request | Success | Errors |
 |---|---|---|---|---|
-| `GET /api/authors` | Staff | `search`, paging | `200 Paginated<{ id, name, biography, bookCount }>` | — |
-| `GET /api/authors/:id` | Staff | — | `200 { id, name, biography }` | `404` |
-| `POST /api/authors` | Staff | `{ name, biography? }` | `201` | `400` |
-| `PATCH /api/authors/:id` | Staff | `{ name?, biography? }` | `200` | `400`, `404` |
+| `GET /api/authors` | Staff | `search`, paging | `200 Paginated<AuthorListItem>` (name order; `bookCount` includes archived books) | — |
+| `GET /api/authors/:id` | Staff | — | `200 AuthorDto` | `404` |
+| `POST /api/authors` | Staff | `{ name, biography?, nationality?, birthYear?, deathYear?, achievements? }` | `201 AuthorDto` | `400` |
+| `PATCH /api/authors/:id` | Staff | any subset of the create body; absent fields are unchanged, `""`/`null` clears | `200 AuthorDto` | `400`, `404` |
+
+```ts
+type AuthorDto      = { id: number; name: string; biography: string | null; nationality: string | null;
+                        birthYear: number | null; deathYear: number | null; achievements: string | null /* one per line */;
+                        bookCount: number; createdAt: string; updatedAt: string };
+type AuthorListItem = { id: number; name: string; nationality: string | null; birthYear: number | null;
+                        deathYear: number | null; bookCount: number; biographyExcerpt: string | null /* ~180 chars */ };
+```
+
+Validation: `name` required (max 150); `nationality` max 100; `biography`/`achievements` max 5000; years are integers 1…current year; `deathYear` must not be before `birthYear` (`400` with a `deathYear` validation error; on PATCH the stored year is used for the field that was not sent). The author's books are listed with `GET /api/books?authorId=:id` (§4.1, public rules unchanged).
 
 No delete endpoint (FR-13 lists add and edit only).
 
@@ -231,8 +241,17 @@ There are no write endpoints: services write entries internally inside their tra
 
 | Method & path | Access | Response |
 |---|---|---|
-| `GET /api/dashboard/staff` | Staff | `{ today: { issued, returned }, overdueCount, overdueLoans: LoanDto[≤10], pendingMembers: UserProfile[≤10], pendingMembersCount, readyReservationsCount }` |
+| `GET /api/dashboard/staff` | Staff | `{ today: { issued, returned }, activeLoansCount, overdueCount, overdueLoans: LoanDto[≤10], pendingMembers: UserProfile[≤10], pendingMembersCount, readyReservationsCount, readyReservations: ReservationDto[≤10], unpaidFines: { total, count }, recentActivity: ActivityItem[≤8], library? }` |
 | `GET /api/dashboard/member` | Member | `{ currentLoans: LoanDto[], reservations: ReservationDto[], unpaidFinesTotal: string, unreadNotifications: number }` |
+
+Notes for the staff response (one query, role-aware on the server; the UI never decides what a role may see):
+
+- `activeLoansCount` = loans currently out (`ACTIVE` + `OVERDUE`); `overdueCount` counts both `OVERDUE` loans and `ACTIVE` loans past their due date.
+- `readyReservations` are `READY` holds, soonest `expiresAt` first; `readyReservationsCount` is the full count.
+- `unpaidFines.total` is a money string (decimal sum of every member's `UNPAID` fines), `count` the number of fines.
+- `recentActivity` = newest audit entries, newest first, resolved to `{ id, action, createdAt, actor: { id, fullName }, book: { id, title } | null, member: { id, fullName } | null }` (`member` is the borrower, the fined member of a waived fine, or the user whose role changed). **LIBRARIAN** receives `LOAN_ISSUED` / `LOAN_RETURNED` only; **ADMIN** receives every audited action.
+- `library` (`{ titles, copiesTotal, copiesAvailable, activeMembers }`, archived titles excluded) is present for **ADMIN only**.
+- The member dashboard's "Recently added" list is not part of this response: the client reads `GET /api/books?sortBy=createdAt&sortOrder=DESC&limit=5`.
 
 ## 15. Operations
 

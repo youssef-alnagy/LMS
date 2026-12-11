@@ -212,6 +212,23 @@ describe("search, filters, sorting and paging", () => {
     expect(result.total).toBe(ids.length);
   });
 
+  it("filters by author (including archived books for staff only) and combines with other filters", async () => {
+    const twoAuthors = await create({ isbn: "9780553380163", title: "Two Authors", authorIds: [orwell, sagan] });
+    expect(await titles({ authorId: orwell })).toEqual(["Animal Farm", "Nineteen Eighty-Four", "Two Authors"]);
+    expect(await titles({ authorId: sagan })).toEqual(["Cosmos", "Two Authors"]);
+    expect(await titles({ authorId: mahfouz })).toEqual(["أولاد حارتنا"]);
+    expect((await list({ authorId: orwell })).total).toBe(3);
+    expect(await titles({ authorId: orwell, categoryId: science })).toEqual([]);
+    expect(await titles({ authorId: sagan, search: "two" })).toEqual(["Two Authors"]);
+    expect(await titles({ authorId: 999999 })).toEqual([]);
+
+    await booksService.archive(twoAuthors.id);
+    expect(await titles({ authorId: sagan })).toEqual(["Cosmos"]);
+    expect(await titles({ authorId: sagan, includeArchived: true }, staff)).toEqual(["Cosmos", "Two Authors"]);
+    expect(await titles({ authorId: sagan, includeArchived: true }, null)).toEqual(["Cosmos"]);
+    expect(listBooksQuery.safeParse({ authorId: "abc" }).success).toBe(false);
+  });
+
   it("filters by category, language and availability", async () => {
     expect(await titles({ categoryId: science })).toEqual(["Cosmos"]);
     expect(await titles({ language: "ar" })).toEqual(["أولاد حارتنا"]);

@@ -70,6 +70,8 @@ export type UpdateBookBody = z.output<typeof updateBookSchema>;
 
 export const listBooksQuery = paginationQuery.extend({
   categoryId: idField().optional(),
+  /** Only books written by this author (the author details page). */
+  authorId: idField().optional(),
   language: z.enum(BOOK_LANGUAGES).optional(),
   availability: z.enum(["available", "unavailable"]).optional(),
   sortBy: z.enum(["title", "publicationYear", "createdAt"]).optional(),

@@ -1,22 +1,57 @@
 {
   "authors": {
-    "listDescription": "المؤلفون المرتبطون بكتب الفهرس.",
+    "listDescription": "تصفّح مؤلفي الفهرس وملفاتهم الشخصية وكتبهم.",
     "new": "مؤلف جديد",
     "newTitle": "إضافة مؤلف",
+    "newDescription": "أدخل اسم المؤلف، وملفه الشخصي إن توفّر.",
     "editTitle": "تعديل المؤلف",
+    "editDescription": "حدّث الملف الشخصي لهذا المؤلف.",
     "edit": "تعديل",
     "created": "تمت إضافة المؤلف.",
     "updated": "تم تحديث المؤلف.",
     "searchPlaceholder": "ابحث في المؤلفين…",
-    "emptyTitle": "لا يوجد مؤلفون بعد",
-    "emptyDescription": "أضف مؤلفًا لتبدأ بربط الكتب به.",
+    "emptyTitle": "لم يُعثر على مؤلفين",
+    "emptyDescription": "أضف مؤلفًا أو غيّر البحث.",
+    "loadError": "تعذّر تحميل هذا المؤلف",
+    "notFoundTitle": "المؤلف غير موجود",
+    "notFoundDescription": "هذا المؤلف غير موجود.",
+    "backToList": "العودة إلى المؤلفين",
+    "booksValue": "{count, plural, one {كتاب واحد} two {كتابان} few {# كتب} many {# كتابًا} other {# كتاب}}",
     "columns": {
-      "name": "الاسم",
+      "name": "المؤلف",
+      "biography": "النبذة",
       "bookCount": "الكتب"
+    },
+    "lifeSpan": {
+      "range": "{birth} – {death}",
+      "born": "وُلد عام {year}",
+      "died": "تُوفي عام {year}"
     },
     "form": {
       "name": "الاسم",
-      "biography": "نبذة عن المؤلف"
+      "nationality": "الجنسية",
+      "birthYear": "سنة الميلاد",
+      "deathYear": "سنة الوفاة",
+      "biography": "نبذة عن المؤلف",
+      "achievements": "الإنجازات",
+      "achievementsHint": "إنجاز واحد في كل سطر."
+    },
+    "details": {
+      "biography": "نبذة عن المؤلف",
+      "achievements": "الإنجازات وأبرز الأعمال",
+      "nationality": "الجنسية",
+      "born": "الميلاد",
+      "died": "الوفاة",
+      "books": "الكتب في المكتبة",
+      "lastUpdated": "آخر تحديث",
+      "booksTitle": "كتب هذا المؤلف",
+      "booksSearchPlaceholder": "ابحث في كتب هذا المؤلف…",
+      "booksEmptyTitle": "لا توجد كتب",
+      "booksEmptyDescription": "لا توجد كتب لهذا المؤلف تطابق البحث والمرشّحات.",
+      "editBook": "تعديل الكتاب"
+    },
+    "validation": {
+      "deathBeforeBirth": "لا يمكن أن تسبق سنة الوفاة سنة الميلاد"
     }
   }
 }

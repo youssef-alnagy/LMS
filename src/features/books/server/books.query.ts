@@ -14,11 +14,16 @@ import type { Book } from "./book.entity";
  */
 export function applyBookFilters(
   qb: SelectQueryBuilder<Book>,
-  params: Pick<ListBooksParams, "search" | "categoryId" | "language" | "availability">,
+  params: Pick<ListBooksParams, "search" | "categoryId" | "authorId" | "language" | "availability">,
   includeArchived: boolean,
 ): void {
   if (!includeArchived) qb.andWhere("b.archivedAt IS NULL");
   if (params.categoryId !== undefined) qb.andWhere("b.categoryId = :categoryId", { categoryId: params.categoryId });
+  if (params.authorId !== undefined) {
+    qb.andWhere("EXISTS (SELECT 1 FROM book_authors bf WHERE bf.book_id = b.id AND bf.author_id = :authorId)", {
+      authorId: params.authorId,
+    });
+  }
   if (params.language) qb.andWhere("b.language = :language", { language: params.language });
   // Matches `isAvailable` in the DTO: archived books are never "available".
   if (params.availability === "available") qb.andWhere("b.availableCopies > 0 AND b.archivedAt IS NULL");
