@@ -13,6 +13,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams("search=dune&page=2"),
 }));
 vi.mock("@/i18n/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
     <a href={href} {...rest}>
       {children}
@@ -39,6 +40,8 @@ const book = {
   totalCopies: 3,
   isAvailable: false,
   archived: false,
+  coverUrl: null,
+  excerpt: "A desert planet and a family at war.",
 };
 
 function stubApi(books: unknown[]) {
@@ -79,8 +82,10 @@ describe("CatalogueBrowser", () => {
     const link = await screen.findByRole("link", { name: "Dune" });
     expect(link).toHaveAttribute("href", "/books/7");
     const card = within(link.closest("li") as HTMLElement);
-    expect(card.getByText("Not available")).toBeInTheDocument();
-    expect(card.getByText("0 of 3 copies available")).toBeInTheDocument();
+    expect(card.getByText("All copies on loan · 3 copies in total")).toBeInTheDocument();
+    expect(card.getByText("A desert planet and a family at war.")).toBeInTheDocument();
+    // No cover stored: the generated cover is announced with the title and authors.
+    expect(card.getByRole("img", { name: "Cover of Dune by Frank Herbert" })).toBeInTheDocument();
     const listUrl =
       fetchMock.mock.calls.map(([url]) => url).find((url) => url.startsWith("/api/books")) ?? "";
     expect(listUrl).toContain("search=dune");
@@ -92,8 +97,24 @@ describe("CatalogueBrowser", () => {
     stubApi([]);
     renderBrowser();
     expect(await screen.findByText("No books match your search")).toBeInTheDocument();
-    // One in the search bar and one in the empty state: both reset everything.
+    // One next to the Filters button and one in the empty state: both reset everything.
     await userEvent.click(screen.getAllByRole("button", { name: "Clear filters" })[0]!);
     expect(replace).toHaveBeenCalledWith("/en", { scroll: false });
+  });
+
+  it("filters by category chip and keeps the search in the URL", async () => {
+    stubApi([book]);
+    renderBrowser();
+    await userEvent.click(await screen.findByRole("button", { name: "Fiction" }));
+    expect(replace).toHaveBeenCalledWith("/en?search=dune&categoryId=2", { scroll: false });
+  });
+
+  it("offers suggestions with covers while typing and searches on Enter", async () => {
+    stubApi([book]);
+    renderBrowser();
+    const input = await screen.findByRole("combobox", { name: "Search the catalogue" });
+    await userEvent.clear(input);
+    await userEvent.type(input, "du{Enter}");
+    expect(replace).toHaveBeenCalledWith("/en?search=du", { scroll: false });
   });
 });

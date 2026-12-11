@@ -18,12 +18,20 @@ import { cn } from "@/lib/utils";
 import { booksApi } from "../client/books.api";
 import { useBookLanguageOptions } from "../hooks/use-book-language-options";
 import { BookCard } from "./book-card";
+import { CatalogueSearch } from "./catalogue-search";
 
 const PAGE_SIZES = [12, 24, 48];
-const SORT_FIELDS = ["title", "publicationYear"] as const;
-type SortField = (typeof SORT_FIELDS)[number];
 type Availability = "available" | "unavailable";
-type SortOrder = "ASC" | "DESC";
+
+/** The sort choices offered to readers, each mapped to an API `sortBy` + `sortOrder`. */
+const SORTS = {
+  title: { sortBy: "title", sortOrder: "ASC" },
+  titleDesc: { sortBy: "title", sortOrder: "DESC" },
+  added: { sortBy: "createdAt", sortOrder: "DESC" },
+  year: { sortBy: "publicationYear", sortOrder: "DESC" },
+} as const;
+type SortKey = keyof typeof SORTS;
+const SORT_KEYS = Object.keys(SORTS) as SortKey[];
 
 interface CatalogueState {
   page: number;
@@ -32,8 +40,7 @@ interface CatalogueState {
   categoryId: string;
   language: BookLanguage | "";
   availability: Availability | "";
-  sortBy: SortField;
-  sortOrder: SortOrder;
+  sort: SortKey;
 }
 
 function pick<T extends string>(allowed: readonly T[], value: string | null): T | undefined {
@@ -42,15 +49,19 @@ function pick<T extends string>(allowed: readonly T[], value: string | null): T 
 
 function GridSkeleton() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
-      {Array.from({ length: 6 }, (_, index) => (
-        <Skeleton key={index} className="h-44 w-full rounded-lg" />
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4" aria-hidden="true">
+      {Array.from({ length: 8 }, (_, index) => (
+        <div key={index} className="border-border bg-surface space-y-3 rounded-xl border p-4">
+          <Skeleton className="aspect-[2/3] w-full" />
+          <Skeleton className="h-4 w-3/4" />
+          <Skeleton className="h-3 w-1/2" />
+        </div>
       ))}
     </div>
   );
 }
 
-/** Public catalogue (FR-14…17): search, filters, sort and pagination mirrored to the URL. Works signed out. */
+/** Public catalogue (FR-14…17): search with suggestions, category chips, filters, sort and pagination mirrored to the URL. Works signed out. */
 export function CatalogueBrowser() {
   const t = useTranslations("catalogue");
   const tt = useTranslations("table");
@@ -67,10 +78,8 @@ export function CatalogueBrowser() {
     search: searchParams.get("search") ?? "",
     categoryId: searchParams.get("categoryId") ?? "",
     language: pick(BOOK_LANGUAGES, searchParams.get("language")) ?? "",
-    availability:
-      pick(["available", "unavailable"] as const, searchParams.get("availability")) ?? "",
-    sortBy: pick(SORT_FIELDS, searchParams.get("sortBy")) ?? "title",
-    sortOrder: searchParams.get("sortOrder") === "DESC" ? "DESC" : "ASC",
+    availability: pick(["available", "unavailable"] as const, searchParams.get("availability")) ?? "",
+    sort: pick(SORT_KEYS, searchParams.get("sort")) ?? "title",
   };
 
   function update(patch: Partial<CatalogueState>) {
@@ -83,8 +92,7 @@ export function CatalogueBrowser() {
     set("categoryId", next.categoryId);
     set("language", next.language);
     set("availability", next.availability);
-    set("sortBy", next.sortBy !== "title" ? next.sortBy : undefined);
-    set("sortOrder", next.sortOrder !== "ASC" ? next.sortOrder : undefined);
+    set("sort", next.sort !== "title" ? next.sort : undefined);
     set("limit", next.limit !== PAGE_SIZES[0] ? String(next.limit) : undefined);
     set("page", next.page > 1 ? String(next.page) : undefined);
     const qs = params.toString();
@@ -110,25 +118,16 @@ export function CatalogueBrowser() {
       ],
     },
     {
-      key: "sortBy",
+      key: "sort",
       label: t("sortBy"),
       defaultValue: "title",
       emptyOption: false,
       excludeFromCount: true,
       options: [
-        { value: "title", label: t("sortTitle") },
-        { value: "publicationYear", label: t("sortYear") },
-      ],
-    },
-    {
-      key: "sortOrder",
-      label: t("order"),
-      defaultValue: "ASC",
-      emptyOption: false,
-      excludeFromCount: true,
-      options: [
-        { value: "ASC", label: t("orderAsc") },
-        { value: "DESC", label: t("orderDesc") },
+        { value: "title", label: t("sort.title") },
+        { value: "titleDesc", label: t("sort.titleDesc") },
+        { value: "added", label: t("sort.added") },
+        { value: "year", label: t("sort.year") },
       ],
     },
   ];
@@ -144,11 +143,8 @@ export function CatalogueBrowser() {
       case "availability":
         update({ availability: pick(["available", "unavailable"] as const, value) ?? "" });
         break;
-      case "sortBy":
-        update({ sortBy: pick(SORT_FIELDS, value) ?? "title" });
-        break;
-      case "sortOrder":
-        update({ sortOrder: value === "DESC" ? "DESC" : "ASC" });
+      case "sort":
+        update({ sort: pick(SORT_KEYS, value) ?? "title" });
         break;
     }
   }
@@ -163,17 +159,16 @@ export function CatalogueBrowser() {
         categoryId: state.categoryId || undefined,
         language: state.language || undefined,
         availability: state.availability || undefined,
-        sortBy: state.sortBy,
-        sortOrder: state.sortOrder,
+        ...SORTS[state.sort],
       },
     },
     { placeholderData: keepPreviousData },
   );
 
   const books = result.data?.data ?? [];
-  const hasFilters = Boolean(
-    state.search || state.categoryId || state.language || state.availability,
-  );
+  const hasFilters = Boolean(state.search || state.categoryId || state.language || state.availability);
+  const clearAll = () =>
+    update({ search: "", categoryId: "", language: "", availability: "", sort: "title" });
 
   let content: ReactNode;
   if (result.isLoading) {
@@ -188,10 +183,7 @@ export function CatalogueBrowser() {
         description={t("emptyDescription")}
         action={
           hasFilters ? (
-            <Button
-              variant="outline"
-              onClick={() => update({ search: "", categoryId: "", language: "", availability: "" })}
-            >
+            <Button variant="outline" onClick={clearAll}>
               {tt("clearFilters")}
             </Button>
           ) : undefined
@@ -203,55 +195,102 @@ export function CatalogueBrowser() {
       <ul
         aria-label={t("listLabel")}
         className={cn(
-          "grid gap-4 sm:grid-cols-2 lg:grid-cols-3",
+          "grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4",
           result.isFetching && "opacity-70 transition-opacity",
         )}
         aria-busy={result.isFetching || undefined}
       >
-        {books.map((book) => (
+        {books.map((book, index) => (
           <li key={book.id}>
-            <BookCard book={book} />
+            <BookCard book={book} priority={index < 4} />
           </li>
         ))}
       </ul>
     );
   }
 
+  const chips = [{ value: "", label: t("allCategories") }, ...categories.options];
+
   return (
-    <div className="space-y-6">
-      <FilterBar
-        search={state.search}
-        onSearchChange={(search) => update({ search })}
-        searchPlaceholder={t("searchPlaceholder")}
-        searchLabel={t("searchLabel")}
-        filters={filters}
-        panelColumns={5}
-        values={{
-          categoryId: state.categoryId,
-          language: state.language,
-          availability: state.availability,
-          sortBy: state.sortBy,
-          sortOrder: state.sortOrder,
-        }}
-        onFilterChange={changeFilter}
-        onClear={() =>
-          update({ search: "", categoryId: "", language: "", availability: "", sortBy: "title", sortOrder: "ASC" })
-        }
-      />
+    <>
+      <section className="border-border from-primary-soft/70 to-background border-b bg-gradient-to-b">
+        <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+          <div className="mx-auto max-w-2xl space-y-2 text-center">
+            <h1 className="text-foreground text-3xl font-semibold tracking-tight text-balance sm:text-4xl ltr:font-serif">
+              {t("title")}
+            </h1>
+            <p className="text-muted-foreground text-base text-pretty">{t("subtitle")}</p>
+          </div>
+          <div className="mx-auto max-w-2xl">
+            <CatalogueSearch value={state.search} onSearch={(search) => update({ search })} />
+          </div>
+          <nav aria-label={t("browseByCategory")} className="-mx-4 sm:mx-0">
+            <ul className="flex gap-2 overflow-x-auto px-4 pb-1 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
+              {chips.map((chip) => {
+                const selected = state.categoryId === chip.value;
+                return (
+                  <li key={chip.value || "all"} className="shrink-0">
+                    <button
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => update({ categoryId: chip.value })}
+                      dir="auto"
+                      className={cn(
+                        "focus-visible:ring-ring rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                        selected
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-surface text-foreground hover:border-border-strong hover:bg-surface-muted",
+                      )}
+                    >
+                      {chip.label}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </div>
+      </section>
 
-      {content}
-
-      {result.data && result.data.total > 0 ? (
-        <Pagination
-          page={state.page}
-          totalPages={result.data.totalPages}
-          total={result.data.total}
-          onPageChange={(page) => update({ page })}
-          pageSize={state.limit}
-          pageSizeOptions={PAGE_SIZES}
-          onPageSizeChange={(limit) => update({ limit })}
+      <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+        <FilterBar
+          searchable={false}
+          filters={filters}
+          panelColumns={4}
+          values={{
+            categoryId: state.categoryId,
+            language: state.language,
+            availability: state.availability,
+            sort: state.sort,
+          }}
+          onFilterChange={changeFilter}
+          onClear={clearAll}
+          searchActive={Boolean(state.search)}
+          toolbar={
+            result.data ? (
+              <p role="status" className="text-muted-foreground text-sm">
+                {state.search
+                  ? t("resultsFor", { count: result.data.total, query: state.search })
+                  : t("resultsCount", { count: result.data.total })}
+              </p>
+            ) : null
+          }
         />
-      ) : null}
-    </div>
+
+        {content}
+
+        {result.data && result.data.total > 0 ? (
+          <Pagination
+            page={state.page}
+            totalPages={result.data.totalPages}
+            total={result.data.total}
+            onPageChange={(page) => update({ page })}
+            pageSize={state.limit}
+            pageSizeOptions={PAGE_SIZES}
+            onPageSizeChange={(limit) => update({ limit })}
+          />
+        ) : null}
+      </div>
+    </>
   );
 }

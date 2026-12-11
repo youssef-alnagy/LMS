@@ -50,7 +50,12 @@
       "languagePlaceholder": "اختر اللغة",
       "description": "الوصف",
       "totalCopies": "إجمالي النسخ",
-      "totalCopiesHint": "لا يمكن إنقاص النسخ المعارة أو المحجوزة."
+      "totalCopiesHint": "لا يمكن إنقاص النسخ المعارة أو المحجوزة.",
+      "coverUrl": "صورة الغلاف",
+      "coverUrlHint": "اختياري. رابط صورة آمن (https) أو ملف داخل مجلد covers. اتركه فارغًا لعرض غلاف مُنشأ تلقائيًا.",
+      "coverPreview": "معاينة",
+      "coverPreviewTitle": "العنوان",
+      "coverUrlPlaceholder": "https://example.com/cover.jpg"
     },
     "details": {
       "back": "العودة إلى الفهرس",
@@ -62,7 +67,7 @@
       "authors": "المؤلفون",
       "description": "عن هذا الكتاب",
       "copies": "النسخ",
-      "copiesValue": "متاح {available} من {total}",
+      "copiesValue": "المتاح {available} من {total, plural, one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخة} other {# نسخة}}",
       "queue": "{count, plural, one {عضو واحد ينتظر في طابور الحجز} two {عضوان ينتظران في طابور الحجز} few {# أعضاء ينتظرون في طابور الحجز} many {# عضوًا ينتظرون في طابور الحجز} other {# عضو ينتظرون في طابور الحجز}}",
       "notFoundTitle": "الكتاب غير موجود",
       "notFoundDescription": "هذا الكتاب غير موجود أو لم يعد ضمن الفهرس.",
@@ -78,7 +83,32 @@
         "signIn": "سجّل الدخول لحجز الكتاب",
         "unavailableHint": "جميع النسخ معارة حاليًا. احجز الكتاب لتنضم إلى قائمة الانتظار.",
         "availableHint": "توجد نسخة متاحة. يمكنك استعارته من مكتب المكتبة."
+      },
+      "breadcrumb": "مسار التنقل",
+      "catalogue": "الفهرس",
+      "by": "تأليف",
+      "archivedBadge": "مؤرشف",
+      "availability": "التوفر",
+      "readMore": "اقرأ المزيد",
+      "showLess": "عرض أقل",
+      "readFull": "اقرأ الوصف الكامل",
+      "information": "بيانات الكتاب",
+      "status": {
+        "available": "متاح الآن",
+        "unavailable": "جميع النسخ معارة",
+        "archived": "لم يعد ضمن الفهرس"
+      },
+      "copiesBreakdown": "{total, plural, one {نسخة واحدة} two {نسختان} few {# نسخ} many {# نسخة} other {# نسخة}} · المتاح {available}",
+      "related": {
+        "byAuthors": "{count, plural, one {المزيد لهذا المؤلف} other {المزيد لهؤلاء المؤلفين}}",
+        "noMoreByAuthors": "{count, plural, one {لا توجد كتب أخرى لهذا المؤلف في الفهرس حتى الآن.} other {لا توجد كتب أخرى لهؤلاء المؤلفين في الفهرس حتى الآن.}}",
+        "sameCategory": "المزيد في {category}",
+        "noMoreInCategory": "لا توجد كتب أخرى في هذا التصنيف حتى الآن."
       }
+    },
+    "editBook": "تعديل الكتاب",
+    "cover": {
+      "alt": "غلاف كتاب {title} لـ {authors}"
     }
   },
   "bookLanguages": {
@@ -96,7 +126,7 @@
   "catalogue": {
     "title": "فهرس المكتبة",
     "subtitle": "ابحث في كتب المكتبة وتصفّحها.",
-    "searchPlaceholder": "ابحث بالعنوان أو المؤلف أو الرقم الدولي (ISBN) أو التصنيف",
+    "searchPlaceholder": "ابحث بالعنوان أو المؤلف أو ISBN",
     "searchLabel": "البحث في الفهرس",
     "category": "التصنيف",
     "allCategories": "كل التصنيفات",
@@ -119,6 +149,33 @@
     "yearLabel": "نُشر عام {year}",
     "copiesSummary": "متاح {available} من {total} نسخة",
     "viewDetails": "عرض التفاصيل",
-    "listLabel": "الكتب"
+    "listLabel": "الكتب",
+    "browseByCategory": "تصفح حسب التصنيف",
+    "resultsCount": "{count, plural, one {كتاب واحد} two {كتابان} few {# كتب} many {# كتابًا} other {# كتاب}}",
+    "resultsFor": "{count, plural, one {كتاب واحد} two {كتابان} few {# كتب} many {# كتابًا} other {# كتاب}} عن «{query}»",
+    "sort": {
+      "title": "العنوان (أ–ي)",
+      "titleDesc": "العنوان (ي–أ)",
+      "added": "أُضيف مؤخرًا",
+      "year": "سنة النشر (الأحدث)"
+    },
+    "availabilityText": {
+      "available": "متاح · {available} من {total, plural, one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخة} other {# نسخة}}",
+      "unavailable": "جميع النسخ معارة · الإجمالي {total, plural, one {نسخة واحدة} two {نسختان} few {# نسخ} many {# نسخة} other {# نسخة}}",
+      "archived": "لم يعد ضمن الفهرس",
+      "availableShort": "متاح",
+      "unavailableShort": "معار",
+      "archivedShort": "مؤرشف"
+    },
+    "search": {
+      "label": "البحث في الفهرس",
+      "placeholder": "ابحث بالعنوان أو المؤلف أو ISBN",
+      "clear": "مسح البحث",
+      "submit": "بحث",
+      "suggestions": "كتب مقترحة",
+      "searching": "جارٍ البحث…",
+      "noMatches": "لا توجد كتب مطابقة لهذا البحث بعد.",
+      "seeAll": "عرض كل نتائج «{query}»"
+    }
   }
 }

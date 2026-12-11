@@ -50,7 +50,12 @@
       "languagePlaceholder": "Select a language",
       "description": "Description",
       "totalCopies": "Total copies",
-      "totalCopiesHint": "Copies on loan or on hold cannot be removed."
+      "totalCopiesHint": "Copies on loan or on hold cannot be removed.",
+      "coverUrl": "Cover image",
+      "coverUrlHint": "Optional. A secure (https) image address or a file under /covers. Leave empty for a generated cover.",
+      "coverPreview": "Preview",
+      "coverPreviewTitle": "Title",
+      "coverUrlPlaceholder": "https://example.com/cover.jpg"
     },
     "details": {
       "back": "Back to the catalogue",
@@ -62,7 +67,7 @@
       "authors": "Authors",
       "description": "About this book",
       "copies": "Copies",
-      "copiesValue": "{available} of {total} available",
+      "copiesValue": "{available} of {total, plural, one {# copy} other {# copies}} available",
       "queue": "{count, plural, one {# member is waiting in the reservation queue} other {# members are waiting in the reservation queue}}",
       "notFoundTitle": "Book not found",
       "notFoundDescription": "This book does not exist or is no longer in the catalogue.",
@@ -78,7 +83,32 @@
         "signIn": "Sign in to reserve",
         "unavailableHint": "All copies are on loan. Reserve it to join the waiting queue.",
         "availableHint": "A copy is available. Borrow it at the library desk."
+      },
+      "breadcrumb": "Breadcrumb",
+      "catalogue": "Catalogue",
+      "by": "by",
+      "archivedBadge": "Archived",
+      "availability": "Availability",
+      "readMore": "Read more",
+      "showLess": "Show less",
+      "readFull": "Read the full description",
+      "information": "Book details",
+      "status": {
+        "available": "Available now",
+        "unavailable": "All copies are on loan",
+        "archived": "No longer in the catalogue"
+      },
+      "copiesBreakdown": "{total, plural, one {# copy} other {# copies}} · {available} available",
+      "related": {
+        "byAuthors": "{count, plural, one {More by this author} other {More by these authors}}",
+        "noMoreByAuthors": "{count, plural, one {No other books by this author in the catalogue yet.} other {No other books by these authors in the catalogue yet.}}",
+        "sameCategory": "More in {category}",
+        "noMoreInCategory": "No other books in this category yet."
       }
+    },
+    "editBook": "Edit book",
+    "cover": {
+      "alt": "Cover of {title} by {authors}"
     }
   },
   "bookLanguages": {
@@ -96,7 +126,7 @@
   "catalogue": {
     "title": "Library catalogue",
     "subtitle": "Search and browse the books of the library.",
-    "searchPlaceholder": "Search by title, author, ISBN or category",
+    "searchPlaceholder": "Search title, author or ISBN",
     "searchLabel": "Search the catalogue",
     "category": "Category",
     "allCategories": "All categories",
@@ -119,6 +149,33 @@
     "yearLabel": "Published {year}",
     "copiesSummary": "{available} of {total} copies available",
     "viewDetails": "View details",
-    "listLabel": "Books"
+    "listLabel": "Books",
+    "browseByCategory": "Browse by category",
+    "resultsCount": "{count, plural, one {# book} other {# books}}",
+    "resultsFor": "{count, plural, one {# book} other {# books}} for “{query}”",
+    "sort": {
+      "title": "Title (A–Z)",
+      "titleDesc": "Title (Z–A)",
+      "added": "Recently added",
+      "year": "Publication year (newest)"
+    },
+    "availabilityText": {
+      "available": "Available · {available} of {total, plural, one {# copy} other {# copies}}",
+      "unavailable": "All copies on loan · {total, plural, one {# copy} other {# copies}} in total",
+      "archived": "No longer in the catalogue",
+      "availableShort": "Available",
+      "unavailableShort": "On loan",
+      "archivedShort": "Archived"
+    },
+    "search": {
+      "label": "Search the catalogue",
+      "placeholder": "Search title, author or ISBN",
+      "clear": "Clear search",
+      "submit": "Search",
+      "suggestions": "Suggested books",
+      "searching": "Searching…",
+      "noMatches": "No books match this search yet.",
+      "seeAll": "See all results for “{query}”"
+    }
   }
 }

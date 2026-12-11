@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
     // class to the same short name and breaks metadata (CircularRelationsError). See D-36.
     serverMinification: false,
   },
+  images: {
+    // Covers are stored as local /covers/… files or https URLs; only Open Library is optimised remotely.
+    remotePatterns: [{ protocol: "https", hostname: "covers.openlibrary.org" }],
+  },
   turbopack: {
     rules: {
       "*.css": {

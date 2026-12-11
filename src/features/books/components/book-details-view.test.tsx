@@ -124,3 +124,72 @@ describe("BookDetailsView reserve action", () => {
     expect(screen.queryByRole("button", { name: "Reserve" })).not.toBeInTheDocument();
   });
 });
+
+const related = (id: number, title: string) => ({
+  ...book,
+  id,
+  title,
+  authors: [{ id: 2, name: "Brian Herbert" }],
+  isAvailable: true,
+  availableCopies: 1,
+});
+
+describe("BookDetailsView page", () => {
+  it("offers management actions to staff only", () => {
+    renderView({ isAvailable: true, availableCopies: 2 }, "LIBRARIAN");
+    expect(screen.getByRole("link", { name: "Edit book" })).toHaveAttribute("href", "/staff/books/42/edit");
+    expect(screen.getByRole("button", { name: "Archive" })).toBeInTheDocument();
+  });
+
+  it.each([null, "MEMBER"] as const)("hides management actions from %s", (role) => {
+    renderView({}, role);
+    expect(screen.queryByRole("link", { name: "Edit book" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Archive" })).not.toBeInTheDocument();
+  });
+
+  it("confirms before archiving", async () => {
+    const fetchMock = stubFetch(() => undefined);
+    const user = userEvent.setup();
+    renderView({}, "ADMIN");
+    await user.click(screen.getByRole("button", { name: "Archive" }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Cancel" }));
+    expect(callsTo(fetchMock, "POST", "/api/books/42/archive")).toHaveLength(0);
+  });
+
+  it("shows availability with the copy counts and the queue as text", () => {
+    renderView({}, null);
+    expect(screen.getByText("All copies are on loan")).toBeInTheDocument();
+    expect(screen.getByText("0 of 2 copies available")).toBeInTheDocument();
+    expect(screen.getByText("1 member is waiting in the reservation queue")).toBeInTheDocument();
+  });
+
+  it("shows only the metadata that exists", () => {
+    renderView({ publisher: null, publicationYear: null }, null);
+    expect(screen.queryByText("Publisher")).not.toBeInTheDocument();
+    expect(screen.queryByText("Publication year")).not.toBeInTheDocument();
+    expect(screen.getByText("9780306406157")).toBeInTheDocument();
+  });
+
+  it("collapses a long description behind Read more / Show less", async () => {
+    const user = userEvent.setup();
+    const long = "A long story. ".repeat(60);
+    renderView({ description: long, excerpt: "A long story." }, null);
+    const toggle = screen.getByRole("button", { name: "Read more" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await user.click(toggle);
+    expect(screen.getByRole("button", { name: "Show less" })).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("renders related books that link to their details pages, with an empty state", async () => {
+    stubFetch((url) =>
+      url.pathname === "/api/books/42/related"
+        ? json({ byAuthors: [], sameCategory: [related(43, "Dune Messiah")] })
+        : undefined,
+    );
+    renderView({}, null);
+    const link = await screen.findByRole("link", { name: "Dune Messiah" });
+    expect(link).toHaveAttribute("href", "/books/43");
+    expect(screen.getByText("No other books by this author in the catalogue yet.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "More in Fiction" })).toBeInTheDocument();
+  });
+});

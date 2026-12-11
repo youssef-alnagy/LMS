@@ -33,5 +33,5 @@ export function EditBookView({ id }: { id: number }) {
   if (query.error || !query.data) {
     return <ErrorState title={t("loadError")} onRetry={() => void query.refetch()} />;
   }
-  return <BookForm key={query.data.id} book={query.data} />;
+  return <BookForm key={query.data.id} endpoint={booksApi.update} oldData={query.data} />;
 }
