@@ -1,11 +1,11 @@
 "use client";
 
-import { Archive, ArchiveRestore, ExternalLink, Pencil, Plus } from "lucide-react";
-import { usePathname, useRouter as useNextRouter, useSearchParams } from "next/navigation";
+import { Archive, ArchiveRestore, Pencil, Plus } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { BookAvailabilityBadge } from "@/components/shared/status-badge";
 import { IdText } from "@/components/shared/id-text";
 import { FeatureTable } from "@/components/table/feature-table";
+import { TableLink } from "@/components/table/table-link";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useCategoryOptions } from "@/features/categories/hooks/use-category-options";
@@ -15,17 +15,12 @@ import { booksApi } from "../client/books.api";
 import type { BookListItem } from "../books.types";
 import { useBookLanguageLabel, useBookLanguageOptions } from "../hooks/use-book-language-options";
 
-const SHOW_ARCHIVED_PARAM = "includeArchived";
-
 /** Staff book list (FR-07…09): search, filters, optional archived titles, row actions. */
 export function StaffBooksTable() {
   const t = useTranslations("books");
   const tc = useTranslations("catalogue");
   const format = useFormatter();
   const router = useRouter();
-  const nextRouter = useNextRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const categories = useCategoryOptions();
   const languages = useBookLanguageOptions();
   const languageLabel = useBookLanguageLabel();
@@ -33,17 +28,6 @@ export function StaffBooksTable() {
   const unarchive = useApiMutation(booksApi.unarchive, {
     invalidate: [booksApi.list, booksApi.get],
   });
-
-  const showArchived = searchParams.get(SHOW_ARCHIVED_PARAM) === "true";
-
-  function toggleArchived(checked: boolean) {
-    const params = new URLSearchParams(searchParams.toString());
-    if (checked) params.set(SHOW_ARCHIVED_PARAM, "true");
-    else params.delete(SHOW_ARCHIVED_PARAM);
-    params.delete("page");
-    const qs = params.toString();
-    nextRouter.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-  }
 
   async function run(action: () => Promise<unknown>, successMessage: string) {
     try {
@@ -58,13 +42,12 @@ export function StaffBooksTable() {
     <FeatureTable<BookListItem>
       endpoint={booksApi.list}
       rowKey={(book) => book.id}
-      query={{ includeArchived: showArchived || undefined }}
       defaultSortBy="title"
       searchPlaceholder={t("searchPlaceholder")}
       emptyTitle={t("emptyTitle")}
       emptyDescription={t("emptyDescription")}
       filters={[
-        { key: "categoryId", label: tc("category"), options: categories.options },
+        { key: "categoryId", label: tc("category"), type: "combobox", options: categories.options, placeholder: tc("allCategories") },
         { key: "language", label: tc("language"), options: languages },
         {
           key: "availability",
@@ -74,6 +57,7 @@ export function StaffBooksTable() {
             { value: "unavailable", label: tc("unavailableOnly") },
           ],
         },
+        { key: "includeArchived", label: t("showArchived"), type: "toggle" },
       ]}
       columns={[
         {
@@ -82,7 +66,7 @@ export function StaffBooksTable() {
           sortable: true,
           cell: (book) => (
             <div className="min-w-0">
-              <p className="font-medium">{book.title}</p>
+              <TableLink href={`/books/${book.id}`}>{book.title}</TableLink>
               <p className="text-muted-foreground text-xs">{languageLabel(book.language)}</p>
             </div>
           ),
@@ -123,11 +107,6 @@ export function StaffBooksTable() {
           onClick: () => router.push(`/staff/books/${book.id}/edit`),
         },
         {
-          label: t("view"),
-          icon: <ExternalLink aria-hidden="true" className="size-4" />,
-          onClick: () => router.push(`/books/${book.id}`),
-        },
-        {
           label: t("archive"),
           icon: <Archive aria-hidden="true" className="size-4" />,
           hidden: book.archived,
@@ -153,23 +132,12 @@ export function StaffBooksTable() {
         },
       ]}
       toolbar={
-        <>
-          <label className="text-foreground flex cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={showArchived}
-              onChange={(event) => toggleArchived(event.target.checked)}
-              className="accent-primary size-4"
-            />
-            {t("showArchived")}
-          </label>
-          <Button asChild>
-            <Link href="/staff/books/new">
-              <Plus aria-hidden="true" className="size-4" />
-              {t("new")}
-            </Link>
-          </Button>
-        </>
+        <Button asChild>
+          <Link href="/staff/books/new">
+            <Plus aria-hidden="true" className="size-4" />
+            {t("new")}
+          </Link>
+        </Button>
       }
     />
   );

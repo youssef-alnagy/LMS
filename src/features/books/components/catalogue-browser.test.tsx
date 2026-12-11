@@ -92,7 +92,8 @@ describe("CatalogueBrowser", () => {
     stubApi([]);
     renderBrowser();
     expect(await screen.findByText("No books match your search")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    // One in the search bar and one in the empty state: both reset everything.
+    await userEvent.click(screen.getAllByRole("button", { name: "Clear filters" })[0]!);
     expect(replace).toHaveBeenCalledWith("/en", { scroll: false });
   });
 });

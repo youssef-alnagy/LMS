@@ -152,9 +152,10 @@ describe("AuditLogTable", () => {
     const url = new URL(String(callsTo(fetchMock, "GET", "/api/audit-logs")[0]![0]), "http://localhost");
     expect(url.searchParams.has("actorId")).toBe(false);
     expect(url.searchParams.has("from")).toBe(false);
-    const actor = screen.getByLabelText("Performed by", { selector: "select" });
-    expect(await within(actor).findByRole("option", { name: "Lena Librarian" })).toBeInTheDocument();
-    expect(within(actor).getByRole("option", { name: "Ada Admin" })).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole("button", { name: /^Filters/ }));
+    await userEvent.setup().click(screen.getByRole("combobox", { name: "Performed by" }));
+    expect(await screen.findByRole("option", { name: "Lena Librarian" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Ada Admin" })).toBeInTheDocument();
   });
 
   it("writes a chosen actor and date to the URL and returns to page 1", async () => {
@@ -162,9 +163,9 @@ describe("AuditLogTable", () => {
     routes();
     const user = userEvent.setup();
     renderTable();
-    const actor = screen.getByLabelText("Performed by", { selector: "select" });
-    await within(actor).findByRole("option", { name: "Lena Librarian" });
-    await user.selectOptions(actor, "2");
+    await user.click(screen.getByRole("button", { name: /^Filters/ }));
+    await user.click(screen.getByRole("combobox", { name: "Performed by" }));
+    await user.click(await screen.findByRole("option", { name: "Lena Librarian" }));
     expect(nav.replace).toHaveBeenLastCalledWith("/en/admin/audit-log?actorId=2", { scroll: false });
   });
 });

@@ -1,6 +1,7 @@
 "use client";
 
-import { DataTable, type DataTableProps } from "@/components/table/data-table";
+import type { DataTableProps } from "@/components/table/data-table";
+import { LocalTable } from "@/components/table/local-table";
 import { cn } from "@/lib/utils";
 
 export type ReportTableProps<TRow> = Pick<
@@ -17,7 +18,7 @@ const ALIGN = { start: "text-start", center: "text-center", end: "text-end" } as
 export function ReportTable<TRow>({ variant = "screen", heading, ...table }: ReportTableProps<TRow>) {
   const body =
     variant === "screen" ? (
-      <DataTable {...table} />
+      <LocalTable {...table} />
     ) : (
       <table className="w-full border-collapse text-xs">
         {table.caption ? <caption className="sr-only">{table.caption}</caption> : null}

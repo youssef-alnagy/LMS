@@ -4,15 +4,13 @@ import { useTranslations } from "next-intl";
 import { DateText } from "@/components/shared/date-text";
 import { IdText } from "@/components/shared/id-text";
 import type { DataTableColumn } from "@/components/table/data-table";
-import { Link } from "@/i18n/navigation";
+import { TableLink } from "@/components/table/table-link";
 import { cn } from "@/lib/utils";
 import type { LoanDto } from "../loans.types";
 import { LoanStatusCell } from "./loan-status-cell";
 
 export type LoanColumnKey =
   "loanNumber" | "book" | "member" | "issueDate" | "dueDate" | "returnDate" | "status" | "renewals";
-
-const linkClass = "text-primary font-medium underline-offset-4 hover:underline";
 
 /** Column set shared by the staff loans list, a member's loan tabs and the member's own loans. */
 export function useLoanColumns(
@@ -32,9 +30,9 @@ export function useLoanColumns(
       header: t("book"),
       cell: (loan) => (
         <div className="min-w-0 space-y-0.5">
-          <Link href={`/books/${loan.book.id}`} className={linkClass}>
+          <TableLink href={`/books/${loan.book.id}`}>
             {loan.book.title}
-          </Link>
+          </TableLink>
           <div className="text-muted-foreground text-xs">
             <IdText value={loan.book.isbn} />
           </div>
@@ -45,16 +43,16 @@ export function useLoanColumns(
       key: "member",
       header: t("member"),
       cell: (loan) => (
-        <Link href={`/staff/members/${loan.member.id}`} className={linkClass}>
+        <TableLink href={`/staff/members/${loan.member.id}`}>
           {loan.member.fullName}
-        </Link>
+        </TableLink>
       ),
     },
     issueDate: {
       key: "issueDate",
       header: t("issueDate"),
       sortable: sortable.includes("issueDate"),
-      cell: (loan) => <DateText value={loan.issueDate} />,
+      cell: (loan) => <DateText value={loan.issueDate} className="whitespace-nowrap" />,
     },
     dueDate: {
       key: "dueDate",
@@ -63,14 +61,14 @@ export function useLoanColumns(
       cell: (loan) => (
         <DateText
           value={loan.dueDate}
-          className={cn(loan.isOverdue && !loan.returnDate && "text-danger font-semibold")}
+          className={cn("whitespace-nowrap", loan.isOverdue && !loan.returnDate && "text-danger font-semibold")}
         />
       ),
     },
     returnDate: {
       key: "returnDate",
       header: t("returnDate"),
-      cell: (loan) => <DateText value={loan.returnDate} />,
+      cell: (loan) => <DateText value={loan.returnDate} className="whitespace-nowrap" />,
     },
     status: { key: "status", header: t("status"), cell: (loan) => <LoanStatusCell loan={loan} /> },
     renewals: {

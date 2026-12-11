@@ -84,7 +84,7 @@ export function UsersManager({ currentUserId }: { currentUserId: number }) {
             key: "createdAt",
             header: t("columns.created"),
             sortable: true,
-            cell: (user) => <DateTimeText value={user.createdAt} />,
+            cell: (user) => <DateTimeText value={user.createdAt} className="whitespace-nowrap" />,
           },
         ]}
         rowActions={(user) => {

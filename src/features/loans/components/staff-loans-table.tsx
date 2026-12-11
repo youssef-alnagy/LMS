@@ -13,6 +13,7 @@ import { useLoanColumns } from "./loan-columns";
 export function StaffLoansTable() {
   const t = useTranslations("loans");
   const tStatus = useTranslations("status.loan");
+  const tTable = useTranslations("table");
   const { renew, returnLoan, renewConfirmOptions, returnConfirmOptions } = useLoanActions();
   const columns = useLoanColumns(
     ["loanNumber", "book", "member", "issueDate", "dueDate", "status", "renewals"],
@@ -37,6 +38,7 @@ export function StaffLoansTable() {
             label: tStatus(status),
           })),
         },
+        { key: "dueBefore", label: tTable("dueBefore"), type: "date" },
       ]}
       columns={columns}
       rowActions={(loan) => [

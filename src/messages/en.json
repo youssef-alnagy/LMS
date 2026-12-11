@@ -48,7 +48,9 @@
     "filters": "Filters",
     "clearFilters": "Clear filters",
     "filtersPanel": "Filter options",
-    "activeFilters": "{count, plural, one {# active filter} other {# active filters}}"
+    "activeFilters": "{count, plural, one {# active filter} other {# active filters}}",
+    "dueBefore": "Due before",
+    "searchByBook": "Search by book title or ISBN"
   },
   "pagination": {
     "label": "Pagination",

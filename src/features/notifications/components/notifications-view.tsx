@@ -5,6 +5,7 @@ import { BellOff, CheckCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { DateTimeText } from "@/components/shared/date-text";
+import { FilterBar } from "@/components/table/filter-bar";
 import { Pagination } from "@/components/table/pagination";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -18,7 +19,7 @@ import type { NotificationDto } from "../notifications.types";
 import { NotificationIcon } from "./notification-icon";
 import { RelativeTime } from "./relative-time";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZES = [10, 20, 50];
 
 function NotificationRow({ notification, onOpen }: { notification: NotificationDto; onOpen: () => void }) {
   const t = useTranslations("notificationsUi");
@@ -56,11 +57,12 @@ export function NotificationsView() {
   const t = useTranslations("notificationsUi");
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
   const { open, markAllRead, pending } = useNotificationActions();
 
   const result = useApiQuery(
     notificationsApi.mine,
-    { query: { page, limit: PAGE_SIZE, unreadOnly: unreadOnly || undefined } },
+    { query: { page, limit, unreadOnly: unreadOnly || undefined } },
     { placeholderData: keepPreviousData },
   );
   const unreadCount = useApiQuery(notificationsApi.unreadCount);
@@ -68,27 +70,29 @@ export function NotificationsView() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          variant={unreadOnly ? "secondary" : "outline"}
-          aria-pressed={unreadOnly}
-          onClick={() => {
-            setUnreadOnly((value) => !value);
-            setPage(1);
-          }}
-        >
-          {t("unreadOnly")}
-        </Button>
-        <Button
-          variant="outline"
-          className="ms-auto"
-          disabled={pending || unreadCount.data?.count === 0}
-          leftIcon={<CheckCheck className="size-4" aria-hidden />}
-          onClick={() => void markAllRead()}
-        >
-          {t("markAllRead")}
-        </Button>
-      </div>
+      <FilterBar
+        searchable={false}
+        filters={[{ key: "unreadOnly", label: t("unreadOnly"), type: "toggle" }]}
+        values={{ unreadOnly: unreadOnly ? "true" : "" }}
+        onFilterChange={(_key, value) => {
+          setUnreadOnly(value === "true");
+          setPage(1);
+        }}
+        onClear={() => {
+          setUnreadOnly(false);
+          setPage(1);
+        }}
+        toolbar={
+          <Button
+            variant="outline"
+            disabled={pending || unreadCount.data?.count === 0}
+            leftIcon={<CheckCheck className="size-4" aria-hidden />}
+            onClick={() => void markAllRead()}
+          >
+            {t("markAllRead")}
+          </Button>
+        }
+      />
 
       <div className="border-border bg-surface shadow-card overflow-hidden rounded-lg border">
         {result.isPending ? (
@@ -123,12 +127,18 @@ export function NotificationsView() {
         )}
       </div>
 
-      {result.data && result.data.totalPages > 1 ? (
+      {result.data ? (
         <Pagination
           page={page}
           totalPages={result.data.totalPages}
           total={result.data.total}
           onPageChange={setPage}
+          pageSize={limit}
+          pageSizeOptions={PAGE_SIZES}
+          onPageSizeChange={(size) => {
+            setLimit(size);
+            setPage(1);
+          }}
         />
       ) : null}
     </div>

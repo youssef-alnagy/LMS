@@ -1,66 +1,42 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { FeatureTable } from "@/components/table/feature-table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ReservationStatus } from "@/enums";
 import { reservationsApi } from "../client/reservations.api";
 import type { ReservationDto } from "../reservations.types";
 import { useReservationColumns } from "./reservation-columns";
 
-const VIEWS = [
-  { value: "ready", status: ReservationStatus.READY },
-  { value: "waiting", status: ReservationStatus.PENDING },
-  { value: "all", status: undefined },
-] as const;
-
-function ReservationsList({ status }: { status: string | undefined }) {
+/**
+ * Staff reservations (FR-28/29): opens on the READY holds waiting at the desk (the status filter
+ * defaults to READY; "All" shows every reservation). There is deliberately no cancel action:
+ * FR-31 gives cancelling to the member only.
+ */
+export function StaffReservationsTable() {
   const t = useTranslations("reservations");
-  const columns = useReservationColumns([
-    "book",
-    "member",
-    "reservedAt",
-    "status",
-    "queue",
-    "expiresAt",
-  ]);
+  const tStatus = useTranslations("status.reservation");
+  const searchParams = useSearchParams();
+  const columns = useReservationColumns(["book", "member", "reservedAt", "status", "queue", "expiresAt"]);
+  const status = searchParams.has("status") ? searchParams.get("status") : ReservationStatus.READY;
   const isReady = status === ReservationStatus.READY;
+
   return (
     <FeatureTable<ReservationDto>
       endpoint={reservationsApi.list}
       rowKey={(reservation) => reservation.id}
-      query={{ status }}
-      searchable={false}
-      syncWithUrl={false}
+      searchPlaceholder={t("searchPlaceholder")}
       columns={columns}
       emptyTitle={isReady ? t("staff.emptyReadyTitle") : t("emptyTitle")}
       emptyDescription={isReady ? t("staff.emptyReadyDescription") : t("emptyDescription")}
+      filters={[
+        {
+          key: "status",
+          label: t("my.filterStatus"),
+          defaultValue: ReservationStatus.READY,
+          options: Object.values(ReservationStatus).map((value) => ({ value, label: tStatus(value) })),
+        },
+      ]}
     />
-  );
-}
-
-/**
- * Staff reservations (FR-28/29): opens on the READY holds waiting at the desk. There is deliberately
- * no cancel action: FR-31 gives cancelling to the member only.
- */
-export function StaffReservationsTable() {
-  const t = useTranslations("reservations.staff");
-  return (
-    <Tabs defaultValue="ready" className="space-y-4">
-      <div className="max-w-full overflow-x-auto">
-        <TabsList aria-label={t("tabsLabel")}>
-          {VIEWS.map((view) => (
-            <TabsTrigger key={view.value} value={view.value}>
-              {t(view.value)}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </div>
-      {VIEWS.map((view) => (
-        <TabsContent key={view.value} value={view.value}>
-          <ReservationsList status={view.status} />
-        </TabsContent>
-      ))}
-    </Tabs>
   );
 }

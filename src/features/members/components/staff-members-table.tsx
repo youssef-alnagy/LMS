@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, Pencil, Plus, ShieldCheck, ShieldOff, UserCheck, UserX } from "lucide-react";
+import { Pencil, Plus, ShieldCheck, ShieldOff, UserCheck, UserX } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { DateTimeText } from "@/components/shared/date-text";
@@ -8,6 +8,7 @@ import { IdText } from "@/components/shared/id-text";
 import { MoneyText } from "@/components/shared/money-text";
 import { UserStatusBadge } from "@/components/shared/status-badge";
 import { FeatureTable } from "@/components/table/feature-table";
+import { TableLink } from "@/components/table/table-link";
 import { Button } from "@/components/ui/button";
 import { UserStatus } from "@/enums";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -61,12 +62,7 @@ export function StaffMembersTable() {
           header: t("columns.name"),
           sortable: true,
           cell: (member) => (
-            <Link
-              href={`/staff/members/${member.id}`}
-              className="text-primary font-medium underline-offset-4 hover:underline"
-            >
-              {member.fullName}
-            </Link>
+            <TableLink href={`/staff/members/${member.id}`}>{member.fullName}</TableLink>
           ),
         },
         {
@@ -111,15 +107,10 @@ export function StaffMembersTable() {
           key: "createdAt",
           header: t("columns.joined"),
           sortable: true,
-          cell: (member) => <DateTimeText value={member.createdAt} />,
+          cell: (member) => <DateTimeText value={member.createdAt} className="whitespace-nowrap" />,
         },
       ]}
       rowActions={(member) => [
-        {
-          label: t("view"),
-          icon: <Eye aria-hidden="true" className="size-4" />,
-          onClick: () => router.push(`/staff/members/${member.id}`),
-        },
         {
           label: t("edit"),
           icon: <Pencil aria-hidden="true" className="size-4" />,

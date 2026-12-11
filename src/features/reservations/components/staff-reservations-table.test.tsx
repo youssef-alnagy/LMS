@@ -13,10 +13,11 @@ import {
 } from "@/features/loans/test-fixtures";
 import { StaffReservationsTable } from "./staff-reservations-table";
 
+const nav = vi.hoisted(() => ({ search: "", replace: vi.fn() }));
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: vi.fn() }),
+  useRouter: () => ({ replace: nav.replace }),
   usePathname: () => "/en/staff/reservations",
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(nav.search),
 }));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
@@ -26,11 +27,15 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
-beforeEach(() => installDomPolyfills());
+beforeEach(() => {
+  installDomPolyfills();
+  nav.search = "";
+  nav.replace.mockClear();
+});
 afterEach(() => vi.unstubAllGlobals());
 
 describe("StaffReservationsTable", () => {
-  it("opens on the READY holds, has a Waiting view, and offers no cancel action (FR-31)", async () => {
+  it("opens on the READY holds, filters to Waiting, and offers no cancel action (FR-31)", async () => {
     const fetchMock = stubFetch((url) =>
       url.pathname === "/api/reservations"
         ? json(
@@ -55,8 +60,23 @@ describe("StaffReservationsTable", () => {
     expect(screen.queryByRole("button", { name: /cancel/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Row actions" })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("tab", { name: "Waiting" }));
+    // The status filter lives in the Filters panel and defaults to READY.
+    await user.click(screen.getByRole("button", { name: /^Filters/ }));
+    await user.click(screen.getByRole("combobox", { name: "Status" }));
+    await user.click(await screen.findByRole("option", { name: "Waiting" }));
+    expect(nav.replace).toHaveBeenLastCalledWith("/en/staff/reservations?status=PENDING", { scroll: false });
+  });
+
+  it("shows the waiting queue when the URL asks for PENDING", async () => {
+    nav.search = "status=PENDING";
+    const fetchMock = stubFetch((url) =>
+      url.pathname === "/api/reservations"
+        ? json(paginated([reservation({ id: 2, member: { id: 8, fullName: "Wes Waiting" } })]))
+        : undefined,
+    );
+    renderWithIntl(withQueryClient(<StaffReservationsTable />));
     expect(await screen.findByText("Wes Waiting")).toBeInTheDocument();
     expect(screen.getByText("#2")).toBeInTheDocument();
+    expect(callsTo(fetchMock, "GET", "/api/reservations")[0]?.[0]).toContain("status=PENDING");
   });
 });

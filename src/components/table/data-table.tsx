@@ -229,7 +229,13 @@ export function DataTable<TRow>({
         {columns.map((column) => (
           <td
             key={column.key}
-            className={cn("px-4 py-3 align-middle text-foreground", ALIGN[column.align ?? "start"], column.className)}
+            className={cn(
+              "px-4 py-3 align-middle text-foreground",
+              ALIGN[column.align ?? "start"],
+              // End-aligned cells hold numbers and short values ("3 / 5", amounts): keep them on one line.
+              column.align === "end" && "whitespace-nowrap",
+              column.className,
+            )}
           >
             {column.cell ? column.cell(row, index) : defaultCell(row, column.key)}
           </td>
@@ -254,7 +260,8 @@ export function DataTable<TRow>({
     >
       {/* `relative` keeps absolutely positioned sr-only text inside the scroll area (no page overflow). */}
       <div className="relative overflow-x-auto">
-        <table className="w-full min-w-max border-collapse text-sm">
+        {/* Wide tables keep a minimum width so columns are not squeezed on phones; the wrapper scrolls. */}
+        <table className={cn("w-full border-collapse text-sm", columnCount >= 5 && "min-w-[44rem]")}>
           {caption ? <caption className="sr-only">{caption}</caption> : null}
           <thead className="bg-surface-muted text-xs text-muted-foreground">
             <tr>

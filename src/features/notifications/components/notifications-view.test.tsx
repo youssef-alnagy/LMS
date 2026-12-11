@@ -71,7 +71,8 @@ describe("NotificationsView", () => {
     );
     await screen.findByRole("button", { name: /is ready for pickup/ });
 
-    await user.click(screen.getByRole("button", { name: "Unread only" }));
+    await user.click(screen.getByRole("button", { name: "Filters" }));
+    await user.click(screen.getByRole("checkbox", { name: "Unread only" }));
     await waitFor(() =>
       expect(callsTo(fetchMock, "GET", "/api/me/notifications").some(([url]) => String(url).includes("unreadOnly=true"))).toBe(
         true,

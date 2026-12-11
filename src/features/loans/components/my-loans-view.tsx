@@ -13,6 +13,7 @@ import { useLoanColumns } from "./loan-columns";
 
 function MyLoansList({ scope }: { scope: "current" | "history" }) {
   const t = useTranslations("loans");
+  const tTable = useTranslations("table");
   const { confirmAndRenew, pending } = useLoanActions();
   const columns = useLoanColumns(
     scope === "current"
@@ -47,7 +48,7 @@ function MyLoansList({ scope }: { scope: "current" | "history" }) {
       endpoint={loansApi.myLoans}
       rowKey={(loan) => loan.id}
       query={{ scope }}
-      searchable={false}
+      searchPlaceholder={tTable("searchByBook")}
       syncWithUrl={false}
       columns={[...columns, ...actionColumn]}
       emptyTitle={scope === "current" ? t("my.emptyCurrentTitle") : t("my.emptyHistoryTitle")}

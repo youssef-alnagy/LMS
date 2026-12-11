@@ -46,8 +46,8 @@ export function useLoanReportColumns(): DataTableColumn<LoanDto>[] {
       ),
     },
     { key: "member", header: t("member"), cell: (loan) => loan.member.fullName },
-    { key: "issueDate", header: t("issueDate"), cell: (loan) => <DateText value={loan.issueDate} /> },
-    { key: "dueDate", header: t("dueDate"), cell: (loan) => <DateText value={loan.dueDate} /> },
+    { key: "issueDate", header: t("issueDate"), cell: (loan) => <DateText value={loan.issueDate} className="whitespace-nowrap" /> },
+    { key: "dueDate", header: t("dueDate"), cell: (loan) => <DateText value={loan.dueDate} className="whitespace-nowrap" /> },
     {
       key: "status",
       header: t("status"),
@@ -69,7 +69,7 @@ export function useFineReportColumns(): DataTableColumn<FineDto>[] {
       cell: (fine) => <MoneyText amount={fine.amount} className="font-medium" />,
     },
     { key: "reason", header: t("reason"), cell: (fine) => fine.reason },
-    { key: "paidAt", header: t("paidAt"), cell: (fine) => <DateTimeText value={fine.paidAt} /> },
+    { key: "paidAt", header: t("paidAt"), cell: (fine) => <DateTimeText value={fine.paidAt} className="whitespace-nowrap" /> },
   ];
 }
 
@@ -80,6 +80,6 @@ export function useMemberReportColumns(): DataTableColumn<UserProfile>[] {
     { key: "email", header: t("email"), cell: (user) => <span dir="ltr">{user.email}</span> },
     { key: "phone", header: t("phone"), cell: (user) => (user.phone ? <IdText value={user.phone} /> : null) },
     { key: "status", header: t("status"), cell: (user) => <UserStatusBadge status={user.status} /> },
-    { key: "createdAt", header: t("registeredAt"), cell: (user) => <DateTimeText value={user.createdAt} /> },
+    { key: "createdAt", header: t("registeredAt"), cell: (user) => <DateTimeText value={user.createdAt} className="whitespace-nowrap" /> },
   ];
 }

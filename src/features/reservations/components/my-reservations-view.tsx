@@ -15,6 +15,7 @@ import { useReservationColumns } from "./reservation-columns";
 /** A member's own reservations (FR-28/31): queue position, pickup deadline and Cancel. */
 export function MyReservationsView() {
   const t = useTranslations("reservations");
+  const tTable = useTranslations("table");
   const tStatus = useTranslations("status.reservation");
   const { cancelReservation, pending } = useCancelReservation();
   const display = useDisplayFormatters();
@@ -24,7 +25,7 @@ export function MyReservationsView() {
     <FeatureTable<ReservationDto>
       endpoint={reservationsApi.mine}
       rowKey={(reservation) => reservation.id}
-      searchable={false}
+      searchPlaceholder={tTable("searchByBook")}
       emptyTitle={t("my.emptyTitle")}
       emptyDescription={t("my.emptyDescription")}
       filters={[

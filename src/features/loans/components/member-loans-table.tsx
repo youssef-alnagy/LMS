@@ -27,6 +27,7 @@ export function MemberLoansTable({
   scope: "current" | "history";
 }) {
   const t = useTranslations("loans.member");
+  const tTable = useTranslations("table");
   const endpoint = useMemo(() => memberLoansEndpoint(memberId), [memberId]);
   const columns = useLoanColumns(
     scope === "current"
@@ -38,7 +39,7 @@ export function MemberLoansTable({
       endpoint={endpoint}
       rowKey={(loan) => loan.id}
       query={{ scope }}
-      searchable={false}
+      searchPlaceholder={tTable("searchByBook")}
       syncWithUrl={false}
       defaultPageSize={10}
       emptyTitle={scope === "current" ? t("emptyCurrent") : t("emptyHistory")}

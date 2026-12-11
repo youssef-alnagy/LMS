@@ -6,13 +6,11 @@ import { IdText } from "@/components/shared/id-text";
 import { MoneyText } from "@/components/shared/money-text";
 import { FineStatusBadge } from "@/components/shared/status-badge";
 import type { DataTableColumn } from "@/components/table/data-table";
-import { Link } from "@/i18n/navigation";
+import { TableLink } from "@/components/table/table-link";
 import type { FineDto } from "../fines.types";
 
 export type FineColumnKey =
   "fineNumber" | "member" | "book" | "amount" | "reason" | "status" | "createdAt" | "paidAt";
-
-const linkClass = "text-primary font-medium underline-offset-4 hover:underline";
 
 /** Column set shared by the staff fines desk, the member profile tab and the member's own fines. */
 export function useFineColumns(
@@ -30,18 +28,18 @@ export function useFineColumns(
       key: "member",
       header: t("member"),
       cell: (fine) => (
-        <Link href={`/staff/members/${fine.member.id}`} className={linkClass}>
+        <TableLink href={`/staff/members/${fine.member.id}`}>
           {fine.member.fullName}
-        </Link>
+        </TableLink>
       ),
     },
     book: {
       key: "book",
       header: t("book"),
       cell: (fine) => (
-        <Link href={`/books/${fine.book.id}`} className={linkClass}>
+        <TableLink href={`/books/${fine.book.id}`}>
           {fine.book.title}
-        </Link>
+        </TableLink>
       ),
     },
     amount: {
@@ -74,13 +72,13 @@ export function useFineColumns(
       key: "createdAt",
       header: t("createdAt"),
       sortable: sortable.includes("createdAt"),
-      cell: (fine) => <DateTimeText value={fine.createdAt} />,
+      cell: (fine) => <DateTimeText value={fine.createdAt} className="whitespace-nowrap" />,
     },
     paidAt: {
       key: "paidAt",
       header: t("paidAt"),
       sortable: sortable.includes("paidAt"),
-      cell: (fine) => <DateTimeText value={fine.paidAt} />,
+      cell: (fine) => <DateTimeText value={fine.paidAt} className="whitespace-nowrap" />,
     },
   };
   return keys.map((key) => all[key]);
