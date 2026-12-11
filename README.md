@@ -343,7 +343,8 @@ APP_URL="https://your-host" \
 npm run start                      # add  -- -p 8080  to choose the port
 ```
 
-- In production the server refuses to start without `JWT_SECRET` and `DATABASE_URL`.
+- In production the server refuses to work without `JWT_SECRET` and `DATABASE_URL`: it logs
+  `Missing required environment variable …` and serves no pages until you restart it with the variable set.
 - Run `npm run db:migrate` against the production database before starting a new version.
 - Run `npm run db:seed` (without `--demo`) once to create the first admin and default policies.
 - Configure real SMTP settings so e-mails are delivered.
@@ -489,7 +490,8 @@ generic "form for everything". Create, edit and details are normal pages (not di
 | Raw keys like `books.catalogue.title` on screen | The page's `<IntlScope files>` is missing that message file. |
 | Pages reload in a loop in dev | Stop the dev server, delete `.next/dev`, start it again. |
 | Sign-in works but actions fail with 403 | The CSRF cookie is missing: sign out and in again; API tools must send the `x-csrf-token` header (see `docs/ARCHITECTURE.md`). |
-| `npm run start` exits immediately | `JWT_SECRET` (32+ characters) and `DATABASE_URL` are required in production. |
+| `npm run start` logs `Missing required environment variable JWT_SECRET` and serves nothing | `JWT_SECRET` (32+ characters) and `DATABASE_URL` are required in production. |
+| `npm install` warns that packages "have install scripts not yet covered by allowScripts", or about an `eslint` peer dependency | Harmless with npm 11: the project installs, builds and passes its tests without running those scripts. |
 
 ## 16. Known limitations
 
