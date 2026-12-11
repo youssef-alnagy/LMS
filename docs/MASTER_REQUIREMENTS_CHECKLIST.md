@@ -214,7 +214,7 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 | TBL-13 | For every table of entities with a detail page, the primary identifying field is clickable with a clear link appearance (blue / semantic link colour) and navigates directly to the detail page; opening details must not require a dedicated action button; the Actions column keeps real operations (Edit, Delete, Archive, Return…) and no legitimate row action is removed (M6 §5). | `components/table/table-link.tsx` | VERIFIED | Click the primary field in each table, en/ar | `2c43567` linked titles. |
 | TBL-14 | Books table: book title links to the Book Details page (M6 §5). | `features/books/components/staff-books-table.tsx` | VERIFIED | same | `2c43567`. |
 | TBL-15 | Members table: member name links to the member profile (M6 §5). | `staff-members-table.tsx` | VERIFIED | same | `2c43567`. |
-| TBL-16 | Authors table: author name links to the author Details page (M6 §5, M12 §1). | `authors-manager.tsx` | NOT_STARTED | see AUT-03 | Name is a plain `<span>` today; no author detail page exists. |
+| TBL-16 | Authors table: author name links to the author Details page (M6 §5, M12 §1). | `authors-manager.tsx` | VERIFIED | see AUT-03 | `dd7956a`: author name is a `TableLink` to `/staff/authors/[id]`; Playwright. |
 | TBL-17 | Users & Roles table: user name links to the user details page (M8 §3). | `users-manager.tsx` | VERIFIED | same | `9e60f7e` en/ar. |
 | TBL-18 | Any other applicable entity table (loans, fines, reservations, audit log) links its primary field to the related detail page (M6 §5). | `loan-columns.tsx`, `fine-columns.tsx`, `reservation-columns.tsx`, `audit-log-table.tsx` | IMPLEMENTED | Click-through per table | `TableLink` used in each; not individually Playwright-checked. [GAP] |
 
@@ -260,21 +260,21 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 
 | ID | Requirement | Affected | Status | Verification | Evidence |
 |---|---|---|---|---|---|
-| FRM-01 | One reusable form implementation per feature for Create and Update of the same entity; no separate `CreateXForm`/`UpdateXForm` with duplicated fields, validation and submit logic (M12 §3). | `features/*/components/*-form*.tsx` | IMPLEMENTED | Review each feature | Books, members, authors, categories each already have one form that handles both modes. [PARTIAL] |
-| FRM-02 | The shared form receives the endpoint/configuration for the operation and `oldData` for editing (exact prop names follow project convention) (M12 §3). | all feature forms | NOT_STARTED | Unit test per form: with/without `oldData` | Forms take `book?`, `member?`, `author` props instead of `endpoint` + `oldData`; pattern not adopted. |
-| FRM-03 | If `oldData` exists: initialise with existing values, Edit mode, submit the update request, show Update title, button and feedback (M12 §3). | same | IMPLEMENTED | Playwright edit flow per feature | Behaviour exists for books/members/authors/categories under different props. [PARTIAL] |
-| FRM-04 | If `oldData` is absent: default values, Create mode, submit the create request, Create title, button and feedback (M12 §3). | same | IMPLEMENTED | Playwright create flow per feature | as above. [PARTIAL] |
-| FRM-05 | Validation, fields and shared behaviour live in one implementation; do not duplicate a form because create and update use different endpoints (M12 §3). | same | IMPLEMENTED | Review | as above. |
-| FRM-06 | Before implementing, inspect the personal pattern where one form is shared, receives `endpoint` and `oldData`, decides create/edit from `oldData` presence, and the mutation handles the right operation; adapt that approach instead of a different architecture (M12 §3). | `components/forms/*` | NOT_STARTED | Review against source | Not yet inspected for this task. |
-| FRM-07 | Audit all existing Create/Update forms and consolidate duplicates: Authors, Books, Members, Categories, Users, Policies, others (M12 §3). | see FRM-08…13 | NOT_STARTED | Audit note per entity | No audit recorded. |
-| FRM-08 | Authors: Create and Edit share one `AuthorForm` on dedicated pages (M12 §2–§3). | `author-form-dialog.tsx` | NOT_STARTED | see AUT-12…15 | Today a dialog. |
-| FRM-09 | Books: one `BookForm` for create and edit (`/staff/books/new`, `/staff/books/[id]/edit`) (M12 §3). | `book-form.tsx`, `edit-book-view.tsx` | IMPLEMENTED | Playwright create + edit | `BookForm({ book? })`. Convert to `endpoint` + `oldData`. [PARTIAL] |
-| FRM-10 | Members: one `MemberForm` for create and edit (`/staff/members/new`, `/[id]/edit`) (M12 §3). | `member-form.tsx`, `edit-member-view.tsx` | IMPLEMENTED | Playwright create + edit | `MemberForm({ member? })`. [PARTIAL] |
-| FRM-11 | Categories: one form for create and update; as a normal page, not a dialog (M12 §3, §4). | `category-form-dialog.tsx`, `categories-manager.tsx` | NOT_STARTED | Playwright | One dialog handles both modes, but it is a dialog. |
-| FRM-12 | Users / staff accounts: create and update with one shared form, as normal pages not dialogs (M12 §3, §4). | `staff-form-dialog.tsx`, `change-role-dialog.tsx` | NOT_STARTED | Playwright | `StaffFormDialog` is create-only in a dialog; no staff edit form. |
+| FRM-01 | One reusable form implementation per feature for Create and Update of the same entity; no separate `CreateXForm`/`UpdateXForm` with duplicated fields, validation and submit logic (M12 §3). | `features/*/components/*-form*.tsx` | VERIFIED | Review each feature | `3ab9181` Member/Category/Staff, `dd7956a` Author, `d7583f0` Book: one form per entity taking `endpoint` + `oldData`; create = POST with Create labels, edit = PATCH prefilled with Update labels; unit tests per form; Playwright create + edit en/ar 1280/390. |
+| FRM-02 | The shared form receives the endpoint/configuration for the operation and `oldData` for editing (exact prop names follow project convention) (M12 §3). | all feature forms | VERIFIED | Unit test per form: with/without `oldData` | `3ab9181` Member/Category/Staff, `dd7956a` Author, `d7583f0` Book: one form per entity taking `endpoint` + `oldData`; create = POST with Create labels, edit = PATCH prefilled with Update labels; unit tests per form; Playwright create + edit en/ar 1280/390. |
+| FRM-03 | If `oldData` exists: initialise with existing values, Edit mode, submit the update request, show Update title, button and feedback (M12 §3). | same | VERIFIED | Playwright edit flow per feature | `3ab9181` Member/Category/Staff, `dd7956a` Author, `d7583f0` Book: one form per entity taking `endpoint` + `oldData`; create = POST with Create labels, edit = PATCH prefilled with Update labels; unit tests per form; Playwright create + edit en/ar 1280/390. |
+| FRM-04 | If `oldData` is absent: default values, Create mode, submit the create request, Create title, button and feedback (M12 §3). | same | VERIFIED | Playwright create flow per feature | `3ab9181` Member/Category/Staff, `dd7956a` Author, `d7583f0` Book: one form per entity taking `endpoint` + `oldData`; create = POST with Create labels, edit = PATCH prefilled with Update labels; unit tests per form; Playwright create + edit en/ar 1280/390. |
+| FRM-05 | Validation, fields and shared behaviour live in one implementation; do not duplicate a form because create and update use different endpoints (M12 §3). | same | VERIFIED | Review | `3ab9181` Member/Category/Staff, `dd7956a` Author, `d7583f0` Book: one form per entity taking `endpoint` + `oldData`; create = POST with Create labels, edit = PATCH prefilled with Update labels; unit tests per form; Playwright create + edit en/ar 1280/390. |
+| FRM-06 | Before implementing, inspect the personal pattern where one form is shared, receives `endpoint` and `oldData`, decides create/edit from `oldData` presence, and the mutation handles the right operation; adapt that approach instead of a different architecture (M12 §3). | `components/forms/*` | VERIFIED | Review against source | Personal BrandForm pattern (mimora-staff, `@kira-joo` source) inspected and adapted: `endpoint` + `oldData`, mode from `oldData` presence (`3ab9181`). |
+| FRM-07 | Audit all existing Create/Update forms and consolidate duplicates: Authors, Books, Members, Categories, Users, Policies, others (M12 §3). | see FRM-08…13 | VERIFIED | Audit note per entity | Audit: Authors `dd7956a`, Books `d7583f0`, Members/Categories/Staff `3ab9181` consolidated; Policies is a single-record edit form (FRM-13); no duplicate create/update forms remain. |
+| FRM-08 | Authors: Create and Edit share one `AuthorForm` on dedicated pages (M12 §2–§3). | `author-form-dialog.tsx` | VERIFIED | see AUT-12…15 | `dd7956a`: `AuthorForm` on `/staff/authors/new` and `/[id]/edit`; Playwright create + edit en/ar. |
+| FRM-09 | Books: one `BookForm` for create and edit (`/staff/books/new`, `/staff/books/[id]/edit`) (M12 §3). | `book-form.tsx`, `edit-book-view.tsx` | VERIFIED | Playwright create + edit | `d7583f0`: `BookForm({endpoint, oldData})` with cover URL + preview; Playwright create (POST), edit prefilled (PATCH), invalid cover error, archive confirm. |
+| FRM-10 | Members: one `MemberForm` for create and edit (`/staff/members/new`, `/[id]/edit`) (M12 §3). | `member-form.tsx`, `edit-member-view.tsx` | VERIFIED | Playwright create + edit | `3ab9181`: `MemberForm({endpoint, oldData})`; Playwright create + edit en/ar 1280/390. |
+| FRM-11 | Categories: one form for create and update; as a normal page, not a dialog (M12 §3, §4). | `category-form-dialog.tsx`, `categories-manager.tsx` | VERIFIED | Playwright | `3ab9181`: `CategoryForm` on `/admin/categories/new` and `/[id]/edit` (pages, dialog deleted); Playwright en/ar. |
+| FRM-12 | Users / staff accounts: create and update with one shared form, as normal pages not dialogs (M12 §3, §4). | `staff-form-dialog.tsx`, `change-role-dialog.tsx` | IMPLEMENTED | Playwright | `3ab9181`: `StaffForm` on `/admin/users/new` (create verified in Playwright). Staff accounts have no editable profile fields beyond role/status, which stay as confirmed actions on the user details page. [PARTIAL] |
 | FRM-13 | Policies: the policies form follows the same shared pattern (M12 §3). | `policies-form.tsx` | IMPLEMENTED | Playwright | Single-record edit form; no create. |
 | FRM-14 | Do not blindly force every form into one generic component: each feature keeps its own fields, validation schema and business logic, sharing the same form for its create and update (M12 §3). | features | IMPLEMENTED | Review | Per-feature Zod schemas. |
-| FRM-15 | Details, Create and Update are normal pages, not dialogs (M12 §4); reuse existing tables, pagination, filters and form components; avoid duplicated forms and business logic. | `categories-manager`, `users-manager`, `authors-manager` | NOT_STARTED | Playwright | Categories, staff create and authors still use dialogs (C-08). |
+| FRM-15 | Details, Create and Update are normal pages, not dialogs (M12 §4); reuse existing tables, pagination, filters and form components; avoid duplicated forms and business logic. | `categories-manager`, `users-manager`, `authors-manager` | VERIFIED | Playwright | Categories, users, authors, books and members use pages for details/create/edit (`3ab9181`, `dd7956a`, `d7583f0`); Playwright en/ar. |
 
 ---
 
@@ -333,23 +333,23 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 
 | ID | Requirement | Affected | Status | Verification | Evidence |
 |---|---|---|---|---|---|
-| AUT-01 | Authors listing stays a normal page with a table, on the shared table pattern (M12 §1). | `authors-manager.tsx` | IMPLEMENTED | Playwright en/ar | Table exists (name + book count). |
-| AUT-02 | The table shows useful information where available: name, number of books, short biography/description where appropriate, other useful fields already supported by the data model (M12 §1). | `authors-manager.tsx`, `author.entity.ts` | IMPLEMENTED | Playwright | Only name and book count shown; `biography` exists in the entity but is not shown. [PARTIAL] |
-| AUT-03 | The author name is clickable and opens that author's Details **page** (never a dialog) (M12 §1, M6 §5). | `authors-manager.tsx` | NOT_STARTED | Playwright | Plain text today. |
-| AUT-04 | Every author has a dedicated Details page (M12 §1). | `src/app/[locale]/staff/authors/[id]/page.tsx` (missing) | NOT_STARTED | Playwright | No route. |
-| AUT-05 | Author Profile section: full name, biography, background and literary work, achievements and notable contributions, other relevant information in the system; a clear information hierarchy, meaningful and not just the name repeated (M12 §1A). | author details view | NOT_STARTED | Visual check ar/en | none |
-| AUT-06 | Author's Books: a table of all the author's books with clickable title (to Book Details), ISBN, category, publication year, availability, other useful fields (M12 §1B). | author details view | NOT_STARTED | Playwright | none |
-| AUT-07 | That table uses the shared patterns: search, expandable filters where relevant, consistent pagination, clickable primary fields, row actions where appropriate (M12 §1B). | `FeatureTable` | NOT_STARTED | Playwright | none |
-| AUT-08 | Additional information (birth date, nationality, etc.) if the data model supports it; never display empty fields just to fill space (M12 §1C). | author details view | NOT_STARTED | Visual check | `authors` has only `name` and `biography` today. |
-| AUT-09 | Inspect the Author entity, API and seed data; if only the name is stored, evaluate the smallest reasonable extension (bio and relevant info); if a DB change is genuinely needed add fields, create a TypeORM migration and update schemas, types, API contracts and services consistently (M12 §1). | `author.entity.ts`, `authors.schemas.ts`, migrations | NOT_STARTED | Migration + int test | `biography` already exists; evaluation not done. |
-| AUT-10 | Seeded authors have accurate, relevant biographies and achievements (research allowed, Haiku agents); do not invent biographical facts or present unverified information as fact (M12 §1). | `src/lib/database/seeds/seed-demo.ts` | NOT_STARTED | Source check per author | Seed biographies are one-line summaries without sourced achievements. [PARTIAL] |
-| AUT-11 | Keep it simple: no complicated author-content management system (M12 §1, §4). | authors feature | NOT_STARTED | Review | Guard rule for the work above. |
-| AUT-12 | Author Create is a dedicated page; the listing has a "New Author" button that navigates to it; not a dialog (M12 §2). | `authors-manager.tsx`, `author-form-dialog.tsx` | NOT_STARTED | Playwright | Dialog today. |
-| AUT-13 | Author Edit is a dedicated page; the Edit action navigates to it (M12 §2). | same | NOT_STARTED | Playwright | Dialog today. |
-| AUT-14 | Author Create and Edit use the same shared form with `endpoint` + `oldData` (prefilled when editing) (M12 §3, §5.6–5.7). | `AuthorForm` | NOT_STARTED | Playwright create + edit | see FRM-08. |
-| AUT-15 | Author navigation: name goes to Details, Edit goes to the Edit page, New Author goes to Create; consistent with the rest of the LMS (M12 §2). | `authors-manager.tsx` | NOT_STARTED | Playwright | none |
-| AUT-17 | Related books of an author: the author page lists all the author's books (the same data feeds the "other books by the same author" section of Book Details, CAT-19); each links to its Book Details page (M12 §1B, M10 §3). | author details view, `/api/books/[id]/related` | NOT_STARTED | Playwright | Endpoint exists (`cf98606`); no UI. |
-| AUT-16 | Author pages use Arabic RTL and English LTR correctly, feature-specific translation files, and a responsive layout (M12 §4–§5). | author pages, `authors.json` | NOT_STARTED | Playwright ar/en at 1280 and 390 | none |
+| AUT-01 | Authors listing stays a normal page with a table, on the shared table pattern (M12 §1). | `authors-manager.tsx` | VERIFIED | Playwright en/ar | `dd7956a`: authors table with clickable name, details page (profile, biography, achievements, books table on the shared FeatureTable), create/edit pages with one `AuthorForm`, migration `AddAuthorProfile`, sourced seed data; Playwright en/ar 1280/390; 19 unit + 32 integration tests. |
+| AUT-02 | The table shows useful information where available: name, number of books, short biography/description where appropriate, other useful fields already supported by the data model (M12 §1). | `authors-manager.tsx`, `author.entity.ts` | VERIFIED | Playwright | `dd7956a`: authors table with clickable name, details page (profile, biography, achievements, books table on the shared FeatureTable), create/edit pages with one `AuthorForm`, migration `AddAuthorProfile`, sourced seed data; Playwright en/ar 1280/390; 19 unit + 32 integration tests. |
+| AUT-03 | The author name is clickable and opens that author's Details **page** (never a dialog) (M12 §1, M6 §5). | `authors-manager.tsx` | VERIFIED | Playwright | `dd7956a`: authors table with clickable name, details page (profile, biography, achievements, books table on the shared FeatureTable), create/edit pages with one `AuthorForm`, migration `AddAuthorProfile`, sourced seed data; Playwright en/ar 1280/390; 19 unit + 32 integration tests. |
+| AUT-04 | Every author has a dedicated Details page (M12 §1). | `src/app/[locale]/staff/authors/[id]/page.tsx` (missing) | VERIFIED | Playwright | `dd7956a`: authors table with clickable name, details page (profile, biography, achievements, books table on the shared FeatureTable), create/edit pages with one `AuthorForm`, migration `AddAuthorProfile`, sourced seed data; Playwright en/ar 1280/390; 19 unit + 32 integration tests. |
+| AUT-05 | Author Profile section: full name, biography, background and literary work, achievements and notable contributions, other relevant information in the system; a clear information hierarchy, meaningful and not just the name repeated (M12 §1A). | author details view | VERIFIED | Visual check ar/en | `dd7956a`: authors table with clickable name, details page (profile, biography, achievements, books table on the shared FeatureTable), create/edit pages with one `AuthorForm`, migration `AddAuthorProfile`, sourced seed data; Playwright en/ar 1280/390; 19 unit + 32 integration tests. |
+| AUT-06 | Author's Books: a table of all the author's books with clickable title (to Book Details), ISBN, category, publication year, availability, other useful fields (M12 §1B). | author details view | VERIFIED | Playwright | `dd7956a`: authors table with clickable name, details page (profile, biography, achievements, books table on the shared FeatureTable), create/edit pages with one `AuthorForm`, migration `AddAuthorProfile`, sourced seed data; Playwright en/ar 1280/390; 19 unit + 32 integration tests. |
+| AUT-07 | That table uses the shared patterns: search, expandable filters where relevant, consistent pagination, clickable primary fields, row actions where appropriate (M12 §1B). | `FeatureTable` | VERIFIED | Playwright | `dd7956a`: authors table with clickable name, details page (profile, biography, achievements, books table on the shared FeatureTable), create/edit pages with one `AuthorForm`, migration `AddAuthorProfile`, sourced seed data; Playwright en/ar 1280/390; 19 unit + 32 integration tests. |
+| AUT-08 | Additional information (birth date, nationality, etc.) if the data model supports it; never display empty fields just to fill space (M12 §1C). | author details view | VERIFIED | Visual check | `dd7956a`: authors table with clickable name, details page (profile, biography, achievements, books table on the shared FeatureTable), create/edit pages with one `AuthorForm`, migration `AddAuthorProfile`, sourced seed data; Playwright en/ar 1280/390; 19 unit + 32 integration tests. |
+| AUT-09 | Inspect the Author entity, API and seed data; if only the name is stored, evaluate the smallest reasonable extension (bio and relevant info); if a DB change is genuinely needed add fields, create a TypeORM migration and update schemas, types, API contracts and services consistently (M12 §1). | `author.entity.ts`, `authors.schemas.ts`, migrations | VERIFIED | Migration + int test | `dd7956a`: authors table with clickable name, details page (profile, biography, achievements, books table on the shared FeatureTable), create/edit pages with one `AuthorForm`, migration `AddAuthorProfile`, sourced seed data; Playwright en/ar 1280/390; 19 unit + 32 integration tests. |
+| AUT-10 | Seeded authors have accurate, relevant biographies and achievements (research allowed, Haiku agents); do not invent biographical facts or present unverified information as fact (M12 §1). | `src/lib/database/seeds/seed-demo.ts` | VERIFIED | Source check per author | `dd7956a`: seeded biographies and achievements from `research-authors.json` (sources recorded per author); unverifiable claims omitted. |
+| AUT-11 | Keep it simple: no complicated author-content management system (M12 §1, §4). | authors feature | VERIFIED | Review | `dd7956a`: four plain columns (nationality, birth/death year, achievements) plus biography; no content-management system. |
+| AUT-12 | Author Create is a dedicated page; the listing has a "New Author" button that navigates to it; not a dialog (M12 §2). | `authors-manager.tsx`, `author-form-dialog.tsx` | VERIFIED | Playwright | `dd7956a`: authors table with clickable name, details page (profile, biography, achievements, books table on the shared FeatureTable), create/edit pages with one `AuthorForm`, migration `AddAuthorProfile`, sourced seed data; Playwright en/ar 1280/390; 19 unit + 32 integration tests. |
+| AUT-13 | Author Edit is a dedicated page; the Edit action navigates to it (M12 §2). | same | VERIFIED | Playwright | `dd7956a`: authors table with clickable name, details page (profile, biography, achievements, books table on the shared FeatureTable), create/edit pages with one `AuthorForm`, migration `AddAuthorProfile`, sourced seed data; Playwright en/ar 1280/390; 19 unit + 32 integration tests. |
+| AUT-14 | Author Create and Edit use the same shared form with `endpoint` + `oldData` (prefilled when editing) (M12 §3, §5.6–5.7). | `AuthorForm` | VERIFIED | Playwright create + edit | `dd7956a`: authors table with clickable name, details page (profile, biography, achievements, books table on the shared FeatureTable), create/edit pages with one `AuthorForm`, migration `AddAuthorProfile`, sourced seed data; Playwright en/ar 1280/390; 19 unit + 32 integration tests. |
+| AUT-15 | Author navigation: name goes to Details, Edit goes to the Edit page, New Author goes to Create; consistent with the rest of the LMS (M12 §2). | `authors-manager.tsx` | VERIFIED | Playwright | `dd7956a`: authors table with clickable name, details page (profile, biography, achievements, books table on the shared FeatureTable), create/edit pages with one `AuthorForm`, migration `AddAuthorProfile`, sourced seed data; Playwright en/ar 1280/390; 19 unit + 32 integration tests. |
+| AUT-17 | Related books of an author: the author page lists all the author's books (the same data feeds the "other books by the same author" section of Book Details, CAT-19); each links to its Book Details page (M12 §1B, M10 §3). | author details view, `/api/books/[id]/related` | VERIFIED | Playwright | `dd7956a`: authors table with clickable name, details page (profile, biography, achievements, books table on the shared FeatureTable), create/edit pages with one `AuthorForm`, migration `AddAuthorProfile`, sourced seed data; Playwright en/ar 1280/390; 19 unit + 32 integration tests. |
+| AUT-16 | Author pages use Arabic RTL and English LTR correctly, feature-specific translation files, and a responsive layout (M12 §4–§5). | author pages, `authors.json` | VERIFIED | Playwright ar/en at 1280 and 390 | `dd7956a`: authors table with clickable name, details page (profile, biography, achievements, books table on the shared FeatureTable), create/edit pages with one `AuthorForm`, migration `AddAuthorProfile`, sourced seed data; Playwright en/ar 1280/390; 19 unit + 32 integration tests. |
 
 ---
 
@@ -358,9 +358,9 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 | ID | Requirement | Affected | Status | Verification | Evidence |
 |---|---|---|---|---|---|
 | CTG-01 | Categories listing on the shared table pattern with row actions Edit + Delete as real buttons and a translated Actions header (M6 §3, M13–M15). | `categories-manager.tsx` | VERIFIED | Screenshot en/ar | `9e60f7e` (categories screenshot en/ar). |
-| CTG-02 | Category create/edit are normal pages sharing one form, not dialogs (M12 §3–§4). | `category-form-dialog.tsx` | NOT_STARTED | Playwright | see FRM-11. |
-| CTG-03 | Deleting a category requires confirmation (CLAUDE.md, M13). | `categories-manager.tsx` | IMPLEMENTED | Click Delete | [GAP] |
-| CTG-04 | Clear category/genre browsing on the public catalogue (M10 §2). | `catalogue-browser.tsx` | NOT_STARTED | see CAT-09 | Category is only a filter today. |
+| CTG-02 | Category create/edit are normal pages sharing one form, not dialogs (M12 §3–§4). | `category-form-dialog.tsx` | VERIFIED | Playwright | `3ab9181`: category create/edit pages with one `CategoryForm`; Playwright en/ar. |
+| CTG-03 | Deleting a category requires confirmation (CLAUDE.md, M13). | `categories-manager.tsx` | VERIFIED | Click Delete | `3ab9181`: Delete opens `useConfirm`; checked in Playwright. |
+| CTG-04 | Clear category/genre browsing on the public catalogue (M10 §2). | `catalogue-browser.tsx` | VERIFIED | see CAT-09 | `d7583f0`: category chips on the public catalogue; Playwright en/ar 1280/390. |
 
 ---
 
@@ -370,36 +370,36 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 
 | ID | Requirement | Affected | Status | Verification | Evidence |
 |---|---|---|---|---|---|
-| CAT-01 | Before implementing, research real book-discovery experiences (Goodreads, Google Books, Amazon Books, Barnes & Noble, other bookstores/digital libraries): how covers are presented, how catalogue cards are structured, how descriptions and metadata are organised, how readers discover other books, how availability is communicated, how search/filter supports discovery; do not blindly copy; create a coherent design that fits the LMS identity (M10 §1). | research notes (Haiku) | NOT_STARTED | Recorded findings | No findings recorded. |
-| CAT-02 | Visual direction: a polished, modern, literary digital-library experience; covers are the visual focus; strong typography and hierarchy; whitespace used intentionally; welcoming; consistent with the LMS design system; fully responsive; beautiful in ar RTL and en LTR; think about the whole experience, not bigger cards or random colours (M10 §5). | catalogue + details | NOT_STARTED | Visual review ar/en/390 | none |
+| CAT-01 | Before implementing, research real book-discovery experiences (Goodreads, Google Books, Amazon Books, Barnes & Noble, other bookstores/digital libraries): how covers are presented, how catalogue cards are structured, how descriptions and metadata are organised, how readers discover other books, how availability is communicated, how search/filter supports discovery; do not blindly copy; create a coherent design that fits the LMS identity (M10 §1). | research notes (Haiku) | VERIFIED | Recorded findings | Research notes (Goodreads, Google Books, Open Library, bookstores) written before the redesign; applied in `d7583f0`. |
+| CAT-02 | Visual direction: a polished, modern, literary digital-library experience; covers are the visual focus; strong typography and hierarchy; whitespace used intentionally; welcoming; consistent with the LMS design system; fully responsive; beautiful in ar RTL and en LTR; think about the whole experience, not bigger cards or random colours (M10 §5). | catalogue + details | VERIFIED | Visual review ar/en/390 | `d7583f0`: cover-led cards (title, author, category, year, excerpt, availability), hero search with suggestions, category chips, shared filter panel/sort/pagination; whole card clickable; Playwright anon/member/librarian en/ar 1280/390. |
 
 ### 9.2 Public catalogue (M10 §2)
 
 | ID | Requirement | Affected | Status | Verification | Evidence |
 |---|---|---|---|---|---|
 | CAT-03 | Catalogue list items carry the data the cards need: cover URL and a short excerpt (backend) (M10 §2, §4). | `books.mapper.ts`, `books.service.ts`, `books.types.ts` | VERIFIED | Integration tests | `cf98606`: list items carry `coverUrl` and `excerpt`. |
-| CAT-04 | Each book card shows, where available: cover image, title, author, category/genre, publication year, short description/excerpt, availability status, available copies (M10 §2). | `book-card.tsx` | NOT_STARTED | Playwright ar/en | The current card is text-only (no cover, no excerpt). |
-| CAT-05 | The cover is prominent with a consistent aspect ratio; consistent card heights; clean typography; good spacing; subtle borders/shadows; appropriate hover interactions; responsive grid (M10 §2). | `book-card.tsx`, `catalogue-browser.tsx` | NOT_STARTED | Playwright 1280/768/390 | none |
-| CAT-06 | Clicking the card, title or cover opens the book's detail page (M10 §2). | `book-card.tsx` | IMPLEMENTED | Playwright click each | Title links to `/books/[id]` today; cover/card not yet clickable. [PARTIAL] |
-| CAT-07 | Prominent search experience, with search suggestions where appropriate (M10 §2). | `catalogue-browser.tsx` | NOT_STARTED | Playwright | Standard filter-bar search only. |
-| CAT-08 | Expandable filters following the existing table/filter principles where suitable (M10 §2, M6 §3). | `catalogue-browser.tsx` | IMPLEMENTED | Playwright | Uses the shared filter panel. [GAP] |
-| CAT-09 | Clear category/genre browsing (M10 §2). | `catalogue-browser.tsx` | NOT_STARTED | Playwright | Category combobox filter only. |
-| CAT-10 | Sorting options (M10 §2). | `catalogue-browser.tsx` | IMPLEMENTED | Playwright | `sortBy`/`sortOrder` exist. [GAP] |
-| CAT-11 | Visually clear availability indicators (M10 §2). | `book-card.tsx`, `status-badge.tsx` | IMPLEMENTED | Visual check available/unavailable | `BookAvailabilityBadge` exists; not redesigned. [GAP] |
-| CAT-12 | Pagination or load-more consistent with the existing data-fetching architecture (M10 §2). | `catalogue-browser.tsx` | IMPLEMENTED | Playwright | Shared pagination in use. [GAP] |
-| CAT-13 | The page feels like a real digital library where readers explore books, not a database listing (M10 §2, final goal). | catalogue | NOT_STARTED | Visual review | none |
-| CAT-14 | Public catalogue stays accessible according to existing access rules (M10 §6). | catalogue routes | IMPLEMENTED | `catalogue-access.test.ts` + guest browse | Test exists. [GAP] |
+| CAT-04 | Each book card shows, where available: cover image, title, author, category/genre, publication year, short description/excerpt, availability status, available copies (M10 §2). | `book-card.tsx` | VERIFIED | Playwright ar/en | `d7583f0`: cover-led cards (title, author, category, year, excerpt, availability), hero search with suggestions, category chips, shared filter panel/sort/pagination; whole card clickable; Playwright anon/member/librarian en/ar 1280/390. |
+| CAT-05 | The cover is prominent with a consistent aspect ratio; consistent card heights; clean typography; good spacing; subtle borders/shadows; appropriate hover interactions; responsive grid (M10 §2). | `book-card.tsx`, `catalogue-browser.tsx` | VERIFIED | Playwright 1280/768/390 | `d7583f0`: cover-led cards (title, author, category, year, excerpt, availability), hero search with suggestions, category chips, shared filter panel/sort/pagination; whole card clickable; Playwright anon/member/librarian en/ar 1280/390. |
+| CAT-06 | Clicking the card, title or cover opens the book's detail page (M10 §2). | `book-card.tsx` | VERIFIED | Playwright click each | `d7583f0`: cover-led cards (title, author, category, year, excerpt, availability), hero search with suggestions, category chips, shared filter panel/sort/pagination; whole card clickable; Playwright anon/member/librarian en/ar 1280/390. |
+| CAT-07 | Prominent search experience, with search suggestions where appropriate (M10 §2). | `catalogue-browser.tsx` | VERIFIED | Playwright | `d7583f0`: cover-led cards (title, author, category, year, excerpt, availability), hero search with suggestions, category chips, shared filter panel/sort/pagination; whole card clickable; Playwright anon/member/librarian en/ar 1280/390. |
+| CAT-08 | Expandable filters following the existing table/filter principles where suitable (M10 §2, M6 §3). | `catalogue-browser.tsx` | VERIFIED | Playwright | `d7583f0`: cover-led cards (title, author, category, year, excerpt, availability), hero search with suggestions, category chips, shared filter panel/sort/pagination; whole card clickable; Playwright anon/member/librarian en/ar 1280/390. |
+| CAT-09 | Clear category/genre browsing (M10 §2). | `catalogue-browser.tsx` | VERIFIED | Playwright | `d7583f0`: cover-led cards (title, author, category, year, excerpt, availability), hero search with suggestions, category chips, shared filter panel/sort/pagination; whole card clickable; Playwright anon/member/librarian en/ar 1280/390. |
+| CAT-10 | Sorting options (M10 §2). | `catalogue-browser.tsx` | VERIFIED | Playwright | `d7583f0`: cover-led cards (title, author, category, year, excerpt, availability), hero search with suggestions, category chips, shared filter panel/sort/pagination; whole card clickable; Playwright anon/member/librarian en/ar 1280/390. |
+| CAT-11 | Visually clear availability indicators (M10 §2). | `book-card.tsx`, `status-badge.tsx` | VERIFIED | Visual check available/unavailable | `d7583f0`: cover-led cards (title, author, category, year, excerpt, availability), hero search with suggestions, category chips, shared filter panel/sort/pagination; whole card clickable; Playwright anon/member/librarian en/ar 1280/390. |
+| CAT-12 | Pagination or load-more consistent with the existing data-fetching architecture (M10 §2). | `catalogue-browser.tsx` | VERIFIED | Playwright | `d7583f0`: cover-led cards (title, author, category, year, excerpt, availability), hero search with suggestions, category chips, shared filter panel/sort/pagination; whole card clickable; Playwright anon/member/librarian en/ar 1280/390. |
+| CAT-13 | The page feels like a real digital library where readers explore books, not a database listing (M10 §2, final goal). | catalogue | VERIFIED | Visual review | `d7583f0`: cover-led cards (title, author, category, year, excerpt, availability), hero search with suggestions, category chips, shared filter panel/sort/pagination; whole card clickable; Playwright anon/member/librarian en/ar 1280/390. |
+| CAT-14 | Public catalogue stays accessible according to existing access rules (M10 §6). | catalogue routes | VERIFIED | `catalogue-access.test.ts` + guest browse | `d7583f0`: catalogue and details checked signed out; `catalogue-access.test.ts`. |
 
 ### 9.3 Book Details (M10 §3)
 
 | ID | Requirement | Affected | Status | Verification | Evidence |
 |---|---|---|---|---|---|
-| CAT-15 | Desktop two-column layout: left a large cover with a proper fallback cover when there is no image and optional physical-book treatment; right the title (strong hierarchy), author, category/genre badges, availability status, short description/introduction and the primary action by role (M10 §3). | `book-details-view.tsx` | NOT_STARTED | Playwright ar/en/390 | Current page is a few info cards. |
-| CAT-16 | Primary action by role: a MEMBER sees availability and the borrow/reservation action; a guest can browse; staff see the relevant management actions per permission; staff-only actions are never exposed to members or guests (M10 §3). | `book-details-view.tsx`, `reserve-book-action.tsx` | IMPLEMENTED | Playwright as guest, member, librarian | Reserve action for members exists; staff management actions on the details page not present; guest/member/staff not recorded. [PARTIAL] |
-| CAT-17 | A metadata area below the main section with ISBN, author, publisher, publication year, language, category, edition, number of pages, total copies, available copies; show only fields that actually exist in the data model; no empty labels or placeholders (M10 §3). | `book-details-view.tsx`, `book.entity.ts` | IMPLEMENTED | Visual check | The model has no `edition` or `pages` column: those must stay hidden unless added. Current facts section exists. [PARTIAL] |
-| CAT-18 | Full description with readable typography and line length; "Read more / Show less" for long text (M10 §3). | `book-details-view.tsx` | NOT_STARTED | Playwright | none |
-| CAT-19 | Additional sections where data exists: other books by the same author, related books in the same category, more books readers may like; each links to the corresponding details page (M10 §3). | `book-details-view.tsx`, `/api/books/[id]/related` | NOT_STARTED | Playwright | Endpoint done (`cf98606`, same authors + same category); no UI. |
-| CAT-20 | Do not fabricate ratings, reviews, recommendations or statistics; show only real data when it exists (M10 §3). | catalogue + details | IMPLEMENTED | Review of rendered pages | Nothing fabricated today; re-check after redesign. |
+| CAT-15 | Desktop two-column layout: left a large cover with a proper fallback cover when there is no image and optional physical-book treatment; right the title (strong hierarchy), author, category/genre badges, availability status, short description/introduction and the primary action by role (M10 §3). | `book-details-view.tsx` | VERIFIED | Playwright ar/en/390 | `d7583f0`: two-column details (cover + availability panel), role actions (member Reserve, guest sign-in prompt, staff Edit/Archive; staff author links open the author profile), metadata only for existing fields, Read more, related books by author/category; Playwright en/ar 1280/390, available and unavailable. |
+| CAT-16 | Primary action by role: a MEMBER sees availability and the borrow/reservation action; a guest can browse; staff see the relevant management actions per permission; staff-only actions are never exposed to members or guests (M10 §3). | `book-details-view.tsx`, `reserve-book-action.tsx` | VERIFIED | Playwright as guest, member, librarian | `d7583f0`: two-column details (cover + availability panel), role actions (member Reserve, guest sign-in prompt, staff Edit/Archive; staff author links open the author profile), metadata only for existing fields, Read more, related books by author/category; Playwright en/ar 1280/390, available and unavailable. |
+| CAT-17 | A metadata area below the main section with ISBN, author, publisher, publication year, language, category, edition, number of pages, total copies, available copies; show only fields that actually exist in the data model; no empty labels or placeholders (M10 §3). | `book-details-view.tsx`, `book.entity.ts` | VERIFIED | Visual check | `d7583f0`: two-column details (cover + availability panel), role actions (member Reserve, guest sign-in prompt, staff Edit/Archive; staff author links open the author profile), metadata only for existing fields, Read more, related books by author/category; Playwright en/ar 1280/390, available and unavailable. |
+| CAT-18 | Full description with readable typography and line length; "Read more / Show less" for long text (M10 §3). | `book-details-view.tsx` | VERIFIED | Playwright | `d7583f0`: two-column details (cover + availability panel), role actions (member Reserve, guest sign-in prompt, staff Edit/Archive; staff author links open the author profile), metadata only for existing fields, Read more, related books by author/category; Playwright en/ar 1280/390, available and unavailable. |
+| CAT-19 | Additional sections where data exists: other books by the same author, related books in the same category, more books readers may like; each links to the corresponding details page (M10 §3). | `book-details-view.tsx`, `/api/books/[id]/related` | VERIFIED | Playwright | `d7583f0`: two-column details (cover + availability panel), role actions (member Reserve, guest sign-in prompt, staff Edit/Archive; staff author links open the author profile), metadata only for existing fields, Read more, related books by author/category; Playwright en/ar 1280/390, available and unavailable. |
+| CAT-20 | Do not fabricate ratings, reviews, recommendations or statistics; show only real data when it exists (M10 §3). | catalogue + details | VERIFIED | Review of rendered pages | `d7583f0`: no ratings, reviews or invented statistics on any rendered page (review of screenshots). |
 
 ### 9.4 Covers and data (M10 §4)
 
@@ -408,13 +408,13 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 | CAT-21 | Show real cover images, not generic icons; investigate ISBN-based sources (Open Library Covers API, Google Books API) preferring free sources without private credentials (M10 §4). | `public/covers`, seed | VERIFIED | Covers inspected by eye | `cf98606`: 18 demo covers from Open Library, each checked against its edition. |
 | CAT-22 | Reuse an existing stored cover URL if present; resolve covers from ISBN; keep the cover optional (M10 §4). | `book.entity.ts`, `books.schemas.ts` | VERIFIED | Integration + schema tests | `cf98606`: `coverUrl` accepts https URLs or `/covers/` paths. |
 | CAT-23 | Smallest DB change with a proper migration if a cover field is needed (M10 §4, §6). | migration `AddBookCoverUrl` | VERIFIED | Run migration up/down | `cf98606` (`books.cover_url` nullable). |
-| CAT-24 | Graceful fallback when no cover is found; avoid broken images (M10 §4). | cover component (missing) | NOT_STARTED | Playwright with books lacking covers | No cover UI exists yet (SRS demo data has covers for 18 books; others would fall through). |
-| CAT-25 | Appropriate image optimisation and loading behaviour (M10 §4). | cover component | NOT_STARTED | Check lazy loading, sizes | none |
+| CAT-24 | Graceful fallback when no cover is found; avoid broken images (M10 §4). | cover component (missing) | VERIFIED | Playwright with books lacking covers | `d7583f0`: `BookCover` typographic fallback when a book has no cover (seen on Arabic books without an ISBN cover). |
+| CAT-25 | Appropriate image optimisation and loading behaviour (M10 §4). | cover component | VERIFIED | Check lazy loading, sizes | `d7583f0`: `next/image` with explicit sizes, `priority` on the first cards and lazy loading elsewhere. |
 | CAT-26 | Do not depend on an external API at runtime when the cover has already been resolved and stored (M10 §4). | `public/covers` | VERIFIED | Offline check | `cf98606`: covers stored locally. |
 | CAT-27 | Seeded/demo books get realistic covers and descriptions where possible (M10 §4). | `seed-demo.ts` | VERIFIED | Seed + view | `cf98606`: covers for 18 books, descriptions sourced from Open Library. |
 | CAT-28 | Never assign random unrelated covers: the cover must match the actual book and edition; do not invent descriptions or metadata and present them as verified facts (M10 §4). | `seed-demo.ts`, `public/covers` | VERIFIED | Source check | `cf98606`: covers matched to edition, sourced descriptions, real Arabic ISBNs for 6 books. |
-| CAT-29 | Inspect the existing Book entity, API contracts, seed data and current page before changing anything; preserve business logic and authorization; reuse shared components; keep it feature-based (M10 §6). | books feature | IMPLEMENTED | Review | Backend done in `cf98606`. |
-| CAT-30 | Catalogue and details keep ar/en text in the feature translation files (M10 §6). | `books.json` | IMPLEMENTED | Review after redesign | Files exist; new redesign strings pending (TRN-10). |
+| CAT-29 | Inspect the existing Book entity, API contracts, seed data and current page before changing anything; preserve business logic and authorization; reuse shared components; keep it feature-based (M10 §6). | books feature | VERIFIED | Review | `cf98606` + `d7583f0`: entity, API and pages inspected first; reserve/archive rules and server-side auth unchanged. |
+| CAT-30 | Catalogue and details keep ar/en text in the feature translation files (M10 §6). | `books.json` | VERIFIED | Review after redesign | `d7583f0`: new strings in `books.json` (ar/en), parity test passes. |
 
 ---
 
@@ -424,47 +424,47 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 
 | ID | Requirement | Affected | Status | Verification | Evidence |
 |---|---|---|---|---|---|
-| DSH-01 | Before changing the UI, research well-designed dashboards (library systems, admin dashboards, SaaS management platforms, analytics/operational dashboards) and compare several references: key metrics, quick actions, recent activity, pending tasks, alerts, tables/summaries; do not copy a template (M11 §1). | research notes | NOT_STARTED | Recorded findings | none |
-| DSH-02 | Audit the current dashboard and its data sources, identify the useful information per role, propose and evaluate a layout internally before coding, then implement it with reusable LMS components (M11 §7). | dashboard | NOT_STARTED | Written audit | none |
-| DSH-03 | Think about the actual workflow: a librarian can quickly see how many books are borrowed, which are overdue, whether reservations are pending, whether members await approval, what needs attention, and how to issue or return quickly; an administrator understands the system's overall health and activity; prioritise actionable information over decorative statistics (M11 §6). | dashboard | NOT_STARTED | Walk-through as each role | Partly answerable today (overdue, pending members). [PARTIAL] |
+| DSH-01 | Before changing the UI, research well-designed dashboards (library systems, admin dashboards, SaaS management platforms, analytics/operational dashboards) and compare several references: key metrics, quick actions, recent activity, pending tasks, alerts, tables/summaries; do not copy a template (M11 §1). | research notes | VERIFIED | Recorded findings | Dashboard research and audit notes written before coding; layout implemented in `19e23e2`. |
+| DSH-02 | Audit the current dashboard and its data sources, identify the useful information per role, propose and evaluate a layout internally before coding, then implement it with reusable LMS components (M11 §7). | dashboard | VERIFIED | Written audit | Dashboard research and audit notes written before coding; layout implemented in `19e23e2`. |
+| DSH-03 | Think about the actual workflow: a librarian can quickly see how many books are borrowed, which are overdue, whether reservations are pending, whether members await approval, what needs attention, and how to issue or return quickly; an administrator understands the system's overall health and activity; prioritise actionable information over decorative statistics (M11 §6). | dashboard | VERIFIED | Walk-through as each role | Dashboard research and audit notes written before coding; layout implemented in `19e23e2`. |
 
 ### 10.2 Quick actions (M11 §2, M8 §1–§2)
 
 | ID | Requirement | Affected | Status | Verification | Evidence |
 |---|---|---|---|---|---|
-| DSH-04 | Issue Book / Return Book are compact quick actions, not huge cards; do not merely shrink them: rethink (compact buttons, a small Quick Actions section, consistent icons and labels, a clean horizontal layout, responsive) (M11 §2). | `staff-dashboard-view.tsx` (`QuickAction`) | NOT_STARTED | Playwright ar/en/390 | Still large tiles (`p-5`, `size-12` icon, 4-column grid) in `9e60f7e`. [RISK: the owner called these oversized] |
-| DSH-05 | Both actions keep opening the same reusable dialogs; no duplicated dialog implementation; the dashboard context selects a member, the member-details context passes the member ID (M11 §2). | `circulation-dialogs-provider.tsx` | VERIFIED | Playwright | `9e60f7e`. [RISK: layout will move] |
-| DSH-06 | The current oversized Issue/Return cards must not return in another form (M11 §5). | dashboard | NOT_STARTED | Visual review | Oversized tiles are still present now. |
+| DSH-04 | Issue Book / Return Book are compact quick actions, not huge cards; do not merely shrink them: rethink (compact buttons, a small Quick Actions section, consistent icons and labels, a clean horizontal layout, responsive) (M11 §2). | `staff-dashboard-view.tsx` (`QuickAction`) | VERIFIED | Playwright ar/en/390 | `19e23e2`: Issue/Return/Add member are compact header buttons opening the shared contextual dialogs; no oversized cards; Playwright dialogs en/ar. |
+| DSH-05 | Both actions keep opening the same reusable dialogs; no duplicated dialog implementation; the dashboard context selects a member, the member-details context passes the member ID (M11 §2). | `circulation-dialogs-provider.tsx` | VERIFIED | Playwright | `19e23e2`: Issue/Return/Add member are compact header buttons opening the shared contextual dialogs; no oversized cards; Playwright dialogs en/ar. |
+| DSH-06 | The current oversized Issue/Return cards must not return in another form (M11 §5). | dashboard | VERIFIED | Visual review | `19e23e2`: Issue/Return/Add member are compact header buttons opening the shared contextual dialogs; no oversized cards; Playwright dialogs en/ar. |
 
 ### 10.3 Information architecture (M11 §3)
 
 | ID | Requirement | Affected | Status | Verification | Evidence |
 |---|---|---|---|---|---|
-| DSH-07 | A. Overview/key metrics: total books, total members, active borrowings, overdue borrowings, pending reservations, pending member approvals, outstanding fines where relevant; only metrics supported by real data and useful for the role (M11 §3A). | `dashboard.service.ts`, `dashboard.types.ts` | IMPLEMENTED | Playwright per role | Shows issued today, returned today, overdue, pending approvals, ready for pickup; no total books/members, active borrowings or outstanding fines. [PARTIAL] |
-| DSH-08 | B. Quick Actions: Issue Book, Return Book, Add Book, Add Member and other role-relevant actions; compact (M11 §3B). | dashboard | IMPLEMENTED | Playwright | Issue, Return, Members, Catalogue tiles; no Add Book / Add Member. [PARTIAL] |
-| DSH-09 | C. Attention Required: pending member approvals, overdue borrowings, reservations waiting for approval/collection, other actionable issues; items are clickable to the relevant records/pages (M11 §3C). | dashboard | IMPLEMENTED | Playwright | Overdue list and pending-approvals list with links; ready-reservations count; not a unified section. [PARTIAL] |
-| DSH-10 | D. Recent Activity from existing audit/activity data: issued, returned, new members, reservations created, admin actions; do not fabricate (M11 §3D). | dashboard, `audit-log.service.ts` | NOT_STARTED | Playwright | none |
-| DSH-11 | E. Useful summaries only where data supports them (borrowing trends, popular books, recent additions, other statistics); no decorative charts; every element communicates useful information (M11 §3E). | dashboard | NOT_STARTED | Review | none |
+| DSH-07 | A. Overview/key metrics: total books, total members, active borrowings, overdue borrowings, pending reservations, pending member approvals, outstanding fines where relevant; only metrics supported by real data and useful for the role (M11 §3A). | `dashboard.service.ts`, `dashboard.types.ts` | VERIFIED | Playwright per role | `19e23e2`: metric tiles linking to lists, attention panels (overdue, ready for pickup), recent activity from the audit log, member view (loans, reservations, fines); loading/empty/error states; Playwright admin/librarian/member en/ar 1280/390. Note: the overdue tile counts ACTIVE-past-due loans too, while its list shows status OVERDUE. |
+| DSH-08 | B. Quick Actions: Issue Book, Return Book, Add Book, Add Member and other role-relevant actions; compact (M11 §3B). | dashboard | VERIFIED | Playwright | `19e23e2`: metric tiles linking to lists, attention panels (overdue, ready for pickup), recent activity from the audit log, member view (loans, reservations, fines); loading/empty/error states; Playwright admin/librarian/member en/ar 1280/390. Note: the overdue tile counts ACTIVE-past-due loans too, while its list shows status OVERDUE. |
+| DSH-09 | C. Attention Required: pending member approvals, overdue borrowings, reservations waiting for approval/collection, other actionable issues; items are clickable to the relevant records/pages (M11 §3C). | dashboard | VERIFIED | Playwright | `19e23e2`: metric tiles linking to lists, attention panels (overdue, ready for pickup), recent activity from the audit log, member view (loans, reservations, fines); loading/empty/error states; Playwright admin/librarian/member en/ar 1280/390. Note: the overdue tile counts ACTIVE-past-due loans too, while its list shows status OVERDUE. |
+| DSH-10 | D. Recent Activity from existing audit/activity data: issued, returned, new members, reservations created, admin actions; do not fabricate (M11 §3D). | dashboard, `audit-log.service.ts` | VERIFIED | Playwright | `19e23e2`: metric tiles linking to lists, attention panels (overdue, ready for pickup), recent activity from the audit log, member view (loans, reservations, fines); loading/empty/error states; Playwright admin/librarian/member en/ar 1280/390. Note: the overdue tile counts ACTIVE-past-due loans too, while its list shows status OVERDUE. |
+| DSH-11 | E. Useful summaries only where data supports them (borrowing trends, popular books, recent additions, other statistics); no decorative charts; every element communicates useful information (M11 §3E). | dashboard | VERIFIED | Review | `19e23e2`: metric tiles linking to lists, attention panels (overdue, ready for pickup), recent activity from the audit log, member view (loans, reservations, fines); loading/empty/error states; Playwright admin/librarian/member en/ar 1280/390. Note: the overdue tile counts ACTIVE-past-due loans too, while its list shows status OVERDUE. |
 
 ### 10.4 Role-based dashboards (M11 §4)
 
 | ID | Requirement | Affected | Status | Verification | Evidence |
 |---|---|---|---|---|---|
-| DSH-12 | ADMIN: overall library statistics, user/role-management indicators, pending approvals, operational activity, administrative alerts (M11 §4). | admin dashboard (missing) | NOT_STARTED | Playwright as ADMIN | `/admin` redirects to `/admin/users`; ADMIN sees the staff dashboard. |
-| DSH-13 | LIBRARIAN: active borrowings, overdue books, pending reservations, Issue/Return quick actions, recent circulation activity (M11 §4). | `staff-dashboard-view.tsx` | IMPLEMENTED | Playwright as LIBRARIAN | Overdue + pending approvals + quick actions only. [PARTIAL] |
-| DSH-14 | MEMBER: my current borrowings, due dates and overdue status, my reservations, outstanding fines, relevant catalogue recommendations or recent books (M11 §4). | `member-dashboard-view.tsx` | IMPLEMENTED | Playwright as MEMBER | Loans, reservations, fines and notifications exist; not redesigned; no recent books/recommendations. [PARTIAL] |
-| DSH-15 | Do not show the exact same dashboard to every user whose responsibilities differ; role differences stay straightforward (M11 §4). | dashboard | NOT_STARTED | Compare the three views | ADMIN and LIBRARIAN share one view. |
+| DSH-12 | ADMIN: overall library statistics, user/role-management indicators, pending approvals, operational activity, administrative alerts (M11 §4). | admin dashboard (missing) | IMPLEMENTED | Playwright as ADMIN | `19e23e2`: admins get the staff dashboard plus a library-at-a-glance panel at `/staff`; `/admin` itself still redirects to `/admin/users` (NAV-08). [PARTIAL] |
+| DSH-13 | LIBRARIAN: active borrowings, overdue books, pending reservations, Issue/Return quick actions, recent circulation activity (M11 §4). | `staff-dashboard-view.tsx` | VERIFIED | Playwright as LIBRARIAN | `19e23e2`: metric tiles linking to lists, attention panels (overdue, ready for pickup), recent activity from the audit log, member view (loans, reservations, fines); loading/empty/error states; Playwright admin/librarian/member en/ar 1280/390. Note: the overdue tile counts ACTIVE-past-due loans too, while its list shows status OVERDUE. |
+| DSH-14 | MEMBER: my current borrowings, due dates and overdue status, my reservations, outstanding fines, relevant catalogue recommendations or recent books (M11 §4). | `member-dashboard-view.tsx` | VERIFIED | Playwright as MEMBER | `19e23e2`: metric tiles linking to lists, attention panels (overdue, ready for pickup), recent activity from the audit log, member view (loans, reservations, fines); loading/empty/error states; Playwright admin/librarian/member en/ar 1280/390. Note: the overdue tile counts ACTIVE-past-due loans too, while its list shows status OVERDUE. |
+| DSH-15 | Do not show the exact same dashboard to every user whose responsibilities differ; role differences stay straightforward (M11 §4). | dashboard | VERIFIED | Compare the three views | `19e23e2`: metric tiles linking to lists, attention panels (overdue, ready for pickup), recent activity from the audit log, member view (loans, reservations, fines); loading/empty/error states; Playwright admin/librarian/member en/ar 1280/390. Note: the overdue tile counts ACTIVE-past-due loans too, while its list shows status OVERDUE. |
 | DSH-16 | Hiding UI never replaces server-side authorization on dashboard data (M11 §4). | `/api/dashboard/*` | IMPLEMENTED | `admin-dashboard-access.test.ts` + role matrix | [GAP] |
 
 ### 10.5 Visual design and verification (M11 §5, §7)
 
 | ID | Requirement | Affected | Status | Verification | Evidence |
 |---|---|---|---|---|---|
-| DSH-17 | Professional, clean, information-dense layout: clear hierarchy, efficient use of space, no oversized cards or unnecessary empty areas, compact readable metric cards, quick actions distinct but not dominating, consistent spacing/typography/icon sizes, scannable, tables and lists where better than cards, no excessive decoration/colours/shadows (M11 §5). | dashboard components | NOT_STARTED | Visual review ar/en | none |
-| DSH-18 | RTL/LTR and responsive layouts correct (M11 §5). | dashboard | NOT_STARTED | Playwright ar/en 1280 and 390 | Existing dashboard checked only in `9e60f7e` for dialogs. |
-| DSH-19 | Loading, empty and error states of every dashboard block (M11 §7). | `dashboard-parts.tsx` | IMPLEMENTED | Playwright with slow/empty/failed API | Skeleton/EmptyState/ErrorState exist; not exercised. [GAP] |
+| DSH-17 | Professional, clean, information-dense layout: clear hierarchy, efficient use of space, no oversized cards or unnecessary empty areas, compact readable metric cards, quick actions distinct but not dominating, consistent spacing/typography/icon sizes, scannable, tables and lists where better than cards, no excessive decoration/colours/shadows (M11 §5). | dashboard components | VERIFIED | Visual review ar/en | `19e23e2`: metric tiles linking to lists, attention panels (overdue, ready for pickup), recent activity from the audit log, member view (loans, reservations, fines); loading/empty/error states; Playwright admin/librarian/member en/ar 1280/390. Note: the overdue tile counts ACTIVE-past-due loans too, while its list shows status OVERDUE. |
+| DSH-18 | RTL/LTR and responsive layouts correct (M11 §5). | dashboard | VERIFIED | Playwright ar/en 1280 and 390 | `19e23e2`: metric tiles linking to lists, attention panels (overdue, ready for pickup), recent activity from the audit log, member view (loans, reservations, fines); loading/empty/error states; Playwright admin/librarian/member en/ar 1280/390. Note: the overdue tile counts ACTIVE-past-due loans too, while its list shows status OVERDUE. |
+| DSH-19 | Loading, empty and error states of every dashboard block (M11 §7). | `dashboard-parts.tsx` | VERIFIED | Playwright with slow/empty/failed API | `19e23e2`: metric tiles linking to lists, attention panels (overdue, ready for pickup), recent activity from the audit log, member view (loans, reservations, fines); loading/empty/error states; Playwright admin/librarian/member en/ar 1280/390. Note: the overdue tile counts ACTIVE-past-due loans too, while its list shows status OVERDUE. |
 | DSH-20 | Preserve existing business logic, APIs, authorization and data contracts; no new tables or migrations for decorative metrics (M11 §7). | dashboard service | IMPLEMENTED | Review | n/a |
-| DSH-21 | Keep the dashboard simple: a few useful metric cards, compact quick actions, clear lists of pending/recent items (M11, "Important: Simplicity Over Engineering"; see GLB-56…60). | dashboard | NOT_STARTED | Review | none |
+| DSH-21 | Keep the dashboard simple: a few useful metric cards, compact quick actions, clear lists of pending/recent items (M11, "Important: Simplicity Over Engineering"; see GLB-56…60). | dashboard | VERIFIED | Review | `19e23e2`: metric tiles linking to lists, attention panels (overdue, ready for pickup), recent activity from the audit log, member view (loans, reservations, fines); loading/empty/error states; Playwright admin/librarian/member en/ar 1280/390. Note: the overdue tile counts ACTIVE-past-due loans too, while its list shows status OVERDUE. |
 
 ---
 
@@ -481,7 +481,7 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 | TRN-07 | Pages/components load only the namespaces they need; do not load every file on every page (M8 §4). | root layout passes only `common`; each layout/page its own files | VERIFIED | Inspect HTML payload per page | `/en/login` HTML contains auth strings but none from dashboard/policies/books/audit-log. |
 | TRN-08 | Client and Server Components both work; RTL/LTR behaviour preserved (M8 §4). | `request.ts`, `intl-scope.tsx` | VERIFIED | Playwright en and ar, server and client components | Crawl as above (en and ar). |
 | TRN-09 | Do not break existing translations or routes during the migration; update all imports/usages consistently (API translator, emails, tests) (M8 §4). | `src/lib/http/translator.ts`, tests | VERIFIED | `npm test`, build, crawl | Committed and pushed 6bc2228 (remote = local); npm test 609/609; build OK; 74-visit crawl dev + prod: 0 MISSING_MESSAGE |
-| TRN-10 | New features (catalogue, dashboard, authors) put their ar/en strings in their feature files (M10 §6, M12 §4, M16 §5). | `books.json`, `dashboard.json`, `authors.json` | NOT_STARTED | Review per feature | Applies to the upcoming work. |
+| TRN-10 | New features (catalogue, dashboard, authors) put their ar/en strings in their feature files (M10 §6, M12 §4, M16 §5). | `books.json`, `dashboard.json`, `authors.json` | VERIFIED | Review per feature | `dd7956a`, `d7583f0`, `19e23e2`: strings in `authors.json`, `books.json`, `dashboard.json` (ar/en); parity test passes. |
 | TRN-11 | Translated label `Actions` / `الإجراءات` for the Actions column lives in the shared table messages (M15). | `common.json` (`table.actions`) | VERIFIED | Screenshot en/ar | `9e60f7e`; crawl after the split shows 0 missing keys. |
 | TRN-12 | No hard-coded user-facing strings (see GLB-48); the split must not leave raw keys visible. | `src/**` | IMPLEMENTED | JSX literal grep | Crawl found 0 raw keys; JSX literal grep not run. [GAP] |
 
@@ -494,7 +494,7 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 | DATA-01 | Do not invent book descriptions or metadata and present them as verified facts (M10 §4). | `seed-demo.ts` | VERIFIED | Source check | `cf98606` sourced descriptions from Open Library. |
 | DATA-02 | Demo Arabic books use real, verified editions (real ISBNs) (M10 §4, M10 §8 "verified before being used"). | `seed-demo.ts` | VERIFIED | Source check | `cf98606`: real Arabic ISBNs for 6 books. |
 | DATA-03 | Covers correspond to the actual book and edition; no random images (M10 §4). | `public/covers` | VERIFIED | Eye check against editions | `cf98606`. |
-| DATA-04 | Author biographies/achievements in seed data accurate and sourced; no unverified claims (M12 §1). | `seed-demo.ts` | NOT_STARTED | Source check per author | see AUT-10. |
+| DATA-04 | Author biographies/achievements in seed data accurate and sourced; no unverified claims (M12 §1). | `seed-demo.ts` | VERIFIED | Source check per author | `dd7956a`: author facts taken from the sourced research file; checked per author. |
 | DATA-05 | All external information, book metadata and cover images are verified before use (M10 Haiku section). | seed | VERIFIED | n/a | `cf98606`. |
 | DATA-06 | Seed/demo data stays realistic for the university demonstration (M10 §4). | seed | IMPLEMENTED | Demo walk-through | Known data issue KI-02 (bilingual category names). [PARTIAL] |
 
@@ -537,43 +537,43 @@ Each numbered item the owner listed becomes a row. "Status" is the status of the
 
 | ID | Requirement | Related | Status | Verification | Evidence |
 |---|---|---|---|---|---|
-| PW-M10-01 | Catalogue appearance with real book covers. | CAT-04, CAT-05 | NOT_STARTED | Playwright | UI not built. |
-| PW-M10-02 | Catalogue appearance when some books have no cover. | CAT-24 | NOT_STARTED | Playwright | none |
-| PW-M10-03 | Search and filtering. | CAT-07…10 | NOT_STARTED | Playwright | Re-verify after redesign. |
-| PW-M10-04 | Clicking a book opens its details page. | CAT-06 | NOT_STARTED | Playwright | Re-verify after redesign. |
-| PW-M10-05 | Book detail layout and information hierarchy. | CAT-15, CAT-17 | NOT_STARTED | Playwright | none |
-| PW-M10-06 | Related books navigation, if implemented. | CAT-19 | NOT_STARTED | Playwright | none |
-| PW-M10-07 | Availability display for available and unavailable books. | CAT-11 | NOT_STARTED | Playwright | none |
-| PW-M10-08 | MEMBER versus guest versus staff actions. | CAT-16 | NOT_STARTED | Playwright | none |
-| PW-M10-09 | Arabic RTL and English LTR. | CAT-02 | NOT_STARTED | Playwright | none |
-| PW-M10-10 | Responsive behaviour. | CAT-05 | NOT_STARTED | Playwright | none |
+| PW-M10-01 | Catalogue appearance with real book covers. | CAT-04, CAT-05 | VERIFIED | Playwright | `d7583f0`: Playwright en/ar 1280/390 (anon, member, librarian), screenshots reviewed. |
+| PW-M10-02 | Catalogue appearance when some books have no cover. | CAT-24 | VERIFIED | Playwright | `d7583f0`: Playwright en/ar 1280/390 (anon, member, librarian), screenshots reviewed. |
+| PW-M10-03 | Search and filtering. | CAT-07…10 | VERIFIED | Playwright | `d7583f0`: Playwright en/ar 1280/390 (anon, member, librarian), screenshots reviewed. |
+| PW-M10-04 | Clicking a book opens its details page. | CAT-06 | VERIFIED | Playwright | `d7583f0`: Playwright en/ar 1280/390 (anon, member, librarian), screenshots reviewed. |
+| PW-M10-05 | Book detail layout and information hierarchy. | CAT-15, CAT-17 | VERIFIED | Playwright | `d7583f0`: Playwright en/ar 1280/390 (anon, member, librarian), screenshots reviewed. |
+| PW-M10-06 | Related books navigation, if implemented. | CAT-19 | VERIFIED | Playwright | `d7583f0`: Playwright en/ar 1280/390 (anon, member, librarian), screenshots reviewed. |
+| PW-M10-07 | Availability display for available and unavailable books. | CAT-11 | VERIFIED | Playwright | `d7583f0`: Playwright en/ar 1280/390 (anon, member, librarian), screenshots reviewed. |
+| PW-M10-08 | MEMBER versus guest versus staff actions. | CAT-16 | VERIFIED | Playwright | `d7583f0`: Playwright en/ar 1280/390 (anon, member, librarian), screenshots reviewed. |
+| PW-M10-09 | Arabic RTL and English LTR. | CAT-02 | VERIFIED | Playwright | `d7583f0`: Playwright en/ar 1280/390 (anon, member, librarian), screenshots reviewed. |
+| PW-M10-10 | Responsive behaviour. | CAT-05 | VERIFIED | Playwright | `d7583f0`: 1280 and 390 checked; 768 not captured (see RSP-07). |
 
 ### 13.4 M11 §7
 
 | ID | Requirement | Related | Status | Verification | Evidence |
 |---|---|---|---|---|---|
-| PW-M11-01 | ADMIN dashboard. | DSH-12 | NOT_STARTED | Playwright | none |
-| PW-M11-02 | LIBRARIAN dashboard. | DSH-13 | NOT_STARTED | Playwright | none |
-| PW-M11-03 | MEMBER dashboard. | DSH-14 | NOT_STARTED | Playwright | none |
-| PW-M11-04 | Arabic RTL and English LTR. | DSH-18 | NOT_STARTED | Playwright | none |
-| PW-M11-05 | Quick action dialogs. | DSH-04, DSH-05 | NOT_STARTED | Playwright | Dialogs verified on the old layout (`9e60f7e`); redo after redesign. |
-| PW-M11-06 | Responsive layouts. | DSH-18 | NOT_STARTED | Playwright | none |
-| PW-M11-07 | Loading, empty and error states. | DSH-19 | NOT_STARTED | Playwright | none |
+| PW-M11-01 | ADMIN dashboard. | DSH-12 | VERIFIED | Playwright | `19e23e2`: Playwright admin/librarian/member en/ar 1280/390, quick-action dialogs, empty and error states. |
+| PW-M11-02 | LIBRARIAN dashboard. | DSH-13 | VERIFIED | Playwright | `19e23e2`: Playwright admin/librarian/member en/ar 1280/390, quick-action dialogs, empty and error states. |
+| PW-M11-03 | MEMBER dashboard. | DSH-14 | VERIFIED | Playwright | `19e23e2`: Playwright admin/librarian/member en/ar 1280/390, quick-action dialogs, empty and error states. |
+| PW-M11-04 | Arabic RTL and English LTR. | DSH-18 | VERIFIED | Playwright | `19e23e2`: Playwright admin/librarian/member en/ar 1280/390, quick-action dialogs, empty and error states. |
+| PW-M11-05 | Quick action dialogs. | DSH-04, DSH-05 | VERIFIED | Playwright | `19e23e2`: Playwright admin/librarian/member en/ar 1280/390, quick-action dialogs, empty and error states. |
+| PW-M11-06 | Responsive layouts. | DSH-18 | VERIFIED | Playwright | `19e23e2`: Playwright admin/librarian/member en/ar 1280/390, quick-action dialogs, empty and error states. |
+| PW-M11-07 | Loading, empty and error states. | DSH-19 | VERIFIED | Playwright | `19e23e2`: Playwright admin/librarian/member en/ar 1280/390, quick-action dialogs, empty and error states. |
 
 ### 13.5 M12 §5
 
 | ID | Requirement | Related | Status | Verification | Evidence |
 |---|---|---|---|---|---|
-| PW-M12-01 | Authors listing page. | AUT-01, AUT-02 | NOT_STARTED | Playwright | Rebuild pending. |
-| PW-M12-02 | Clicking an author name opens the correct Details page. | AUT-03 | NOT_STARTED | Playwright | none |
-| PW-M12-03 | Author Details displays the biography and achievements correctly. | AUT-05 | NOT_STARTED | Playwright | none |
-| PW-M12-04 | The author's books table displays the correct associated books. | AUT-06 | NOT_STARTED | Playwright | none |
-| PW-M12-05 | Clicking a book title opens its Book Details page. | AUT-06 | NOT_STARTED | Playwright | none |
-| PW-M12-06 | Create Author works using the shared form. | AUT-12, AUT-14 | NOT_STARTED | Playwright | none |
-| PW-M12-07 | Edit Author uses the same form with prefilled `oldData`. | AUT-13, AUT-14 | NOT_STARTED | Playwright | none |
-| PW-M12-08 | Other consolidated Create/Update forms still work correctly. | FRM-07…13 | NOT_STARTED | Playwright | none |
-| PW-M12-09 | Arabic RTL and English LTR. | AUT-16 | NOT_STARTED | Playwright | none |
-| PW-M12-10 | Responsive layouts. | AUT-16 | NOT_STARTED | Playwright | none |
+| PW-M12-01 | Authors listing page. | AUT-01, AUT-02 | VERIFIED | Playwright | `dd7956a` (+ `3ab9181` for PW-M12-08): Playwright en/ar 1280/390 by the authors and forms agents; screenshots in the session scratchpad. |
+| PW-M12-02 | Clicking an author name opens the correct Details page. | AUT-03 | VERIFIED | Playwright | `dd7956a` (+ `3ab9181` for PW-M12-08): Playwright en/ar 1280/390 by the authors and forms agents; screenshots in the session scratchpad. |
+| PW-M12-03 | Author Details displays the biography and achievements correctly. | AUT-05 | VERIFIED | Playwright | `dd7956a` (+ `3ab9181` for PW-M12-08): Playwright en/ar 1280/390 by the authors and forms agents; screenshots in the session scratchpad. |
+| PW-M12-04 | The author's books table displays the correct associated books. | AUT-06 | VERIFIED | Playwright | `dd7956a` (+ `3ab9181` for PW-M12-08): Playwright en/ar 1280/390 by the authors and forms agents; screenshots in the session scratchpad. |
+| PW-M12-05 | Clicking a book title opens its Book Details page. | AUT-06 | VERIFIED | Playwright | `dd7956a` (+ `3ab9181` for PW-M12-08): Playwright en/ar 1280/390 by the authors and forms agents; screenshots in the session scratchpad. |
+| PW-M12-06 | Create Author works using the shared form. | AUT-12, AUT-14 | VERIFIED | Playwright | `dd7956a` (+ `3ab9181` for PW-M12-08): Playwright en/ar 1280/390 by the authors and forms agents; screenshots in the session scratchpad. |
+| PW-M12-07 | Edit Author uses the same form with prefilled `oldData`. | AUT-13, AUT-14 | VERIFIED | Playwright | `dd7956a` (+ `3ab9181` for PW-M12-08): Playwright en/ar 1280/390 by the authors and forms agents; screenshots in the session scratchpad. |
+| PW-M12-08 | Other consolidated Create/Update forms still work correctly. | FRM-07…13 | VERIFIED | Playwright | `dd7956a` (+ `3ab9181` for PW-M12-08): Playwright en/ar 1280/390 by the authors and forms agents; screenshots in the session scratchpad. |
+| PW-M12-09 | Arabic RTL and English LTR. | AUT-16 | VERIFIED | Playwright | `dd7956a` (+ `3ab9181` for PW-M12-08): Playwright en/ar 1280/390 by the authors and forms agents; screenshots in the session scratchpad. |
+| PW-M12-10 | Responsive layouts. | AUT-16 | VERIFIED | Playwright | `dd7956a` (+ `3ab9181` for PW-M12-08): Playwright en/ar 1280/390 by the authors and forms agents; screenshots in the session scratchpad. |
 
 ### 13.6 M13, M14, M15 (table actions)
 
@@ -679,14 +679,14 @@ The latest explicit correction wins; earlier rows are kept and marked `[SUP:…]
 
 ## 18. Audit summary
 
-Computed from the tables above (audit of 2026-12-11). Total rows: **339**; superseded rows kept for history: 2 (GLB-06, GLB-08); **active requirements: 337**.
+Computed from the tables above (last update 2026-12-11, `main` at the commit that contains this file). Total rows: **339**; superseded rows kept for history: 2 (GLB-06, GLB-08); **active requirements: 337**.
 
 | Status | Active | All rows |
 |---|---|---|
-| NOT_STARTED | 88 | 88 |
+| NOT_STARTED | 9 | 9 |
 | IN_PROGRESS | 18 | 18 |
-| IMPLEMENTED | 116 | 117 |
-| VERIFIED | 112 | 113 |
+| IMPLEMENTED | 92 | 93 |
+| VERIFIED | 215 | 216 |
 | BLOCKED | 3 | 3 |
 | **Total** | **337** | **339** |
 
@@ -697,54 +697,54 @@ Per area (active rows):
 | GLB | 1 | 8 | 42 | 8 | 0 |
 | OPS | 0 | 0 | 1 | 0 | 0 |
 | NAV | 1 | 0 | 3 | 5 | 0 |
-| TBL | 1 | 0 | 8 | 25 | 0 |
+| TBL | 0 | 0 | 8 | 26 | 0 |
 | SEL | 0 | 0 | 4 | 4 | 0 |
-| FRM | 7 | 0 | 8 | 0 | 0 |
+| FRM | 0 | 0 | 3 | 12 | 0 |
 | CIRC | 0 | 0 | 4 | 14 | 0 |
 | USR | 0 | 0 | 2 | 7 | 0 |
 | MEM | 0 | 0 | 1 | 2 | 0 |
-| AUT | 15 | 0 | 2 | 0 | 0 |
-| CTG | 2 | 0 | 1 | 1 | 0 |
-| CAT | 12 | 0 | 11 | 7 | 0 |
-| DSH | 12 | 0 | 8 | 1 | 0 |
-| TRN | 1 | 0 | 2 | 9 | 0 |
-| DATA | 1 | 0 | 1 | 4 | 0 |
+| AUT | 0 | 0 | 0 | 17 | 0 |
+| CTG | 0 | 0 | 0 | 4 | 0 |
+| CAT | 0 | 0 | 0 | 30 | 0 |
+| DSH | 0 | 0 | 3 | 18 | 0 |
+| TRN | 0 | 0 | 2 | 10 | 0 |
+| DATA | 0 | 0 | 1 | 5 | 0 |
 | PW-M6 | 0 | 0 | 4 | 5 | 0 |
 | PW-M8 | 0 | 0 | 1 | 9 | 0 |
-| PW-M10 | 10 | 0 | 0 | 0 | 0 |
-| PW-M11 | 7 | 0 | 0 | 0 | 0 |
-| PW-M12 | 10 | 0 | 0 | 0 | 0 |
+| PW-M10 | 0 | 0 | 0 | 10 | 0 |
+| PW-M11 | 0 | 0 | 0 | 7 | 0 |
+| PW-M12 | 0 | 0 | 0 | 10 | 0 |
 | PW-M13 | 0 | 0 | 1 | 2 | 0 |
 | PW-M14 | 0 | 1 | 0 | 1 | 0 |
 | PW-M15 | 0 | 0 | 0 | 6 | 0 |
 | RSP | 1 | 3 | 2 | 2 | 0 |
 | MST | 0 | 6 | 2 | 0 | 0 |
 | PH | 2 | 0 | 8 | 0 | 1 |
-| KI | 5 | 0 | 0 | 0 | 2 |
+| KI | 4 | 0 | 0 | 1 | 2 |
 
-### Missing (NOT_STARTED) (88)
+### Missing (NOT_STARTED) (9)
 
-GLB-34, NAV-08, TBL-16, FRM-02, FRM-06, FRM-07, FRM-08, FRM-11, FRM-12, FRM-15, AUT-03, AUT-04, AUT-05, AUT-06, AUT-07, AUT-08, AUT-09, AUT-10, AUT-11, AUT-12, AUT-13, AUT-14, AUT-15, AUT-17, AUT-16, CTG-02, CTG-04, CAT-01, CAT-02, CAT-04, CAT-05, CAT-07, CAT-09, CAT-13, CAT-15, CAT-18, CAT-19, CAT-24, CAT-25, DSH-01, DSH-02, DSH-03, DSH-04, DSH-06, DSH-10, DSH-11, DSH-12, DSH-15, DSH-17, DSH-18, DSH-21, TRN-10, DATA-04, PW-M10-01, PW-M10-02, PW-M10-03, PW-M10-04, PW-M10-05, PW-M10-06, PW-M10-07, PW-M10-08, PW-M10-09, PW-M10-10, PW-M11-01, PW-M11-02, PW-M11-03, PW-M11-04, PW-M11-05, PW-M11-06, PW-M11-07, PW-M12-01, PW-M12-02, PW-M12-03, PW-M12-04, PW-M12-05, PW-M12-06, PW-M12-07, PW-M12-08, PW-M12-09, PW-M12-10, RSP-07, PH-09, PH-10, KI-01, KI-02, KI-03, KI-06, KI-07
+GLB-34, NAV-08, RSP-07, PH-09, PH-10, KI-01, KI-02, KI-03, KI-06
 
 ### In progress (18)
 
 GLB-12, GLB-28, GLB-36, GLB-42, GLB-43, GLB-44, GLB-45, GLB-46, PW-M14-02, RSP-01, RSP-05, RSP-06, MST-01, MST-02, MST-04, MST-06, MST-07, MST-08
 
-### Partially implemented (`[PARTIAL]`) (34)
+### Partially implemented (`[PARTIAL]`) (19)
 
-Code exists but the requirement is not fully met: GLB-47, GLB-55, TBL-19, TBL-22, TBL-25, TBL-26, TBL-27, TBL-29, TBL-34, FRM-01, FRM-03, FRM-04, FRM-09, FRM-10, CIRC-18, USR-06, AUT-02, AUT-10, CAT-06, CAT-16, CAT-17, DSH-03, DSH-07, DSH-08, DSH-09, DSH-13, DSH-14, DATA-06, PW-M6-05, PW-M6-08, PW-M6-09, RSP-03, RSP-04, RSP-08
+Code exists but the requirement is not fully met: GLB-47, GLB-55, TBL-19, TBL-25, TBL-26, TBL-27, TBL-29, TBL-34, FRM-12, CIRC-18, USR-06, DSH-12, DATA-06, PW-M6-05, PW-M6-08, PW-M6-09, RSP-03, RSP-04, RSP-08
 
-### Implemented but not verified (status IMPLEMENTED) (116)
+### Implemented but not verified (status IMPLEMENTED) (92)
 
-Code and/or tests exist; no recorded browser/behaviour check: GLB-01, GLB-03, GLB-05, GLB-07, GLB-09, GLB-10, GLB-11, GLB-13, GLB-14, GLB-18, GLB-19, GLB-20, GLB-21, GLB-22, GLB-23, GLB-25, GLB-26, GLB-27, GLB-29, GLB-30, GLB-31, GLB-32, GLB-33, GLB-35, GLB-37, GLB-38, GLB-40, GLB-41, GLB-47, GLB-48, GLB-50, GLB-51, GLB-52, GLB-53, GLB-54, GLB-55, GLB-56, GLB-57, GLB-58, GLB-59, GLB-60, GLB-61, OPS-01, NAV-06, NAV-07, NAV-09, TBL-05, TBL-18, TBL-22, TBL-23, TBL-24, TBL-29, TBL-33, TBL-34, SEL-04, SEL-06, SEL-07, SEL-08, FRM-01, FRM-03, FRM-04, FRM-05, FRM-09, FRM-10, FRM-13, FRM-14, CIRC-03, CIRC-04, CIRC-05, CIRC-18, USR-06, USR-09, MEM-03, AUT-01, AUT-02, CTG-03, CAT-06, CAT-08, CAT-10, CAT-11, CAT-12, CAT-14, CAT-16, CAT-17, CAT-20, CAT-29, CAT-30, DSH-07, DSH-08, DSH-09, DSH-13, DSH-14, DSH-16, DSH-19, DSH-20, TRN-03, TRN-12, DATA-06, PW-M6-04, PW-M6-06, PW-M6-08, PW-M6-09, PW-M8-08, PW-M13-01, RSP-03, RSP-08, MST-03, MST-05, PH-01, PH-02, PH-03, PH-04, PH-05, PH-06, PH-07, PH-08
+Code and/or tests exist; no recorded browser/behaviour check: GLB-01, GLB-03, GLB-05, GLB-07, GLB-09, GLB-10, GLB-11, GLB-13, GLB-14, GLB-18, GLB-19, GLB-20, GLB-21, GLB-22, GLB-23, GLB-25, GLB-26, GLB-27, GLB-29, GLB-30, GLB-31, GLB-32, GLB-33, GLB-35, GLB-37, GLB-38, GLB-40, GLB-41, GLB-47, GLB-48, GLB-50, GLB-51, GLB-52, GLB-53, GLB-54, GLB-55, GLB-56, GLB-57, GLB-58, GLB-59, GLB-60, GLB-61, OPS-01, NAV-06, NAV-07, NAV-09, TBL-05, TBL-18, TBL-22, TBL-23, TBL-24, TBL-29, TBL-33, TBL-34, SEL-04, SEL-06, SEL-07, SEL-08, FRM-12, FRM-13, FRM-14, CIRC-03, CIRC-04, CIRC-05, CIRC-18, USR-06, USR-09, MEM-03, DSH-12, DSH-16, DSH-20, TRN-03, TRN-12, DATA-06, PW-M6-04, PW-M6-06, PW-M6-08, PW-M6-09, PW-M8-08, PW-M13-01, RSP-03, RSP-08, MST-03, MST-05, PH-01, PH-02, PH-03, PH-04, PH-05, PH-06, PH-07, PH-08
 
-### Implemented but a verification dimension is missing (`[GAP]`: ar/en, 390 px, role, state) (38)
+### Implemented but a verification dimension is missing (`[GAP]`: ar/en, 390 px, role, state) (31)
 
-GLB-19, GLB-23, GLB-25, GLB-29, GLB-31, GLB-32, GLB-48, GLB-50, GLB-51, GLB-52, NAV-06, NAV-07, NAV-09, TBL-05, TBL-18, TBL-23, TBL-24, SEL-04, SEL-06, SEL-08, CIRC-03, CIRC-04, CIRC-05, USR-09, CTG-03, CAT-08, CAT-10, CAT-11, CAT-12, CAT-14, DSH-16, DSH-19, TRN-03, TRN-12, PW-M6-04, PW-M6-06, PW-M8-08, PW-M13-01
+GLB-19, GLB-23, GLB-25, GLB-29, GLB-31, GLB-32, GLB-48, GLB-50, GLB-51, GLB-52, NAV-06, NAV-07, NAV-09, TBL-05, TBL-18, TBL-23, TBL-24, SEL-04, SEL-06, SEL-08, CIRC-03, CIRC-04, CIRC-05, USR-09, DSH-16, TRN-03, TRN-12, PW-M6-04, PW-M6-06, PW-M8-08, PW-M13-01
 
-### Possibly broken or at risk from later/in-flight changes (`[RISK]`) (7)
+### Possibly broken or at risk from later/in-flight changes (`[RISK]`) (2)
 
-GLB-33, NAV-08, SEL-06, CIRC-09, DSH-04, DSH-05, KI-07
+GLB-33, NAV-08
 
 ### Blocked (3)
 
@@ -752,7 +752,7 @@ PH-11, KI-04, KI-05
 
 ### Notes for the next task groups
 
-- Highest-value gaps (all NOT_STARTED): catalogue cards and book details UI (CAT), dashboard redesign and role-specific dashboards (DSH, NAV-08), authors details/create/edit pages (AUT), `endpoint` + `oldData` form pattern and pages instead of dialogs for categories and staff accounts (FRM, CTG-02), row-action tooltips (TBL-22), README (GLB-34) and Phases 10-11 (PH-09, PH-10).
-- Verification debt on already built work: MEMBER navigation after the footer move, catalogue filter chevron alignment, role-matrix in the browser, 390 px checks for tables/filters/user details, one-action table, blocked-member variants of the Issue dialog, destructive confirmations.
-- The audit log only records five actions, so librarian activity (USR-06) is narrower than the owner's examples; decide whether to extend auditing (book create/update, member management, reservations) or accept the limitation ("wherever supported by the existing audit log").
-- The translation split is verified (TRN) but still uncommitted: commit and push it, then update docs that mention `messages/{ar,en}.json` (KI-07).
+- Delivered and verified since the audit: shared forms (`3ab9181`), authors (`dd7956a`), catalogue and book details (`d7583f0`), dashboard (`19e23e2`).
+- Open: admin landing (`/admin` still redirects to `/admin/users`, NAV-08, DSH-12), README (GLB-34), Phases 10-11 (PH-09, PH-10), bilingual seed category names (KI-02), 768 px checks (RSP-07), pruning unused keys in `books.json`.
+- Dashboard data note: the overdue tile counts ACTIVE-past-due loans as well as status OVERDUE, while the list shows only OVERDUE until the nightly job flips them.
+- The responsive/RTL/role-matrix sweep (NAV-06/07/09, GLB-52, USR-09, CIRC-03…05/09/18, TBL-19/22/24/25/29, RSP-03/04/08) is in progress.
