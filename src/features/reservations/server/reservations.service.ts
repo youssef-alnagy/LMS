@@ -233,6 +233,27 @@ class ReservationsService {
     return { pendingReservations: count("PENDING"), readyReservations: count("READY") };
   }
 
+  /** Dashboard: how many holds are waiting for pickup at the desk (READY). */
+  async countReady(): Promise<number> {
+    return (await executor()).getRepository(Reservation).countBy({ status: ReservationStatus.READY });
+  }
+
+  /** Dashboard: a member's open reservations (READY first, by hold expiry, then the waiting ones oldest first). */
+  async openForMember(memberId: number): Promise<ReservationDto[]> {
+    const manager = await executor();
+    const rows = await reservationQuery(manager)
+      .where("r.memberId = :memberId AND r.status IN (:...open)", {
+        memberId,
+        open: [ReservationStatus.READY, ReservationStatus.PENDING],
+      })
+      .orderBy("(CASE WHEN r.status = 'READY' THEN 0 ELSE 1 END)", "ASC")
+      .addOrderBy("r.expiresAt", "ASC", "NULLS LAST")
+      .addOrderBy("r.reservedAt", "ASC")
+      .addOrderBy("r.id", "ASC")
+      .getMany();
+    return dtosFor(manager, rows);
+  }
+
   // --- internals -----------------------------------------------------------------------------
 
   private resolveTargetMember(actor: ReservationActor, requested: number | undefined): number {

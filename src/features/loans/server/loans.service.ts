@@ -287,6 +287,39 @@ class LoansService {
     return loans.map((l) => toLoanDto(l, today));
   }
 
+  /** Dashboard: loans issued and returned on one library calendar day (`YYYY-MM-DD`). */
+  async activityOn(date: string): Promise<{ issued: number; returned: number }> {
+    const repository = (await executor()).getRepository(Loan);
+    const [issued, returned] = await Promise.all([
+      repository.countBy({ issueDate: date }),
+      repository.countBy({ returnDate: date }),
+    ]);
+    return { issued, returned };
+  }
+
+  /** Dashboard: every overdue open loan counted, the `limit` oldest-due ones returned (due date, then loan number). */
+  async overdueSummary(today: string, limit: number): Promise<{ count: number; loans: LoanDto[] }> {
+    const manager = await executor();
+    const qb = loanQuery(manager).where(
+      "(l.status = :overdue OR (l.status = :active AND l.dueDate < :today))",
+      { overdue: LoanStatus.OVERDUE, active: LoanStatus.ACTIVE, today },
+    );
+    const count = await qb.getCount();
+    const loans = await qb.orderBy("l.dueDate", "ASC").addOrderBy("l.id", "ASC").limit(limit).getMany();
+    return { count, loans: loans.map((l) => toLoanDto(l, today)) };
+  }
+
+  /** Dashboard: all of a member's open (ACTIVE / OVERDUE) loans, soonest due first. */
+  async openForMember(memberId: number): Promise<LoanDto[]> {
+    const loans = await loanQuery(await executor())
+      .where("l.memberId = :memberId AND l.status IN (:...open)", { memberId, open: OPEN_STATUSES })
+      .orderBy("l.dueDate", "ASC")
+      .addOrderBy("l.id", "ASC")
+      .getMany();
+    const today = libraryToday();
+    return loans.map((l) => toLoanDto(l, today));
+  }
+
   // --- internals -----------------------------------------------------------------------------
 
   private async loadDto(manager: EntityManager, id: number, today: string): Promise<LoanDto> {

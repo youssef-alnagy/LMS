@@ -16,6 +16,21 @@ export function endpointKey<E extends Endpoint>(endpoint: E, options?: RequestOp
   return [endpoint.method, endpoint.url, options?.params ?? null, options?.query ?? null] as const;
 }
 
+/**
+ * Invalidation filter for an endpoint. A URL with `:params` also matches queries whose URL was bound
+ * to concrete values (e.g. `/members/:id/loans` matches `/members/7/loans`), because some components
+ * build per-record endpoints with the id baked into the URL.
+ */
+export function endpointMatcher(endpoint: Pick<Endpoint, "method" | "url">) {
+  if (!endpoint.url.includes(":")) return { queryKey: [endpoint.method, endpoint.url] };
+  const escaped = endpoint.url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/:[A-Za-z_]\w*/g, "[^/]+");
+  const pattern = new RegExp(`^${escaped}$`);
+  return {
+    predicate: ({ queryKey }: { queryKey: readonly unknown[] }) =>
+      queryKey[0] === endpoint.method && typeof queryKey[1] === "string" && pattern.test(queryKey[1]),
+  };
+}
+
 /** Typed GET query (adapted from the toolkit's useRequesterQuery). */
 export function useApiQuery<E extends Endpoint>(
   endpoint: E,
@@ -45,9 +60,7 @@ export function useApiMutation<E extends Endpoint>(
     onSuccess: async (...args) => {
       if (invalidate?.length) {
         await Promise.all(
-          invalidate.map((e) =>
-            queryClient.invalidateQueries({ queryKey: [e.method, e.url] }),
-          ),
+          invalidate.map((e) => queryClient.invalidateQueries(endpointMatcher(e))),
         );
       }
       await onSuccess?.(...args);

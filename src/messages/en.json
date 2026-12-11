@@ -973,5 +973,259 @@
       "dueRemindersSent": "Due-date reminders sent",
       "holdsExpired": "Reservation holds expired"
     }
+  },
+  "reports": {
+    "title": "Reports",
+    "description": "Most borrowed books, active and overdue loans, fines collected and new members for a date range.",
+    "tabsLabel": "Report type",
+    "tabs": {
+      "most-borrowed": "Most borrowed",
+      "loans": "Active & overdue loans",
+      "fines-collected": "Fines collected",
+      "new-members": "New members"
+    },
+    "titles": {
+      "most-borrowed": "Most borrowed books",
+      "loans": "Active and overdue loans",
+      "fines-collected": "Fines collected",
+      "new-members": "New members"
+    },
+    "sheets": {
+      "most-borrowed": "Most borrowed",
+      "loans": "Loans",
+      "fines-collected": "Fines collected",
+      "new-members": "New members"
+    },
+    "filters": {
+      "label": "Report period",
+      "from": "From",
+      "to": "To"
+    },
+    "range": "Period: {from} to {to}",
+    "actions": {
+      "exportExcel": "Export to Excel",
+      "print": "Print / Save as PDF"
+    },
+    "summary": {
+      "most-borrowed": "{count, plural, one {# book} other {# books}} in the list",
+      "loans": "{active} on loan, {overdue} overdue",
+      "fines-collected": "{count, plural, one {# fine} other {# fines}} collected, total {amount}",
+      "new-members": "{count, plural, one {# new member} other {# new members}}"
+    },
+    "sections": {
+      "active": "On loan",
+      "overdue": "Overdue"
+    },
+    "columns": {
+      "rank": "#",
+      "book": "Book",
+      "isbn": "ISBN",
+      "loanCount": "Times borrowed",
+      "loanNumber": "Loan no.",
+      "member": "Member",
+      "issueDate": "Issued",
+      "dueDate": "Due",
+      "status": "Status",
+      "fineNumber": "Fine no.",
+      "amount": "Amount",
+      "reason": "Reason",
+      "paidAt": "Paid at",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "registeredAt": "Registered"
+    },
+    "totals": {
+      "label": "Totals",
+      "active": "On loan",
+      "overdue": "Overdue",
+      "collected": "Total collected",
+      "newMembers": "New members"
+    },
+    "empty": {
+      "title": "No results for this period",
+      "description": "Try a different date range."
+    },
+    "print": {
+      "generatedAt": "Generated {date}",
+      "button": "Print / Save as PDF",
+      "hint": "In the print dialog, choose “Save as PDF” as the destination to download a PDF.",
+      "invalidTitle": "This report cannot be generated",
+      "invalidDescription": "The report type or the date range in this link is not valid.",
+      "back": "Back to reports"
+    }
+  },
+  "policies": {
+    "pageTitle": "Library policies",
+    "pageDescription": "Set the rules the library applies to loans, renewals, reservations and fines.",
+    "title": "Circulation and fine rules",
+    "description": "All six values are required. They take effect immediately for new operations.",
+    "loading": "Loading the policies",
+    "loadError": "Could not load the policies",
+    "futureOnly": "Changes apply to future loans, renewals, reservations and fines only. Existing due dates and fines are not recalculated.",
+    "lastUpdatedBy": "Last updated by {name} on",
+    "neverUpdated": "These are the original values; they have not been changed yet.",
+    "sections": {
+      "circulation": "Loans and reservations",
+      "fines": "Fines"
+    },
+    "fields": {
+      "loanPeriodDays": {
+        "label": "Loan period (days)",
+        "hint": "How long a member may keep a book. Allowed: 1–365."
+      },
+      "maxActiveLoans": {
+        "label": "Maximum active loans",
+        "hint": "Books a member may borrow at the same time. Allowed: 1–50."
+      },
+      "maxRenewals": {
+        "label": "Maximum renewals per loan",
+        "hint": "Use 0 to disable renewals. Allowed: 0–10."
+      },
+      "reservationHoldDays": {
+        "label": "Reservation hold (days)",
+        "hint": "How long a returned copy is held for the next member. Allowed: 1–30."
+      },
+      "dailyFineRate": {
+        "label": "Daily fine rate (EGP)",
+        "hint": "Charged for each day a book is returned late."
+      },
+      "fineCap": {
+        "label": "Maximum fine per loan (EGP)",
+        "hint": "A fine never exceeds this amount. It must not be lower than the daily rate."
+      }
+    },
+    "save": "Save policies",
+    "saved": "The policies were updated.",
+    "confirm": {
+      "title": "Save the new policies?",
+      "description": "The new values apply to future loans and fines only. The change is recorded in the audit log.",
+      "confirm": "Save policies"
+    }
+  },
+  "auditLog": {
+    "title": "Audit log",
+    "description": "A record of loans, returns, waived fines, role changes and policy changes. Newest first.",
+    "emptyTitle": "No audit entries found",
+    "emptyDescription": "Entries appear here as staff issue books, waive fines and change roles or policies. Try changing the filters.",
+    "filters": {
+      "action": "Action",
+      "actor": "Performed by",
+      "from": "From",
+      "to": "To",
+      "clear": "Clear actor and dates"
+    },
+    "columns": {
+      "time": "Time",
+      "actor": "Performed by",
+      "action": "Action",
+      "target": "Target",
+      "details": "Details"
+    },
+    "actions": {
+      "LOAN_ISSUED": "Book issued",
+      "LOAN_RETURNED": "Book returned",
+      "FINE_WAIVED": "Fine waived",
+      "ROLE_CHANGED": "Role changed",
+      "POLICY_CHANGED": "Policies changed"
+    },
+    "entityTypes": {
+      "loan": "Loan",
+      "fine": "Fine",
+      "user": "User",
+      "policy": "Policies"
+    },
+    "details": {
+      "none": "—",
+      "changed": "{field}: {before} → {after}",
+      "waivedAmount": "Waived {amount}",
+      "reason": "Reason: {reason}",
+      "roleChanged": "{from} → {to}",
+      "member": "Member",
+      "book": "Book",
+      "dueOn": "Due",
+      "fromReservation": "Issued from a reservation",
+      "daysLate": "{count, plural, one {# day late} other {# days late}}",
+      "fineCharged": "Fine charged: {amount}"
+    }
+  },
+  "dashboard": {
+    "staff": {
+      "title": "Dashboard",
+      "welcome": "Welcome, {name}. Here is what is happening at the desk.",
+      "loadError": "Could not load the dashboard",
+      "showing": "Showing {shown} of {total}",
+      "quickActions": {
+        "title": "Quick actions",
+        "issue": "Issue a book",
+        "issueHint": "Find the member, scan the ISBN and confirm",
+        "return": "Return a book",
+        "returnHint": "Scan the ISBN or enter the loan number",
+        "members": "Members",
+        "membersHint": "Search, register and approve members",
+        "catalogue": "Catalogue",
+        "catalogueHint": "Browse the books of the library"
+      },
+      "stats": {
+        "title": "Today at a glance",
+        "issuedToday": "Issued today",
+        "returnedToday": "Returned today",
+        "overdue": "Overdue loans",
+        "pendingApprovals": "Awaiting approval",
+        "readyForPickup": "Ready for pickup"
+      },
+      "overdue": {
+        "title": "Overdue loans",
+        "description": "Oldest due date first.",
+        "emptyTitle": "No overdue loans",
+        "emptyDescription": "Every book on loan is within its due date.",
+        "viewAll": "View all overdue loans",
+        "dueOn": "Due"
+      },
+      "pending": {
+        "title": "Members awaiting approval",
+        "description": "Open a profile to approve or reject the registration.",
+        "emptyTitle": "No pending registrations",
+        "emptyDescription": "New registrations will appear here for approval.",
+        "review": "Review",
+        "viewAll": "View all pending members"
+      }
+    },
+    "member": {
+      "title": "My dashboard",
+      "welcome": "Welcome, {name}. Here is where things stand.",
+      "summary": "Summary",
+      "loadError": "Could not load your dashboard",
+      "stats": {
+        "onLoan": "Books on loan",
+        "reservations": "Open reservations",
+        "unpaidFines": "Unpaid fines",
+        "unreadNotifications": "Unread notifications"
+      },
+      "loans": {
+        "title": "Current loans",
+        "emptyTitle": "You have no books on loan",
+        "emptyDescription": "Borrow a book at the library desk and it will show up here.",
+        "viewAll": "All my loans",
+        "due": "Due",
+        "dueSoon": "Due soon"
+      },
+      "reservations": {
+        "title": "My reservations",
+        "emptyTitle": "You have no reservations",
+        "emptyDescription": "When a book is unavailable you can reserve it from its page.",
+        "viewAll": "All my reservations",
+        "holdUntil": "Held for you until",
+        "queuePosition": "Queue position #{position}"
+      },
+      "fines": {
+        "view": "View my fines"
+      },
+      "browse": {
+        "title": "Find your next book",
+        "description": "Search the catalogue by title, author, ISBN or category.",
+        "action": "Browse the catalogue"
+      }
+    }
   }
 }

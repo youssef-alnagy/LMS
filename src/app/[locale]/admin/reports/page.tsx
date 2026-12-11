@@ -1,4 +1,25 @@
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { PageHeader } from "@/components/ui/page-header";
 import { UserRole } from "@/enums";
-import { placeholderPage } from "@/app/[locale]/_placeholder-page";
+import { ReportsView } from "@/features/reports/components/reports-view";
+import { requirePageUser } from "@/lib/auth/page-guard";
+import { env } from "@/lib/config/env";
+import { calendarDateIn } from "@/lib/dates";
 
-export default placeholderPage({ titleKey: "reports", roles: [UserRole.ADMIN], returnTo: "/admin/reports" });
+export default async function AdminReportsPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  await requirePageUser(locale, [UserRole.ADMIN], "/admin/reports");
+  const t = await getTranslations("reports");
+
+  // First day of the current month → today, both in the library timezone.
+  const today = calendarDateIn(env.libraryTimezone);
+  const defaultRange = { from: `${today.slice(0, 8)}01`, to: today };
+
+  return (
+    <>
+      <PageHeader title={t("title")} description={t("description")} />
+      <ReportsView defaultRange={defaultRange} />
+    </>
+  );
+}

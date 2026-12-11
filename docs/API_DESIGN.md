@@ -199,7 +199,7 @@ Fines are created only by the return flow; there is no `POST /api/fines`.
 | Method & path | Access | Request | Success | Errors |
 |---|---|---|---|---|
 | `GET /api/policies` | Staff | — | `200 { loanPeriodDays, maxActiveLoans, maxRenewals, dailyFineRate, fineCap, reservationHoldDays, updatedAt }` | — |
-| `PUT /api/policies` | Admin | All six values. Bounds [Proposal D-33]: loan period 1–365 days, max loans 1–50, max renewals 0–10, hold 1–30 days, money 0.00–10000.00 with fineCap ≥ dailyFineRate | `200` same shape; audit `POLICY_CHANGED { before, after }` | `400` |
+| `PUT /api/policies` | Admin | All six values. Bounds [Proposal D-33]: loan period 1–365 days, max loans 1–50, max renewals 0–10, hold 1–30 days, money 0.00–10000.00 with fineCap ≥ dailyFineRate | `200` same shape (plus `updatedBy`); audit `POLICY_CHANGED { before, after }`, skipped when nothing changed | `400` |
 
 Policy changes apply to future operations only. Existing due dates and fines are not recalculated [Proposal D-26].
 
@@ -213,7 +213,7 @@ Every report accepts `from`, `to` (`YYYY-MM-DD`, inclusive, library timezone; `f
 | `GET /api/reports/loans` | Admin | `{ active: LoanDto[], overdue: LoanDto[], totals }`: loans currently ACTIVE/OVERDUE whose issue date is in range (S-08) |
 | `GET /api/reports/fines-collected` | Admin | `{ rows: FineDto[], total: string }`: fines with `paid_at` in range |
 | `GET /api/reports/new-members` | Admin | `{ rows: UserProfile[], count }`: members with `created_at` in range |
-| `GET /api/reports/:type/export?format=xlsx&from&to` | Admin | `200` Excel file download (`Content-Disposition: attachment`). PDF is produced by the browser from the print page `/{locale}/admin/reports/print?type&from&to` (C-11) |
+| `GET /api/reports/:type/export?format=xlsx&from&to[&locale=ar|en]` | Admin | `200` Excel file download; headings in `locale` (default: the caller's preferred language), right-to-left sheet for `ar` (`Content-Disposition: attachment`). PDF is produced by the browser from the print page `/{locale}/admin/reports/print?type&from&to` (C-11) |
 
 ## 13. Audit log — `features/audit-log` (FR-42)
 

@@ -89,13 +89,13 @@
 - [x] Phase gate — lint, typecheck, 456 tests, build green; `next start` smoke 24 auth + 11 circulation + 47 Phase 8 checks; emails verified in Mailpit (ar + en)
 
 ## Phase 9 — Administration and reporting
-- [ ] Policies page (Admin) with validation and audit diff
-- [ ] Audit log page (filters: action, actor, date range)
-- [ ] Reports: four queries + page with date range and tables; Excel export (`exceljs`, RTL sheet for ar); print page + "Save as PDF" button (C-11)
-- [ ] Dashboards: `GET /api/dashboard/staff` + page (today's activity, overdue, pending approvals); `GET /api/dashboard/member` + page
-- [ ] Tests: report date boundaries (inclusive, library timezone), export content-type and Arabic headers, Admin-only access
-- [ ] Verify NFR-08: issue a book in ≤ 5 steps starting from the staff dashboard
-- [ ] Phase gate
+- [x] Policies page (Admin) with validation and audit diff
+- [x] Audit log page (filters: action, actor, date range)
+- [x] Reports: four queries + page with date range and tables; Excel export (`exceljs`, RTL sheet for ar); print page + "Save as PDF" button (C-11)
+- [x] Dashboards: `GET /api/dashboard/staff` + page (today's activity, overdue, pending approvals); `GET /api/dashboard/member` + page
+- [x] Tests: report date boundaries (inclusive, library timezone), export content-type and Arabic headers, Admin-only access
+- [x] Verify NFR-08: issue a book in ≤ 5 steps starting from the staff dashboard
+- [x] Phase gate — lint, typecheck, 552 tests, build green; `next start` smoke: Phase 9 47/47 (policy change applies to new loans only, audit diff, dashboards per role, four reports, ar/en xlsx with RTL sheet, print pages) + auth 24/24 + circulation 11/11
 
 ## Phase 10 — Hardening and localization QA
 - [ ] No hard-coded UI strings in LMS code (grep for JSX text literals); `ar.json` and `en.json` have identical key sets (test)

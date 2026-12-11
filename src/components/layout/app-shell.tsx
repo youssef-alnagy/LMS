@@ -30,15 +30,15 @@ export function AppShell({ user, notificationSlot, children }: AppShellProps) {
   const sections = navFor(user.role);
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="min-h-dvh bg-background print:bg-transparent">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground print:hidden"
       >
         {t("skipToContent")}
       </a>
 
-      <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 flex-col border-e border-border bg-surface lg:flex">
+      <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 flex-col border-e border-border bg-surface lg:flex print:hidden">
         <div className="flex h-16 shrink-0 items-center border-b border-border px-4">
           <Brand />
         </div>
@@ -47,8 +47,8 @@ export function AppShell({ user, notificationSlot, children }: AppShellProps) {
         </nav>
       </aside>
 
-      <div className="flex min-h-dvh flex-col lg:ps-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-border bg-surface px-4">
+      <div className="flex min-h-dvh flex-col lg:ps-64 print:min-h-0 print:ps-0">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-border bg-surface px-4 print:hidden">
           <DialogPrimitive.Root open={menuOpen} onOpenChange={setMenuOpen}>
             <DialogPrimitive.Trigger asChild>
               <Button variant="ghost" size="icon" className="lg:hidden" aria-label={t("openMenu")}>
@@ -86,7 +86,7 @@ export function AppShell({ user, notificationSlot, children }: AppShellProps) {
           </div>
         </header>
 
-        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 focus:outline-none sm:px-6 lg:px-8">
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 focus:outline-none sm:px-6 lg:px-8 print:max-w-none print:p-0">
           {children}
         </main>
       </div>

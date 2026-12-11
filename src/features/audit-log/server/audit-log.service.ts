@@ -1,6 +1,12 @@
 import "server-only";
 import type { EntityManager } from "typeorm";
 import type { AuditAction } from "@/enums";
+import { env } from "@/lib/config/env";
+import { toPage } from "@/lib/database/base.service";
+import { getDataSource } from "@/lib/database/database";
+import type { PaginatedResponse } from "@/types/api";
+import type { ListAuditLogsParams } from "../audit-log.schemas";
+import type { AuditLogDto } from "../audit-log.types";
 import { AuditLog } from "./audit-log.entity";
 
 export interface AuditEntry {
@@ -11,7 +17,7 @@ export interface AuditEntry {
   details?: Record<string, unknown> | null;
 }
 
-/** Writes audit entries inside the caller's transaction (FR-42). Reads come in Phase 9. */
+/** FR-42 audit trail: entries are written inside the caller's transaction, read by the Admin screen. */
 export const auditLogService = {
   async record(manager: EntityManager, entry: AuditEntry): Promise<void> {
     const repository = manager.getRepository(AuditLog);
@@ -23,6 +29,55 @@ export const auditLogService = {
         entityId: entry.entityId ?? null,
         details: entry.details ?? null,
       }),
+    );
+  },
+
+  /**
+   * GET /api/audit-logs (Admin): newest first. `from`/`to` are inclusive calendar dates in the
+   * library timezone, applied to `created_at` as `>= from 00:00` and `< (to + 1 day) 00:00` there.
+   */
+  async list(params: ListAuditLogsParams): Promise<PaginatedResponse<AuditLogDto>> {
+    const manager = (await getDataSource()).manager;
+    const qb = manager
+      .getRepository(AuditLog)
+      .createQueryBuilder("a")
+      .innerJoin("a.actor", "u")
+      .addSelect(["u.id", "u.fullName", "u.email", "u.role", "u.status"]);
+    if (params.action) qb.andWhere("a.action = :action", { action: params.action });
+    if (params.actorId) qb.andWhere("a.actorId = :actorId", { actorId: params.actorId });
+    if (params.from) {
+      qb.andWhere("a.createdAt >= CAST(:from AS timestamp) AT TIME ZONE :tz", { from: params.from, tz: env.libraryTimezone });
+    }
+    if (params.to) {
+      qb.andWhere("a.createdAt < (CAST(:to AS date) + 1)::timestamp AT TIME ZONE :tz", { to: params.to, tz: env.libraryTimezone });
+    }
+    const total = await qb.getCount();
+    const order = params.sortOrder ?? "DESC";
+    const rows = await qb
+      .orderBy("a.createdAt", order)
+      .addOrderBy("a.id", order)
+      .offset((params.page - 1) * params.limit)
+      .limit(params.limit)
+      .getMany();
+    return toPage(
+      rows.map((row) => ({
+        id: Number(row.id),
+        action: row.action,
+        actor: {
+          id: row.actor.id,
+          fullName: row.actor.fullName,
+          email: row.actor.email,
+          role: row.actor.role,
+          status: row.actor.status,
+        },
+        entityType: row.entityType as AuditLogDto["entityType"],
+        entityId: row.entityId,
+        details: row.details,
+        createdAt: row.createdAt.toISOString(),
+      })),
+      total,
+      params.page,
+      params.limit,
     );
   },
 };

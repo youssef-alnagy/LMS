@@ -192,6 +192,17 @@ class MembersService {
     });
   }
 
+  /** Dashboard: members waiting for approval, counted in full and the `limit` oldest registrations listed. */
+  async pendingSummary(limit: number): Promise<{ count: number; members: UserProfile[] }> {
+    const qb = (await executor())
+      .getRepository(User)
+      .createQueryBuilder("u")
+      .where("u.role = :role AND u.status = :status", { role: UserRole.MEMBER, status: UserStatus.PENDING });
+    const count = await qb.getCount();
+    const members = await qb.orderBy("u.createdAt", "ASC").addOrderBy("u.id", "ASC").limit(limit).getMany();
+    return { count, members: members.map(toUserProfile) };
+  }
+
   private async findMember(id: number): Promise<User> {
     const member = await (await executor())
       .getRepository(User)
