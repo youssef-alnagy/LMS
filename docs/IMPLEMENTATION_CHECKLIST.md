@@ -113,9 +113,9 @@
 - [x] README: prerequisites (Node LTS, Docker), **no private packages or tokens needed**, `npm install`, `docker compose up`, env setup, migrate, seed (`--demo`), run, test, build, demo accounts, backup/restore commands (restore checked into a scratch database), project structure, how to add a feature (`8664135`, `9dab1a5`)
 - [x] Docs synced with the implementation (ARCHITECTURE, API_DESIGN, PROJECT_PLAN, DATABASE_DESIGN, DECISIONS) (`40e1ca1`, `ae0a251`)
 - [x] Full run from a clean clone following only the README, with an empty npm cache and an empty user npmrc: install, new Docker project with an empty database, migrate, seed `--demo`, dev server + sign-in, lint, typecheck, 426 unit + 240 integration, build, `next start`, e2e 106/106. Not run by the agent: `cp .env.example .env` (the agent may not create `.env` files; the defaults are identical)
-- [ ] Final: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` — output recorded
-- [ ] Walk through every use case UC-01…UC-16 in ar and en with demo data
-- [ ] List any remaining limitations explicitly (e.g. NFR-10/12 depend on hosting)
+- [x] Final (2026-12-11, at `6f12bdb`): lint 0 errors 0 warnings; typecheck clean; unit 78 files / 429 tests; integration 22 files / 245 tests; build OK (inside `test:e2e:prod`); e2e dev 200/200, prod 200/200, browsers (Firefox, WebKit, Chrome × en/ar) 58/58
+- [x] Every use case UC-01…UC-16 walked in ar and en on the demo data by the Playwright suite (the `en` and `ar` projects each run every spec, as guest, member, librarian and admin; `6f12bdb`)
+- [x] Remaining limitations listed in README §16 (NFR-10/12 depend on hosting, Edge not tested directly, audit scope, single-language categories, empty demo activity)
 
 ## Standing rules while implementing
 - Never `any`, `@ts-ignore`, or disabled lint rules to get green. Fix the cause.

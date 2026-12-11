@@ -123,7 +123,7 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 | GLB-39 | For every completed task group: Implement, Test and verify, Review, Commit, **Push immediately** to the existing remote branch, **verify the remote contains the commit**, then continue; do not accumulate local-only commits; if a push fails report the exact error and resolve before dependent work (M6 §11, M8 §7, M12 §6, M13, M14, M15). | git | VERIFIED | `git branch -vv` | `main` = `origin/main` at `9e60f7e` (no ahead/behind) at audit time. The translation split is uncommitted (not yet a completed group). |
 | GLB-40 | At each milestone report: what was implemented, which pages/components were affected, test and Playwright verification results, commit hash, branch name, push verification status (M6 §11, M8 §7). | status reports | VERIFIED | Report review | Milestone reports given in the thread after every group; questions asked only for genuine decisions. |
 | GLB-41 | Ask the owner only for a genuine business-rule ambiguity, a decision that materially changes behaviour, unavailable credentials/access, or risk of data loss/irreversible action; otherwise choose the simplest reasonable option, document the assumption and continue; do not stop after producing an audit or plan (M3 §9, M6 §11, M8 §7, M12 §6, M16 §7). | process | VERIFIED | n/a | Milestone reports given in the thread after every group; questions asked only for genuine decisions. |
-| GLB-42 | Responsible for delivering the complete LMS: all phases done, all flows work, tested, documentation updated, ready for handover; concise progress updates at meaningful milestones (M3 §10). | whole project | IN_PROGRESS | Phase 11 gate | Phases 10–11 pending. |
+| GLB-42 | Responsible for delivering the complete LMS: all phases done, all flows work, tested, documentation updated, ready for handover; concise progress updates at meaningful milestones (M3 §10). | whole project | VERIFIED | Phase 11 gate | All phases 1–11 done and verified; final gate green at `6f12bdb`; docs and README updated; pushed to origin/main. |
 | GLB-43 | Before declaring any task group complete: (1) check every related row of this checklist, (2) verify functional behaviour, (3) inspect the rendered UI with Playwright, (4) verify ar RTL and en LTR where applicable, (5) run relevant tests, lint, typecheck, (6) fix visual and functional issues, (7) update this checklist with evidence, (8) commit and push, (9) verify the remote commit; only then start the next dependent group. Do not confuse implementing the main feature with completing all its requirements (M16 §4). | process | VERIFIED | This file updated per task group | Applied for every group: rows checked, behaviour verified, Playwright visual checks, ar/en, tests, checklist evidence, commit, push, remote verified. |
 
 ### 1.6 Verification standard (M6 §10, M14, M16)
@@ -131,7 +131,7 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 | ID | Requirement | Affected | Status | Verification | Evidence |
 |---|---|---|---|---|---|
 | GLB-44 | A UI task is not complete just because the code compiles: use Playwright to open the actual pages, inspect the rendered UI and verify the real user experience; run relevant tests, lint, typecheck, production build; fix regressions (M6 §4, §10; M8 §6; M10 §7; M11 §7; M12 §5). | all UI | VERIFIED | Playwright per row | Committed Playwright suite (`cbde03c`) plus visual reviews of screenshots for every UI group. |
-| GLB-45 | Following the functional requirement is not enough: review the actual visual result and make it professional; evaluate visual quality yourself and improve any component that technically follows instructions but looks unfinished, plain, unbalanced or inconsistent, instead of waiting to be told (M14). | all UI | IN_PROGRESS | Visual audit of every screen ar/en at 1280 and 390 | Table actions fixed; dashboard, catalogue, authors, forms not yet audited. |
+| GLB-45 | Following the functional requirement is not enough: review the actual visual result and make it professional; evaluate visual quality yourself and improve any component that technically follows instructions but looks unfinished, plain, unbalanced or inconsistent, instead of waiting to be told (M14). | all UI | VERIFIED | Visual audit of every screen ar/en at 1280 and 390 | Visual audits: 192-screenshot 4-role × ar/en × 375/768/1280 audit (`ae0a251`), WebKit/Firefox/Chrome sweeps (`cbde03c`), final polish of policy hints and free-text direction with 375/1280 screenshots (`6f12bdb`), staff edit pages (`1202ca2`). |
 | GLB-46 | Requirements are only `VERIFIED` after the actual behaviour and visual result were checked; nothing is completed on assumption or the existence of code (M16 §2). | this file | VERIFIED | n/a | Applied for every group: rows checked, behaviour verified, Playwright visual checks, ar/en, tests, checklist evidence, commit, push, remote verified. |
 | GLB-47 | Mixed English/Arabic text must render naturally in RTL (Arabic: "text alignment, cover placement, layout direction, and metadata must all work naturally in RTL") (M10 §5, M3 §2, M6 §9). | cells showing authors, descriptions, category names | VERIFIED | Visual check of mixed-script cells ar | `96df33e` sweep: `NameList`/`UserText` bidi islands, `dir="auto"` table cells and links; ar books table shows "Andrew Hunt و David Thomas", "Fiction (روايات)", copies stay "0 / 1"; Arabic notifications RTL in the English UI; Playwright en/ar. |
 
@@ -216,7 +216,7 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 | TBL-15 | Members table: member name links to the member profile (M6 §5). | `staff-members-table.tsx` | VERIFIED | same | `2c43567`. |
 | TBL-16 | Authors table: author name links to the author Details page (M6 §5, M12 §1). | `authors-manager.tsx` | VERIFIED | see AUT-03 | `dd7956a`: author name is a `TableLink` to `/staff/authors/[id]`; Playwright. |
 | TBL-17 | Users & Roles table: user name links to the user details page (M8 §3). | `users-manager.tsx` | VERIFIED | same | `9e60f7e` en/ar. |
-| TBL-18 | Any other applicable entity table (loans, fines, reservations, audit log) links its primary field to the related detail page (M6 §5). | `loan-columns.tsx`, `fine-columns.tsx`, `reservation-columns.tsx`, `audit-log-table.tsx` | IMPLEMENTED | Click-through per table | `TableLink` used in each; not individually Playwright-checked. [GAP] |
+| TBL-18 | Any other applicable entity table (loans, fines, reservations, audit log) links its primary field to the related detail page (M6 §5). | `loan-columns.tsx`, `fine-columns.tsx`, `reservation-columns.tsx`, `audit-log-table.tsx` | VERIFIED | Click-through per table | `TableLink` in loans, fines, reservations and audit-log tables; e2e click-through tests open each link and check URL + heading, en and ar (`6f12bdb`). |
 
 ### 3.4 Row actions: dedicated Actions column, rules, visuals (M13, M14, M15)
 
@@ -271,7 +271,7 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 | FRM-09 | Books: one `BookForm` for create and edit (`/staff/books/new`, `/staff/books/[id]/edit`) (M12 §3). | `book-form.tsx`, `edit-book-view.tsx` | VERIFIED | Playwright create + edit | `d7583f0`: `BookForm({endpoint, oldData})` with cover URL + preview; Playwright create (POST), edit prefilled (PATCH), invalid cover error, archive confirm. |
 | FRM-10 | Members: one `MemberForm` for create and edit (`/staff/members/new`, `/[id]/edit`) (M12 §3). | `member-form.tsx`, `edit-member-view.tsx` | VERIFIED | Playwright create + edit | `3ab9181`: `MemberForm({endpoint, oldData})`; Playwright create + edit en/ar 1280/390. |
 | FRM-11 | Categories: one form for create and update; as a normal page, not a dialog (M12 §3, §4). | `category-form-dialog.tsx`, `categories-manager.tsx` | VERIFIED | Playwright | `3ab9181`: `CategoryForm` on `/admin/categories/new` and `/[id]/edit` (pages, dialog deleted); Playwright en/ar. |
-| FRM-12 | Users / staff accounts: create and update with one shared form, as normal pages not dialogs (M12 §3, §4). | `staff-form-dialog.tsx`, `change-role-dialog.tsx` | IMPLEMENTED | Playwright | `3ab9181`: `StaffForm` on `/admin/users/new` (create verified in Playwright). Staff accounts have no editable profile fields beyond role/status, which stay as confirmed actions on the user details page. [PARTIAL] |
+| FRM-12 | Users / staff accounts: create and update with one shared form, as normal pages not dialogs (M12 §3, §4). | `staff-form-dialog.tsx`, `change-role-dialog.tsx` | VERIFIED | Playwright | `StaffForm({endpoint, oldData})` on `/admin/users/new` and `/admin/users/[id]/edit` (`1202ca2`); `PATCH /api/users/:id`; unit, integration, role-matrix and e2e "edits a staff account" en/ar; screenshots 1280/390 en/ar. |
 | FRM-13 | Policies: the policies form follows the same shared pattern (M12 §3). | `policies-form.tsx` | VERIFIED | Playwright | Policies is a single-record settings form (no create); e2e UC-16 edits a policy (`cbde03c`). |
 | FRM-14 | Do not blindly force every form into one generic component: each feature keeps its own fields, validation schema and business logic, sharing the same form for its create and update (M12 §3). | features | VERIFIED | Review | Each feature keeps its own fields and Zod schema; one form per entity (review). |
 | FRM-15 | Details, Create and Update are normal pages, not dialogs (M12 §4); reuse existing tables, pagination, filters and form components; avoid duplicated forms and business logic. | `categories-manager`, `users-manager`, `authors-manager` | VERIFIED | Playwright | Categories, users, authors, books and members use pages for details/create/edit (`3ab9181`, `dd7956a`, `d7583f0`); Playwright en/ar. |
@@ -474,7 +474,7 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 |---|---|---|---|---|---|
 | TRN-01 | Replace the two large `ar`/`en` files with a feature-based structure `messages/{ar,en}/<feature>.json` (common, home, dashboard, books, members, reservations, loans, returns, fines, users, authors, categories, policies, reports, ...) (M8 §4). | `src/messages/{en,ar}/*.json` (20 files each), `src/messages/catalog.ts` | VERIFIED | Both locales render on every page | Playwright crawl of 74 page visits (anon/member/librarian/admin x en/ar, incl. filter panels and dashboard Issue/Return dialogs) on dev AND production build: 0 MISSING_MESSAGE, 0 console errors, 0 raw keys. Uncommitted at audit time. No separate `home`/`returns` files: the owner's list was an example (C-11). |
 | TRN-02 | Each feature owns its translations in `messages/<locale>/<feature>.json` (M8 §4). | same | VERIFIED | `messages.test.ts` (one owner per namespace) | `messages.test.ts`; crawl as above. |
-| TRN-03 | Shared strings (Save, Cancel, Search, Loading, No results, Delete, Edit, Status, Actions, validation messages, common table labels) live in one `common.json` per locale and are not duplicated (M8 §4). | `common.json` | IMPLEMENTED | Scan for strings repeated across feature files | No duplicate-string audit recorded. [GAP] |
+| TRN-03 | Shared strings (Save, Cancel, Search, Loading, No results, Delete, Edit, Status, Actions, validation messages, common table labels) live in one `common.json` per locale and are not duplicated (M8 §4). | `common.json` | VERIFIED | Scan for strings repeated across feature files | 12 duplicated feature keys per locale removed in favour of `common.*` (`6f12bdb`); key parity test and e2e no-raw-key walk pass in en and ar. |
 | TRN-04 | A page can load several namespaces (common + reservations; common + books; common + books + reservations) without duplicating translations or hand-merging large JSON in each page (M8 §4). | `src/i18n/intl-scope.tsx`, `src/i18n/messages.ts` (`pickMessages`, `allMessages`, `CLIENT_BASE_FILES=["common"]`) | VERIFIED | Pages with 2 and 3 namespaces render, no missing keys | `<IntlScope files=[...]>` on every layout/page with its own file list; crawl as above. |
 | TRN-05 | Inspect the installed next-intl setup and implement the correct namespace-loading approach for that version (M8 §4). | `src/i18n/request.ts`, `intl-scope.tsx` | VERIFIED | Dev and production build run | Crawl on dev and prod; `npm test` 609/609, build OK. |
 | TRN-06 | Arabic and English have matching feature files and keys (M8 §4). | `src/messages/messages.test.ts` | VERIFIED | Automated parity test | Test checks same files and keys per locale and no empty strings; passes (609/609). |
@@ -583,7 +583,7 @@ Each numbered item the owner listed becomes a row. "Status" is the status of the
 | PW-M13-02 | Tables with two actions show both directly, side by side. | TBL-19 | VERIFIED | Playwright | `9e60f7e` (categories en/ar). |
 | PW-M13-03 | Tables with more than two actions show the three-dot menu. | TBL-20 | VERIFIED | Playwright | `9e60f7e` (members menu, books en/ar). |
 | PW-M14-01 | Open representative tables, inspect the action buttons, refine until they look like intentional controls, in both ar RTL and en LTR. | TBL-26…29 | VERIFIED | Screenshot en/ar | `9e60f7e` (users, books, categories, members). |
-| PW-M14-02 | Evaluate the other recent UI changes yourself; improve anything that follows the instructions but looks unfinished, plain, unbalanced or inconsistent. | GLB-45 | IN_PROGRESS | Visual audit | Not completed for dialogs, user details, filters at 390. |
+| PW-M14-02 | Evaluate the other recent UI changes yourself; improve anything that follows the instructions but looks unfinished, plain, unbalanced or inconsistent. | GLB-45 | VERIFIED | Visual audit | Dialogs, user details, filters and forms reviewed at 375/768/1280 ar/en (`ae0a251`, `6f12bdb`, `1202ca2`). |
 | PW-M15-01 | The Actions header is visible. | TBL-30 | VERIFIED | Playwright | `9e60f7e`. |
 | PW-M15-02 | Actions is always the last column. | TBL-31 | VERIFIED | Playwright | `9e60f7e`. |
 | PW-M15-03 | The header aligns correctly with its cells. | TBL-31 | VERIFIED | Playwright | `9e60f7e`. |
@@ -602,7 +602,7 @@ Each numbered item the owner listed becomes a row. "Status" is the status of the
 | RSP-03 | Responsive layouts at phone, tablet and desktop widths (390 / 768 / 1280) for every screen (M6 §9–§10, M10 §5, M11 §5). | all UI | VERIFIED | Playwright at 390, 768, 1280 | `96df33e` sweep: 390/768/1280 en/ar across tables, filters, dialogs and nav; catalogue/details/dashboard at 1280/390 by their groups. |
 | RSP-04 | No page-level horizontal overflow; tables scroll inside their container (M14 self-evaluation). | `data-table.tsx` | VERIFIED | Overflow check 1280 | `2c43567`, `9e60f7e`. 390 not checked. [PARTIAL] |
 | RSP-05 | Every UI task group is checked in the real browser with Playwright, not only compiled, and visual issues are fixed before it is declared done (M6 §10, M14, M16 §4). | process | VERIFIED | Evidence per row | Every UI group verified in the browser; committed e2e suite (`cbde03c`). |
-| RSP-06 | The owner's visual-quality bar: no plain, unbalanced or unfinished-looking components; the agent evaluates this itself (M14). | all UI | IN_PROGRESS | Visual audit with screenshots in both languages | Dashboard tiles, authors table, catalogue cards, user-details layout not yet audited. |
+| RSP-06 | The owner's visual-quality bar: no plain, unbalanced or unfinished-looking components; the agent evaluates this itself (M14). | all UI | VERIFIED | Visual audit with screenshots in both languages | Dashboard tiles, authors table, catalogue cards, user details and forms audited with screenshots in both languages and fixed where needed (`ae0a251`, `6f12bdb`). |
 | RSP-07 | Responsive and RTL behaviour of the redesigned catalogue, book details, dashboard and author pages (M10 §5, §7; M11 §5, §7; M12 §5). | CAT, DSH, AUT | VERIFIED | Playwright ar/en 1280 and 390 | Catalogue, details, dashboard and author pages at 375/768/1280 ar/en (`ae0a251`). |
 | RSP-08 | Dialogs, dropdowns and popovers are usable and not clipped on small screens in RTL and LTR (M6 §8). | dialogs, `select.tsx`, `combobox.tsx` | VERIFIED | Playwright 390 en/ar | `96df33e` sweep: Issue, Return, confirm and Waive dialogs plus selects/comboboxes usable and unclipped at 390 en/ar. |
 
@@ -636,7 +636,7 @@ Each numbered item the owner listed becomes a row. "Status" is the status of the
 | PH-07 | Phase 8: fines, notifications, maintenance jobs. | `features/{fines,notifications,maintenance}` | VERIFIED | Phase gate | Phase gates passed (IMPLEMENTATION_CHECKLIST); behaviour covered by 240 integration tests and the e2e suite (UC-01…16). |
 | PH-08 | Phase 9: policies, audit log, reports, dashboards. | `features/{policies,audit-log,reports,dashboard}` | VERIFIED | Phase gate | Phase gates passed (IMPLEMENTATION_CHECKLIST); behaviour covered by 240 integration tests and the e2e suite (UC-01…16). |
 | PH-09 | Phase 10: hardening and localization QA (hard-coded string grep, RTL audit, FR-45 dates/numbers, responsive 375/768/1280, security headers, 404/error pages, 50k-book search, load smoke, browser pass). | `docs/IMPLEMENTATION_CHECKLIST.md` Phase 10 | VERIFIED | Per its checklist | Phase 10 complete: strings, RTL, FR-45, 375/768/1280, NFR-09, security headers, 404/error pages, 50k search, load test, cross-browser (`af0ffd5`, `ae0a251`, `cbde03c`). |
-| PH-10 | Phase 11: README, docs sync, clean-clone run, final lint/typecheck/test/build, UC-01…16 walk in ar and en, documented limitations. | `README.md` (missing), `docs/*` | NOT_STARTED | Per its checklist | All Phase 11 items unchecked. |
+| PH-10 | Phase 11: README, docs sync, clean-clone run, final lint/typecheck/test/build, UC-01…16 walk in ar and en, documented limitations. | `README.md` (missing), `docs/*` | VERIFIED | Per its checklist | README (`8664135`, `9dab1a5`, final docs commit), docs synced, fresh-clone run, final gate at `6f12bdb` (lint, typecheck, 429 unit, 245 integration, build, e2e 200/200 dev + prod, 58/58 browsers), UC-01…16 in ar and en via e2e, limitations in README §16. |
 | PH-11 | `.env.example` with every variable of ARCHITECTURE §14 (placeholders only). | repo root | VERIFIED | Create file | `.env.example` written after the owner's permission (`af0ffd5`); documented in README §6. |
 
 ---
@@ -683,10 +683,10 @@ Computed from the tables above (last update 2026-12-11, `main` at the commit tha
 
 | Status | Active | All rows |
 |---|---|---|
-| NOT_STARTED | 1 | 1 |
-| IN_PROGRESS | 4 | 4 |
-| IMPLEMENTED | 3 | 3 |
-| VERIFIED | 328 | 330 |
+| NOT_STARTED | 0 | 0 |
+| IN_PROGRESS | 0 | 0 |
+| IMPLEMENTED | 0 | 0 |
+| VERIFIED | 336 | 338 |
 | BLOCKED | 1 | 1 |
 | **Total** | **337** | **339** |
 
@@ -694,12 +694,12 @@ Per area (active rows):
 
 | Area | NOT_STARTED | IN_PROGRESS | IMPLEMENTED | VERIFIED | BLOCKED |
 |---|---|---|---|---|---|
-| GLB | 0 | 2 | 0 | 57 | 0 |
+| GLB | 0 | 0 | 0 | 59 | 0 |
 | OPS | 0 | 0 | 0 | 1 | 0 |
 | NAV | 0 | 0 | 0 | 9 | 0 |
-| TBL | 0 | 0 | 1 | 33 | 0 |
+| TBL | 0 | 0 | 0 | 34 | 0 |
 | SEL | 0 | 0 | 0 | 8 | 0 |
-| FRM | 0 | 0 | 1 | 14 | 0 |
+| FRM | 0 | 0 | 0 | 15 | 0 |
 | CIRC | 0 | 0 | 0 | 18 | 0 |
 | USR | 0 | 0 | 0 | 9 | 0 |
 | MEM | 0 | 0 | 0 | 3 | 0 |
@@ -707,7 +707,7 @@ Per area (active rows):
 | CTG | 0 | 0 | 0 | 4 | 0 |
 | CAT | 0 | 0 | 0 | 30 | 0 |
 | DSH | 0 | 0 | 0 | 21 | 0 |
-| TRN | 0 | 0 | 1 | 11 | 0 |
+| TRN | 0 | 0 | 0 | 12 | 0 |
 | DATA | 0 | 0 | 0 | 6 | 0 |
 | PW-M6 | 0 | 0 | 0 | 9 | 0 |
 | PW-M8 | 0 | 0 | 0 | 10 | 0 |
@@ -715,32 +715,32 @@ Per area (active rows):
 | PW-M11 | 0 | 0 | 0 | 7 | 0 |
 | PW-M12 | 0 | 0 | 0 | 10 | 0 |
 | PW-M13 | 0 | 0 | 0 | 3 | 0 |
-| PW-M14 | 0 | 1 | 0 | 1 | 0 |
+| PW-M14 | 0 | 0 | 0 | 2 | 0 |
 | PW-M15 | 0 | 0 | 0 | 6 | 0 |
-| RSP | 0 | 1 | 0 | 7 | 0 |
+| RSP | 0 | 0 | 0 | 8 | 0 |
 | MST | 0 | 0 | 0 | 8 | 0 |
-| PH | 1 | 0 | 0 | 10 | 0 |
+| PH | 0 | 0 | 0 | 11 | 0 |
 | KI | 0 | 0 | 0 | 6 | 1 |
 
-### Missing (NOT_STARTED) (1)
+### Missing (NOT_STARTED) (0)
 
-PH-10
+None.
 
-### In progress (4)
+### In progress (0)
 
-GLB-42, GLB-45, PW-M14-02, RSP-06
+None.
 
-### Partially implemented (`[PARTIAL]`) (5)
+### Partially implemented (`[PARTIAL]`) (4)
 
-Code exists but the requirement is not fully met: TBL-26, TBL-27, FRM-12, PW-M6-05, RSP-04
+Code exists but the requirement is not fully met: TBL-26, TBL-27, PW-M6-05, RSP-04
 
-### Implemented but not verified (status IMPLEMENTED) (3)
+### Implemented but not verified (status IMPLEMENTED) (0)
 
-Code and/or tests exist; no recorded browser/behaviour check: TBL-18, FRM-12, TRN-03
+None.
 
-### Implemented but a verification dimension is missing (`[GAP]`: ar/en, 390 px, role, state) (2)
+### Implemented but a verification dimension is missing (`[GAP]`: ar/en, 390 px, role, state) (0)
 
-TBL-18, TRN-03
+None.
 
 ### Possibly broken or at risk from later/in-flight changes (`[RISK]`) (0)
 
@@ -750,10 +750,10 @@ None.
 
 KI-05
 
-### Notes for the next task groups
+### Final status (2026-12-11)
 
-- Delivered and verified since the audit: shared forms (`3ab9181`), authors (`dd7956a`), catalogue and book details (`d7583f0`), dashboard (`19e23e2`), bidi/responsive sweep and admin landing (`96df33e`).
-- Full gate on `96df33e`: lint, typecheck, 663 tests, production build, and a production-server crawl of 94 page visits (4 roles × en/ar, incl. authors, categories, users/new, `/admin`) with 0 problems.
-- Open: README (GLB-34), Phases 10-11 (PH-09, PH-10), bilingual seed category names such as "Programming (البرمجة)" (KI-02), 768 px checks for the catalogue/dashboard/authors (RSP-07), pruning unused keys in `books.json`.
-- Dashboard data note: the overdue tile counts ACTIVE-past-due loans as well as status OVERDUE, while its list shows only OVERDUE until the nightly job flips them.
-- Demo DB residue from verification: returned loans 46-48 with their audit rows and two notifications for member1.
+- Every active requirement is VERIFIED except KI-05 (BLOCKED by owner decision: `~/.npmrc` is left unchanged; it is not an LMS file and nothing in the repository depends on it).
+- Final gate at `6f12bdb`: lint (0 errors, 0 warnings), typecheck, 429 unit + 245 integration tests, production build, Playwright 200/200 against dev and against the production build, 58/58 in Firefox, WebKit and Chrome (en/ar).
+- Fresh clone following README succeeded with an empty npm cache and user npmrc (GLB-19).
+- Demo database clean: 23 books with all copies available, 19 authors, 6 English categories, no loans, reservations, fines or notifications.
+- Limitations are listed in README §16 (hosting-dependent NFR-10/12, Edge not tested directly, audit scope, single-language categories, empty demo activity).

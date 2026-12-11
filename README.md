@@ -500,6 +500,13 @@ generic "form for everything". Create, edit and details are normal pages (not di
 - Background jobs run inside the web server process by default; see section 10 for multi-instance setups.
 - Performance was measured locally with 50,000 books (catalogue search ≈ 20–160 ms per request; under 100 concurrent
   connections p97.5 < 2.1 s); see `scripts/perf/seed-50k-books.sql` to repeat it.
+- 99 % availability (NFR-10) and daily backups (NFR-12) depend on the hosting: the app provides the backup and restore
+  commands (section 6.4), but scheduling them and monitoring uptime is the host's job.
+- Cross-browser tests run in Chromium, Google Chrome, Firefox and WebKit (Safari). Microsoft Edge was not tested
+  directly; it uses the same Chromium engine.
+- The audit log records the actions the SRS lists (loans, fine waivers, role and policy changes); edits to books,
+  members and staff profiles are not audited.
+- The demo seed creates no loans, reservations or fines, so dashboards and reports start empty until you use the app.
 
 ## 17. Further documentation
 

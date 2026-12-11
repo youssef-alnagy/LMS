@@ -2,7 +2,7 @@
 
 University web-app project: a bilingual (Arabic RTL / English LTR) library management system for a single-branch public library. It must be easy to demonstrate and easy for another developer to take over.
 
-**Status:** plan approved (2026-12-10). Implement phase by phase per `docs/PROJECT_PLAN.md`; commit and push each phase after its gate passes.
+**Status:** all phases (1–11) complete and verified (2026-12-11); see `docs/MASTER_REQUIREMENTS_CHECKLIST.md`. New work: follow the same flow and commit and push after its gate passes.
 
 ## Sources of truth
 - **Behaviour:** `LMS_SRS.pdf` (FR-01…45, NFR-01…15, BR-01…11, UC-01…16, ERD/diagrams). Do not invent or silently change requirements; record conflicts in `docs/DECISIONS_AND_QUESTIONS.md`.
