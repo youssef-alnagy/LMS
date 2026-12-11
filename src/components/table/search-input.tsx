@@ -59,6 +59,7 @@ export function SearchInput({
       />
       <input
         type="search"
+        dir="auto"
         value={draft}
         onChange={(event) => schedule(event.target.value)}
         placeholder={placeholder ?? t("searchPlaceholder")}

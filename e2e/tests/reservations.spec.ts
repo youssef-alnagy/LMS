@@ -5,10 +5,11 @@ import { esc, loose } from "../helpers/i18n";
 
 /** UC-04: the reservation queue from reserving to pickup, as the member and the desk see it. */
 test.describe("reservations", () => {
-  test("UC-04 reserve → return → ready for pickup → issue from the hold", async ({ pageAs, pageFor, apiAs, t, url }) => {
+  test("UC-04 reserve → return → ready for pickup → issue from the hold", async ({ pageAs, pageFor, apiAs, t, url, lng }) => {
     const staff = await apiAs("librarian");
     const holder = await createMember(staff);
-    const reader = await createMember(staff);
+    // The "ready for pickup" notification is written in the reader's preferred language.
+    const reader = await createMember(staff, { preferredLanguage: lng });
     const book = await createBook(staff, { copies: 1 });
     const loan = await issueLoan(staff, holder.id, book);
 
@@ -88,5 +89,28 @@ test.describe("reservations", () => {
     await page.goto(url(`/books/${book.id}`));
     await expect(page.getByText(t("books.details.reserve.availableHint"))).toBeVisible();
     await expect(page.getByRole("button", { name: t("books.details.reserve.button") })).toHaveCount(0);
+  });
+
+  test("table pattern: in the reservations table the book and member links open their details pages", async ({ pageAs, apiAs, apiFor, url }) => {
+    const staff = await apiAs("librarian");
+    const holder = await createMember(staff);
+    const reader = await createMember(staff);
+    const book = await createBook(staff, { copies: 1 });
+    const loan = await issueLoan(staff, holder.id, book);
+    const member = await apiFor(reader);
+    await member.ok(member.post("/api/reservations", { bookId: book.id }));
+    // The desk list opens on READY holds, so the returned copy is held for the reader.
+    await staff.ok(staff.post(`/api/loans/${loan.id}/return`));
+
+    const page = await pageAs("librarian");
+    await page.goto(url(`/staff/reservations?search=${encodeURIComponent(book.title)}`));
+    await rowWith(page, book.title).getByRole("link", { name: book.title }).click();
+    await expect(page).toHaveURL(new RegExp(`/books/${book.id}$`));
+    await expect(page.getByRole("heading", { level: 1, name: book.title })).toBeVisible();
+
+    await page.goto(url(`/staff/reservations?search=${encodeURIComponent(book.title)}`));
+    await rowWith(page, book.title).getByRole("link", { name: reader.fullName }).click();
+    await expect(page).toHaveURL(new RegExp(`/staff/members/${reader.id}$`));
+    await expect(page.getByRole("heading", { level: 1, name: reader.fullName })).toBeVisible();
   });
 });

@@ -10,7 +10,7 @@ export interface FormFieldShellProps {
   /** Id of the control; label `htmlFor`, description and error ids derive from it. */
   id: string;
   label?: string;
-  description?: string;
+  description?: ReactNode;
   required?: boolean;
   /** Raw error message (a validation key such as "validation.required" or plain text). */
   error?: string;

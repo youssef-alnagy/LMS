@@ -10,7 +10,7 @@ test.describe("catalogue", () => {
     await page.goto(url("/"));
     await expect(page.getByRole("heading", { level: 1, name: t("catalogue.title") })).toBeVisible();
     await page.getByRole("combobox", { name: t("catalogue.search.label") }).fill(book.title);
-    await page.getByRole("button", { name: t("catalogue.search.submit"), exact: true }).click();
+    await page.getByRole("button", { name: t("common.search"), exact: true }).click();
     const result = page.getByRole("list", { name: t("catalogue.listLabel") }).getByRole("link", { name: book.title });
     await expect(result).toBeVisible();
     await result.click();

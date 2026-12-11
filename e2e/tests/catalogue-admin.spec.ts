@@ -115,7 +115,7 @@ test.describe("catalogue management", () => {
     await page.goto(url(`/staff/authors?search=${encodeURIComponent(name)}`));
     await page.getByRole("link", { name }).click();
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-    await page.getByRole("link", { name: t("authors.edit") }).click();
+    await page.getByRole("link", { name: t("common.edit") }).click();
     await page.getByLabel(new RegExp(`^${esc(t("authors.form.nationality"))}`)).fill("Syrian");
     await page.getByRole("button", { name: t("common.update") }).click();
     await expectToast(page, t("authors.updated"));
@@ -138,7 +138,7 @@ test.describe("catalogue management", () => {
     await page.goto(url(`/admin/categories?search=${encodeURIComponent(name)}`));
     const row = rowWith(page, name);
     await expect(row).toBeVisible();
-    await rowAction(page, t, row, t("categories.delete"));
+    await rowAction(page, t, row, t("common.delete"));
     await confirmDialog(page, t("common.delete"));
     await expectToast(page, t("categories.deleted"));
 

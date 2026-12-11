@@ -35,14 +35,21 @@ interface Paged<T> {
   data: T[];
 }
 
-/** Creates an ACTIVE member through the staff API (the desk flow, SRS §2.6). */
-export async function createMember(staff: Api, overrides: Partial<{ fullName: string; email: string }> = {}): Promise<Member> {
+/**
+ * Creates an ACTIVE member through the staff API (the desk flow, SRS §2.6). The member's
+ * `preferredLanguage` (default "en") decides the language of the e-mails and notifications the app
+ * writes for them, so a test that reads those in the Arabic project passes its `lng`.
+ */
+export async function createMember(
+  staff: Api,
+  overrides: Partial<{ fullName: string; email: string; preferredLanguage: "ar" | "en" }> = {},
+): Promise<Member> {
   const id = uid();
   const body = {
     fullName: overrides.fullName ?? `E2E Member ${id}`,
     email: overrides.email ?? `e2e.${id}@library.local`,
     password: PASSWORD,
-    preferredLanguage: "en",
+    preferredLanguage: overrides.preferredLanguage ?? "en",
   };
   const member = await staff.ok(staff.post<{ id: number }>("/api/members", body));
   return { id: member.id, fullName: body.fullName, email: body.email, password: PASSWORD };

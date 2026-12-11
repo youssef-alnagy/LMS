@@ -16,19 +16,19 @@
     "fields": {
       "loanPeriodDays": {
         "label": "Loan period (days)",
-        "hint": "How long a member may keep a book. Allowed: 1–365."
+        "hint": "How long a member may keep a book. <allowed>Allowed: <range>1–365</range>.</allowed>"
       },
       "maxActiveLoans": {
         "label": "Maximum active loans",
-        "hint": "Books a member may borrow at the same time. Allowed: 1–50."
+        "hint": "Books a member may borrow at the same time. <allowed>Allowed: <range>1–50</range>.</allowed>"
       },
       "maxRenewals": {
         "label": "Maximum renewals per loan",
-        "hint": "Use 0 to disable renewals. Allowed: 0–10."
+        "hint": "Use 0 to disable renewals. <allowed>Allowed: <range>0–10</range>.</allowed>"
       },
       "reservationHoldDays": {
         "label": "Reservation hold (days)",
-        "hint": "How long a returned copy is held for the next member. Allowed: 1–30."
+        "hint": "How long a returned copy is held for the next member. <allowed>Allowed: <range>1–30</range>.</allowed>"
       },
       "dailyFineRate": {
         "label": "Daily fine rate (EGP)",

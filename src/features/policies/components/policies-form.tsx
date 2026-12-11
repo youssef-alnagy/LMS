@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { CustomForm, type FieldConfig } from "@/components/forms/custom-form";
 import { DateTimeText } from "@/components/shared/date-text";
 import { Alert } from "@/components/ui/alert";
@@ -14,6 +15,12 @@ import { policiesApi } from "../client/policies.api";
 import { updatePolicySchema, type UpdatePolicyBody, type UpdatePolicyInput } from "../policies.schemas";
 import type { PolicyDto } from "../policies.types";
 
+/** "Allowed: 1–365." stays on one line, and the range is an LTR island so it reads 1–365 in Arabic too. */
+const hintTags = {
+  allowed: (chunks: ReactNode) => <span className="whitespace-nowrap">{chunks}</span>,
+  range: (chunks: ReactNode) => <bdi dir="ltr">{chunks}</bdi>,
+};
+
 function PolicyFormBody({ policy }: { policy: PolicyDto }) {
   const t = useTranslations("policies");
   const confirm = useConfirm();
@@ -23,7 +30,7 @@ function PolicyFormBody({ policy }: { policy: PolicyDto }) {
     type: "number",
     name,
     label: t(`fields.${name}.label`),
-    description: t(`fields.${name}.hint`),
+    description: t.rich(`fields.${name}.hint`, hintTags),
     inputMode: "numeric",
     min,
     max,
@@ -34,7 +41,7 @@ function PolicyFormBody({ policy }: { policy: PolicyDto }) {
     type: "text",
     name,
     label: t(`fields.${name}.label`),
-    description: t(`fields.${name}.hint`),
+    description: t.rich(`fields.${name}.hint`, hintTags),
     inputMode: "decimal",
     dir: "ltr",
     maxLength: 8,

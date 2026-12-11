@@ -25,6 +25,7 @@ export function CategoryDetailsView({ id }: { id: number }) {
   const t = useTranslations("categories");
   const tb = useTranslations("catalogue");
   const tbooks = useTranslations("books");
+  const tc = useTranslations("common");
   const languages = useBookLanguageOptions();
   const query = useApiQuery(categoriesApi.get, { params: { id } });
 
@@ -68,7 +69,7 @@ export function CategoryDetailsView({ id }: { id: number }) {
           <Button asChild variant="outline">
             <Link href={`/admin/categories/${category.id}/edit`}>
               <Pencil aria-hidden="true" className="size-4" />
-              {t("edit")}
+              {tc("edit")}
             </Link>
           </Button>
         }

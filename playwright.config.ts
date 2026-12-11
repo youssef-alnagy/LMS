@@ -45,8 +45,8 @@ export default defineConfig<TestOptions>({
     },
     {
       name: "ar",
-      // The Arabic pass: every page per role plus the key flows (issue, return, reserve).
-      testMatch: /tests\/(walk|flows)\.spec\.ts/,
+      // The whole suite again in Arabic (the tests read their text from the locale).
+      testMatch: /tests\/.*\.spec\.ts/,
       dependencies: ["setup"],
       use: { lng: "ar", storageState: undefined },
     },

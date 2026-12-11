@@ -17,7 +17,7 @@ type ColSpan = 1 | 2 | 3 | "full";
 interface FieldConfigBase<TFieldValues extends FieldValues> {
   name: FieldPath<TFieldValues>;
   label?: string;
-  description?: string;
+  description?: ReactNode;
   placeholder?: string;
   disabled?: boolean;
   /** Grid columns the field spans (applies from the `md` breakpoint up). */

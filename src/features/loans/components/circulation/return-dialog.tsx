@@ -68,6 +68,7 @@ function ReturnConfirm({
   onConfirm: () => void;
 }) {
   const t = useTranslations("circulation.returnDialog.confirm");
+  const tc = useTranslations("common");
   return (
     <>
       <DialogHeader>
@@ -99,7 +100,7 @@ function ReturnConfirm({
       )}
       <DialogFooter>
         <Button variant="outline" onClick={onBack} disabled={busy}>
-          {t("back")}
+          {tc("back")}
         </Button>
         <Button data-autofocus autoFocus loading={busy} onClick={onConfirm}>
           {t("submit")}
@@ -119,6 +120,7 @@ function ReturnOutcome({
   onClose: () => void;
 }) {
   const t = useTranslations("circulation.returnDialog.result");
+  const tc = useTranslations("common");
   const display = useDisplayFormatters();
   const { loan, fine, heldForReservation } = result;
   const daysLate = loan.returnDate ? Math.max(0, daysBetween(loan.dueDate, loan.returnDate)) : 0;
@@ -166,7 +168,7 @@ function ReturnOutcome({
       )}
       <DialogFooter>
         <Button variant="outline" onClick={onClose}>
-          {t("close")}
+          {tc("close")}
         </Button>
         <Button data-autofocus autoFocus onClick={onAnother}>
           {t("another")}
@@ -211,6 +213,7 @@ function ReturnDialogBody({
 }) {
   const t = useTranslations("circulation.returnDialog");
   const tl = useTranslations("loans");
+  const tc = useTranslations("common");
   const queryClient = useQueryClient();
   const memberFieldId = useId();
   const today = useLibraryToday();
@@ -384,7 +387,7 @@ function ReturnDialogBody({
 
       <DialogFooter>
         <Button variant="outline" onClick={onClose}>
-          {t("close")}
+          {tc("close")}
         </Button>
       </DialogFooter>
     </>

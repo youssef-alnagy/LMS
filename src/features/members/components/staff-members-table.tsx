@@ -32,6 +32,7 @@ const STATUS_ICON: Record<MemberStatusActionKind, ReactNode> = {
 export function StaffMembersTable() {
   const t = useTranslations("members");
   const tStatus = useTranslations("status.user");
+  const tc = useTranslations("common");
   const router = useRouter();
   const { confirmOptions, applyStatus } = useMemberStatusChange();
 
@@ -112,7 +113,7 @@ export function StaffMembersTable() {
       ]}
       rowActions={(member) => [
         {
-          label: t("edit"),
+          label: tc("edit"),
           icon: <Pencil aria-hidden="true" className="size-4" />,
           onClick: () => router.push(`/staff/members/${member.id}/edit`),
         },

@@ -13,6 +13,7 @@ import { AuthorMeta } from "./author-meta";
 /** Staff author list (FR-13): names open the profile page; New and Edit go to their own pages. */
 export function AuthorsManager() {
   const t = useTranslations("authors");
+  const tc = useTranslations("common");
   const router = useRouter();
 
   return (
@@ -65,7 +66,7 @@ export function AuthorsManager() {
       ]}
       rowActions={(author) => [
         {
-          label: t("edit"),
+          label: tc("edit"),
           icon: <Pencil aria-hidden="true" className="size-4" />,
           onClick: () => router.push(`/staff/authors/${author.id}/edit`),
         },

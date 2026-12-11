@@ -19,7 +19,6 @@
     "currentPassword": "Current password",
     "newPassword": "New password",
     "confirmPassword": "Confirm new password",
-    "saveProfile": "Save changes",
     "changePassword": "Change password",
     "profileSaved": "Your profile has been updated.",
     "passwordChanged": "Your password has been changed."

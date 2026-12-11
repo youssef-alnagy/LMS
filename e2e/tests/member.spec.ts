@@ -10,7 +10,7 @@ test.describe("member area", () => {
     const page = await pageFor(member);
     await page.goto(url("/profile"));
     await page.getByLabel(new RegExp(`^${esc(t("profile.phone"))}`)).fill("01098765432");
-    await page.getByRole("button", { name: t("profile.saveProfile") }).click();
+    await page.getByRole("button", { name: t("common.update") }).click();
     await expectToast(page, t("profile.profileSaved"));
     await page.reload();
     await expect(page.getByLabel(new RegExp(`^${esc(t("profile.phone"))}`))).toHaveValue("01098765432");
@@ -38,9 +38,10 @@ test.describe("member area", () => {
     await expect(guest).toHaveURL(/\/my$/);
   });
 
-  test("UC-06 a member sees loan notifications and marks them as read", async ({ pageFor, apiAs, t, url }) => {
+  test("UC-06 a member sees loan notifications and marks them as read", async ({ pageFor, apiAs, t, url, lng }) => {
     const staff = await apiAs("librarian");
-    const member = await createMember(staff);
+    // Notifications are written in the member's preferred language when they are created.
+    const member = await createMember(staff, { preferredLanguage: lng });
     const book = await createBook(staff);
     await issueLoan(staff, member.id, book);
     const page = await pageFor(member);

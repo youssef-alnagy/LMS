@@ -83,4 +83,20 @@ test.describe("fines", () => {
     const expected = Math.min(3 * Number(policy.dailyFineRate), Number(policy.fineCap));
     expect(Number(fine.amount)).toBeCloseTo(expected, 2);
   });
+
+  test("table pattern: in the fines table the member and book links open their details pages", async ({ pageAs, apiAs, url }) => {
+    const staff = await apiAs("librarian");
+    const member = await createMember(staff);
+    const fine = await createUnpaidFine(staff, member);
+    const page = await pageAs("librarian");
+    await page.goto(url(`/staff/fines?search=${encodeURIComponent(fine.book.title)}`));
+    await rowWith(page, fine.book.title).getByRole("link", { name: member.fullName }).click();
+    await expect(page).toHaveURL(new RegExp(`/staff/members/${member.id}$`));
+    await expect(page.getByRole("heading", { level: 1, name: member.fullName })).toBeVisible();
+
+    await page.goto(url(`/staff/fines?search=${encodeURIComponent(fine.book.title)}`));
+    await rowWith(page, fine.book.title).getByRole("link", { name: fine.book.title }).click();
+    await expect(page).toHaveURL(new RegExp(`/books/${fine.book.id}$`));
+    await expect(page.getByRole("heading", { level: 1, name: fine.book.title })).toBeVisible();
+  });
 });

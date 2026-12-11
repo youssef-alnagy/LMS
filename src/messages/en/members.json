@@ -6,7 +6,6 @@
     "newDescription": "Register a member at the desk. The account is active immediately.",
     "editTitle": "Edit member",
     "editDescription": "Update this member's contact details.",
-    "edit": "Edit",
     "created": "The member was added.",
     "updated": "The member was updated.",
     "searchPlaceholder": "Search by name, email or member ID…",

@@ -29,6 +29,7 @@ export function CatalogueSearch({
   onSearch: (text: string) => void;
 }) {
   const t = useTranslations("catalogue.search");
+  const tc = useTranslations("common");
   const router = useRouter();
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -111,6 +112,7 @@ export function CatalogueSearch({
         <Search aria-hidden="true" className="text-subtle-foreground ms-3 size-5 shrink-0" />
         <input
           type="text"
+          dir="auto"
           role="combobox"
           aria-label={t("label")}
           aria-autocomplete="list"
@@ -145,9 +147,9 @@ export function CatalogueSearch({
           </button>
         ) : null}
         <Button type="submit" size="lg" className="shrink-0">
-          <span className="hidden sm:inline">{t("submit")}</span>
+          <span className="hidden sm:inline">{tc("search")}</span>
           <Search aria-hidden="true" className="size-4 sm:hidden" />
-          <span className="sr-only sm:hidden">{t("submit")}</span>
+          <span className="sr-only sm:hidden">{tc("search")}</span>
         </Button>
       </form>
 

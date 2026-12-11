@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Control, FieldPath, FieldValues } from "react-hook-form";
 
 export type FormControl<TFieldValues extends FieldValues, TTransformed = TFieldValues> = Control<
@@ -15,7 +16,8 @@ export interface BaseFieldProps<
   control: FormControl<TFieldValues, TTransformed>;
   name: TName;
   label?: string;
-  description?: string;
+  /** Help text under the control: a translated string, or rich text (e.g. a non-breaking LTR range). */
+  description?: ReactNode;
   /** Shows the required mark. CustomForm derives it from the Zod schema. */
   required?: boolean;
   disabled?: boolean;

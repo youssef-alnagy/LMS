@@ -92,9 +92,10 @@ test.describe("authentication", () => {
     await expect(page.getByText(t("validation.passwordPolicy")).first()).toBeVisible();
   });
 
-  test("UC-07 forgot and reset password through the emailed link", async ({ page, t, url, apiAs }) => {
+  test("UC-07 forgot and reset password through the emailed link", async ({ page, t, url, apiAs, lng }) => {
     test.skip(!(await mailpitAvailable()), "Mailpit is not running (docker compose up -d)");
-    const member = await createMember(await apiAs("librarian"));
+    // The e-mail (and its link) is written in the member's preferred language.
+    const member = await createMember(await apiAs("librarian"), { preferredLanguage: lng });
     await page.goto(url("/forgot-password"));
     await page.getByLabel(new RegExp(`^${esc(t("auth.fields.email"))}`)).fill(member.email);
     await page.getByRole("button", { name: t("auth.forgot.submit") }).click();

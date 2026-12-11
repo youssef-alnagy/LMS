@@ -23,7 +23,6 @@
       "lookupError": "Could not check this member",
       "copies": "{available} of {total} available",
       "heldNote": "Held for this member",
-      "cancel": "Cancel",
       "submit": "Issue book",
       "eligibility": {
         "title": "Member eligibility",
@@ -52,8 +51,7 @@
         "member": "Member",
         "loanNumber": "Loan number",
         "issueDate": "Issue date",
-        "another": "Issue another",
-        "close": "Close"
+        "another": "Issue another"
       },
       "descriptionForMember": "Choose the book to lend to this member. The due date is set by the library policy."
     },
@@ -65,7 +63,6 @@
       "emptyTitle": "No books on loan",
       "emptyDescription": "This member has no active or overdue loans.",
       "returnAction": "Return book",
-      "close": "Close",
       "columns": {
         "book": "Book",
         "borrowed": "Borrowed",
@@ -83,7 +80,6 @@
         "overdue": "{count, plural, one {Overdue by # day} other {Overdue by # days}}",
         "fineNotice": "A fine will be calculated by the library policy when you confirm the return.",
         "onTime": "Returned on time: no fine will be charged.",
-        "back": "Back",
         "submit": "Return book"
       },
       "result": {
@@ -96,7 +92,6 @@
         "noFine": "No fine was charged.",
         "held": "Held for reservation: {member} until {date}.",
         "shelf": "The copy is back on the shelf.",
-        "close": "Close",
         "another": "Return another"
       },
       "descriptionForMember": "Choose which of this member's borrowed books is being returned.",

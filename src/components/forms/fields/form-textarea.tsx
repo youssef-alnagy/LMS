@@ -59,6 +59,7 @@ export function FormTextarea<
               disabled={disabled}
               placeholder={placeholder}
               rows={rows}
+              dir="auto"
               maxLength={maxLength}
               className={cn(CONTROL_CLASS, "h-auto min-h-20 resize-y py-2 text-start")}
               {...getFieldAria(id, { hasDescription: Boolean(description), hasError: Boolean(error) })}

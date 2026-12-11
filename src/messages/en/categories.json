@@ -4,8 +4,6 @@
     "new": "New category",
     "newTitle": "Add a category",
     "editTitle": "Edit category",
-    "edit": "Edit",
-    "delete": "Delete",
     "deleteTitle": "Delete this category?",
     "deleteDescription": "“{name}” will be permanently removed. A category that still has books cannot be deleted.",
     "created": "The category was added.",

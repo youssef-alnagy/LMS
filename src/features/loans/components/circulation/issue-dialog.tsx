@@ -68,6 +68,7 @@ function Receipt({
   onClose: () => void;
 }) {
   const t = useTranslations("circulation.issueDialog.receipt");
+  const tc = useTranslations("common");
   return (
     <>
       <div className="flex flex-col items-center gap-3 pt-2 text-center">
@@ -104,7 +105,7 @@ function Receipt({
 
       <DialogFooter>
         <Button variant="outline" onClick={onClose}>
-          {t("close")}
+          {tc("close")}
         </Button>
         <Button data-autofocus autoFocus onClick={onAnother}>
           {t("another")}
@@ -307,7 +308,7 @@ function IssueDialogBody({
 
       <DialogFooter>
         <Button variant="outline" onClick={onClose} disabled={issue.isPending}>
-          {t("cancel")}
+          {tc("cancel")}
         </Button>
         <Button
           loading={issue.isPending}

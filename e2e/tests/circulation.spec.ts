@@ -19,7 +19,7 @@ test.describe("circulation", () => {
     await pickCombobox(page, dialog.getByRole("combobox", { name: t("circulation.issueDialog.bookLabel") }), book.title, book.title);
     await dialog.getByRole("button", { name: t("circulation.issueDialog.submit") }).click();
     await expect(dialog.getByText(t("circulation.issueDialog.receipt.title"))).toBeVisible();
-    await dialog.getByRole("button", { name: t("circulation.issueDialog.receipt.close"), exact: true }).first().click();
+    await dialog.getByRole("button", { name: t("common.close"), exact: true }).first().click();
 
     await expect(page.getByRole("row", { name: new RegExp(esc(book.title)) })).toBeVisible();
     await expect(page.getByRole("button", { name: t("members.profile.actions.return") })).toBeEnabled();
@@ -146,5 +146,22 @@ test.describe("circulation", () => {
     const blocked = await staff.post<{ error: string }>(`/api/loans/${second.id}/renew`);
     expect(blocked.status).toBe(409);
     expect(blocked.body.error).toBe("BOOK_RESERVED_BY_OTHER");
+  });
+
+  test("table pattern: in the loans table the book and member links open their details pages", async ({ pageAs, apiAs, url }) => {
+    const staff = await apiAs("librarian");
+    const member = await createMember(staff);
+    const book = await createBook(staff);
+    await issueLoan(staff, member.id, book);
+    const page = await pageAs("librarian");
+    await page.goto(url(`/staff/loans?search=${encodeURIComponent(book.title)}`));
+    await rowWith(page, book.title).getByRole("link", { name: book.title }).click();
+    await expect(page).toHaveURL(new RegExp(`/books/${book.id}$`));
+    await expect(page.getByRole("heading", { level: 1, name: book.title })).toBeVisible();
+
+    await page.goto(url(`/staff/loans?search=${encodeURIComponent(book.title)}`));
+    await rowWith(page, book.title).getByRole("link", { name: member.fullName }).click();
+    await expect(page).toHaveURL(new RegExp(`/staff/members/${member.id}$`));
+    await expect(page.getByRole("heading", { level: 1, name: member.fullName })).toBeVisible();
   });
 });

@@ -19,11 +19,11 @@ Mailpit is needed by one test (the password-reset e-mail); that test is skipped 
 ## Run
 
 ```bash
-npm run test:e2e                 # everything, dev server (about 3 minutes)
+npm run test:e2e                 # everything in English and Arabic, dev server (about 4 minutes)
 npm run test:e2e:prod            # the same against `next build && next start`
 npm run test:e2e:ui              # Playwright UI mode
 npm run test:e2e:browsers        # NFR-15: page walk + key flows in Firefox, WebKit (Safari) and Google Chrome, en and ar
-npx playwright test e2e/tests/fines.spec.ts --project=en     # one file, one language
+npx playwright test e2e/tests/fines.spec.ts --project=en     # one file, one language (--project=ar for Arabic)
 npx playwright show-report       # open the HTML report of the last run
 ```
 
@@ -68,7 +68,13 @@ Seeded accounts (see [`env.ts`](env.ts)): `admin@library.local`, `librarian@libr
 |---|---|---|
 | `setup` | role logins | en |
 | `en` | all specs in `tests/` | English (`/en`) |
-| `ar` | `walk.spec.ts` (every main page per role: `dir="rtl" lang="ar"`, no raw message keys, no console errors, no sideways scrolling) and `flows.spec.ts` (issue, return, late return, reserve and cancel) | Arabic (`/ar`) |
+| `ar` | all specs in `tests/`, the same files as `en` | Arabic (`/ar`) |
+
+Every spec therefore runs twice, once per language. Tests read their text through `t()`, so they follow the project's
+language; the page walk additionally checks `dir="rtl" lang="ar"` on the Arabic pass. One thing differs by language and
+is handled in the tests: the text the app writes *for a member* (notifications, e-mails and their links) is in the
+member's preferred language, not the language of the browser. A test that reads such text creates the member with
+`createMember(staff, { preferredLanguage: lng })`.
 
 ## Use cases → tests
 
@@ -98,8 +104,8 @@ its id.
 
 ## Adding a test
 
-1. Put it in the spec of its feature (or a new `tests/<feature>.spec.ts`; `en` picks it up automatically, add it to
-   the `ar` project's `testMatch` in `playwright.config.ts` only if it should also run in Arabic).
+1. Put it in the spec of its feature (or a new `tests/<feature>.spec.ts`); `en` and `ar` both pick it up automatically,
+   so it has to pass in both languages (no hard-coded English).
 2. Start the title with its use case: `test("UC-10 issue a book …", …)`.
 3. Create the data you need: `const member = await createMember(await apiAs("librarian"))`.
 4. Use the fixtures and select by role/label with `t("…")` strings, never hard-coded copy, category names or ids:

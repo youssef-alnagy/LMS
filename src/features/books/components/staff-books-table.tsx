@@ -20,6 +20,7 @@ import { useBookLanguageLabel, useBookLanguageOptions } from "../hooks/use-book-
 export function StaffBooksTable() {
   const t = useTranslations("books");
   const tc = useTranslations("catalogue");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const categories = useCategoryOptions();
   const languages = useBookLanguageOptions();
@@ -98,7 +99,7 @@ export function StaffBooksTable() {
       ]}
       rowActions={(book) => [
         {
-          label: t("edit"),
+          label: tCommon("edit"),
           icon: <Pencil aria-hidden="true" className="size-4" />,
           onClick: () => router.push(`/staff/books/${book.id}/edit`),
         },

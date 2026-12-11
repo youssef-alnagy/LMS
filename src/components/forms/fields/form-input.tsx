@@ -24,7 +24,11 @@ export interface FormInputProps<
   endAdornment?: ReactNode;
   /** Accessible names for the password show/hide button (falls back to form.showPassword/hidePassword keys when they exist). */
   revealLabels?: { show: string; hide: string };
-  /** Force a direction, e.g. "ltr" for emails, ISBNs and member ids in Arabic UI. */
+  /**
+   * Force a direction, e.g. "ltr" for emails, ISBNs and member ids in Arabic UI. A plain text field without
+   * icons defaults to "auto" (free text: English typed into the Arabic UI keeps its punctuation on the right
+   * side); number, email, tel, password, url and search fields keep the page direction unless set.
+   */
   dir?: "ltr" | "rtl" | "auto";
   min?: number | string;
   max?: number | string;
@@ -62,6 +66,8 @@ export function FormInput<
   const [revealed, setRevealed] = useState(false);
   const isPassword = type === "password";
   const effectiveType = isPassword && revealed ? "text" : type;
+  // Icons/adornments are positioned from the page direction, so only a plain free-text field follows its content.
+  const effectiveDir = dir ?? (type === "text" && !startIcon && !endAdornment ? "auto" : undefined);
 
   const revealLabel = revealLabels
     ? revealed
@@ -105,7 +111,7 @@ export function FormInput<
                 placeholder={placeholder}
                 inputMode={inputMode}
                 autoComplete={autoComplete}
-                dir={dir}
+                dir={effectiveDir}
                 min={min}
                 max={max}
                 step={step}

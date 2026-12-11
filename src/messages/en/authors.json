@@ -6,7 +6,6 @@
     "newDescription": "Enter the author's name and, if known, their profile.",
     "editTitle": "Edit author",
     "editDescription": "Update this author's profile.",
-    "edit": "Edit",
     "created": "The author was added.",
     "updated": "The author was updated.",
     "searchPlaceholder": "Search authors…",

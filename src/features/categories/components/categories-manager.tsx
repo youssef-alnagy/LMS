@@ -59,18 +59,18 @@ export function CategoriesManager() {
       ]}
       rowActions={(category) => [
         {
-          label: t("edit"),
+          label: tc("edit"),
           icon: <Pencil aria-hidden="true" className="size-4" />,
           onClick: () => router.push(`/admin/categories/${category.id}/edit`),
         },
         {
-          label: t("delete"),
+          label: tc("delete"),
           icon: <Trash2 aria-hidden="true" className="size-4" />,
           destructive: true,
           confirm: {
             title: t("deleteTitle"),
             description: t("deleteDescription", { name: category.name }),
-            confirmLabel: t("delete"),
+            confirmLabel: tc("delete"),
           },
           onClick: () => deleteCategory(category),
         },
