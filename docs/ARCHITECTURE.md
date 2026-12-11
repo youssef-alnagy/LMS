@@ -250,7 +250,15 @@ Each feature's `client/<feature>.api.ts` declares its endpoints. No raw `fetch` 
 
 ### 9.4 Rendering strategy
 
-Pages are Server Components that check the role (`requireUser`) and render feature client components. Lists and forms are client components using React Query. Server Components may call feature services directly for read-only first paint (e.g. book details); this is the same service the API uses.
+Pages are Server Components that check the role (`requirePageUser`) and render feature client components. Lists and forms are client components using React Query. Server Components may call feature services directly for read-only first paint (e.g. book details); this is the same service the API uses.
+
+### 9.5 One form per entity (`endpoint` + `oldData`)
+
+Each entity has a single form component for create and edit (`BookForm`, `AuthorForm`, `MemberForm`, `CategoryForm`, `StaffForm`). It receives the endpoint to call (`xApi.create` or `xApi.update`) and, when editing, `oldData` (the record). `oldData` decides the mode: default values, submit params (`{ id }`), the Create/Update label and the success message. The create page renders `<XForm endpoint={xApi.create} />`; the edit page loads the record and renders `<XForm key={record.updatedAt} endpoint={xApi.update} oldData={record} />`. Endpoints are plain `{ url, method }` objects, so server pages can pass them to client forms. Create, edit and details are pages, not dialogs. Issue and Return are the exception: one reusable dialog each, opened from the staff dashboard (member picker) or from a member's page (member preset).
+
+### 9.6 Tables and row actions
+
+`DataTable` renders `rowActions` as the last column with a translated "Actions" header. One or two actions show as compact outlined buttons (icon + label); more go into a "⋯" menu. Destructive actions are flagged and always confirmed with `useConfirm`. The primary column links to the record's details page. Plain-text cells are rendered with `dir="auto"` so mixed Arabic/English data keeps its order; lists of names use `NameList` (`components/shared/name-list.tsx`).
 
 ## 10. Localization (FR-43…45)
 
@@ -277,14 +285,15 @@ Pages are Server Components that check the role (`requireUser`) and render featu
 | Unit | Vitest | Pure rules: due date, renewal eligibility, issue eligibility, fine amount and cap (Decimal), ISBN validation, lockout window, queue position, policy validation |
 | Service integration | Vitest + real PostgreSQL (`lms_test`, migrations applied) | Issue/return/renew/reserve/hold/expire flows, copy-count invariant, last-copy concurrency, fine creation, waiver, audit entries |
 | API | Vitest calling exported Route Handler functions with `Request` objects | Auth required, role matrix (403s), CSRF, validation error shape, representative happy paths |
+| End-to-end | Playwright (`e2e/`, `npm run test:e2e`) against its own `lms_e2e` database, reset and seeded on every run, app on port 3200 (dev or `E2E_PROD=1` production build) | Use cases UC-01…UC-16 per role (guest, member, librarian, admin), authorization redirects/403s, Issue/Return/reserve flows, an Arabic RTL pass over every main page |
 | Manual QA | Checklist in `IMPLEMENTATION_CHECKLIST.md` | ar/RTL + en/LTR on every screen, mobile widths, keyboard navigation, NFR-08 five-step issue flow |
 
 Every phase finishes with lint, typecheck, tests and `next build`.
 
 ## 14. Configuration (`.env.example`, placeholders only)
 
-`DATABASE_URL`, `DATABASE_URL_TEST`, `JWT_SECRET`, `APP_URL`, `LIBRARY_TIMEZONE=Africa/Cairo`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_SECURE`, `JOBS_ENABLED`, `JOBS_INTERVAL_MINUTES`, `CRON_SECRET`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`.
-Installation needs only the public npm registry: `git clone` → `npm install` → `docker compose up -d` → `cp .env.example .env` → `npm run db:migrate && npm run db:seed` → `npm run dev` (C-09).
+Every variable is documented in `.env.example` (copy it to `.env`; `.env` is git-ignored). Next.js reads `.env`, and the `db:*` scripts load it with `tsx --env-file-if-exists=.env`; real environment variables win. In development `src/lib/config/env.ts` falls back to local defaults; in production `JWT_SECRET` (32+ characters) and `DATABASE_URL` are required. Variables: `DATABASE_URL`, `DATABASE_URL_TEST`, `DB_LOGGING`, `JWT_SECRET`, `APP_URL`, `LIBRARY_TIMEZONE=Africa/Cairo`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_SECURE`, `JOBS_ENABLED`, `JOBS_INTERVAL_MINUTES`, `CRON_SECRET`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`.
+Installation needs only the public npm registry: `git clone` → `npm install` → `docker compose up -d` → `cp .env.example .env` → `npm run db:migrate && npm run db:seed -- --demo` → `npm run dev` (C-09). The README is the step-by-step guide.
 
 ## 15. Explicitly out of scope (SRS §1.2 + brief §11)
 

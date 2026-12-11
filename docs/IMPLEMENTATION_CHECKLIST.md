@@ -14,7 +14,7 @@
 - [x] Prettier, ESLint `no-restricted-imports` (client/server boundary, `@kira-joo/*`, `@skil-dev/*`), `server-only`
 - [x] Vitest config (unit + integration projects, jsdom for components)
 - [x] `docker-compose.yml`: Postgres 16 (`lms`, `lms_test`) + Mailpit
-- [~] `.env.example` with every variable in ARCHITECTURE §14 (placeholders only); `.gitignore` covers `.env*` except the example — *blocked: the agent is not permitted to write `.env*` files; variables are listed in ARCHITECTURE §14 and `src/lib/config/env.ts` has local dev defaults (README will document them)*
+- [x] `.env.example` with every variable in ARCHITECTURE §14 (placeholders only); `.gitignore` covers `.env*` except the example (`af0ffd5`, after the owner granted permission)
 - [x] next-intl: `i18n/routing.ts` (`ar` default, `en`), `request.ts`, `navigation.ts`, `proxy.ts`; `messages/{ar,en}/<feature>.json` (split per feature 2026-12-11, `IntlScope` per page)
 - [x] UI system adapted from toolkit source (DECISIONS §4.1): `components/ui/*`, `components/forms/fields/*`, `components/forms/custom-form.tsx`, `components/table/*`; all strings via props/translations; logical CSS only
 - [x] `lib/api-client` (Endpoint, requester, ApiError, query/mutation hooks), `lib/money.ts`, `lib/utils.ts`, `types/api.ts`

@@ -250,7 +250,7 @@ Notes for the staff response (one query, role-aware on the server; the UI never 
 - `readyReservations` are `READY` holds, soonest `expiresAt` first; `readyReservationsCount` is the full count.
 - `unpaidFines.total` is a money string (decimal sum of every member's `UNPAID` fines), `count` the number of fines.
 - `recentActivity` = newest audit entries, newest first, resolved to `{ id, action, createdAt, actor: { id, fullName }, book: { id, title } | null, member: { id, fullName } | null }` (`member` is the borrower, the fined member of a waived fine, or the user whose role changed). **LIBRARIAN** receives `LOAN_ISSUED` / `LOAN_RETURNED` only; **ADMIN** receives every audited action.
-- `library` (`{ titles, copiesTotal, copiesAvailable, activeMembers }`, archived titles excluded) is present for **ADMIN only**.
+- `library` (`{ titles, copiesTotal, copiesAvailable, activeMembers, activeLibrarians, activeAdmins }`, archived titles excluded; staff counts are `ACTIVE` accounts) is present for **ADMIN only**. `/{locale}/admin` redirects to this dashboard.
 - The member dashboard's "Recently added" list is not part of this response: the client reads `GET /api/books?sortBy=createdAt&sortOrder=DESC&limit=5`.
 
 ## 15. Operations
