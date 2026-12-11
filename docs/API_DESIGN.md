@@ -107,6 +107,7 @@ No delete endpoint (FR-13 lists add and edit only).
 | Method & path | Access | Request | Success | Errors |
 |---|---|---|---|---|
 | `GET /api/categories` | Public | `search`, paging (`limit` up to 100 for filter dropdowns) | `200 Paginated<{ id, name, description, bookCount }>` | — |
+| `GET /api/categories/:id` | Public | — | `200 { id, name, description, bookCount }` | 404 `CATEGORY_NOT_FOUND` |
 | `POST /api/categories` | Admin | `{ name, description? }` | `201` | `409 CATEGORY_NAME_TAKEN` |
 | `PATCH /api/categories/:id` | Admin | `{ name?, description? }` | `200` | `404`, `409` |
 | `DELETE /api/categories/:id` | Admin | — | `204` | `409 CATEGORY_IN_USE` |

@@ -22,6 +22,28 @@
     "form": {
       "name": "الاسم",
       "description": "الوصف"
+    },
+    "newDescription": "أضف تصنيفًا لتنظيم الفهرس.",
+    "editDescription": "غيّر اسم هذا التصنيف أو وصفه.",
+    "backToList": "العودة إلى التصنيفات",
+    "notFoundTitle": "التصنيف غير موجود",
+    "notFoundDescription": "هذا التصنيف غير موجود أو تم حذفه.",
+    "loadError": "تعذّر تحميل هذا التصنيف",
+    "details": {
+      "about": "عن هذا التصنيف",
+      "noDescription": "لا يوجد وصف بعد.",
+      "bookCount": "عدد الكتب في هذا التصنيف",
+      "booksTitle": "الكتب",
+      "searchPlaceholder": "ابحث في كتب هذا التصنيف…",
+      "emptyTitle": "لا توجد كتب في هذا التصنيف",
+      "emptyDescription": "ستظهر هنا الكتب المضافة إلى هذا التصنيف.",
+      "columns": {
+        "title": "العنوان",
+        "isbn": "الرقم الدولي (ISBN)",
+        "authors": "المؤلفون",
+        "year": "السنة",
+        "availability": "التوفر"
+      }
     }
   }
 }

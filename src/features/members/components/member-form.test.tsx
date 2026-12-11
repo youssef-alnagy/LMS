@@ -3,6 +3,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installDomPolyfills, renderWithIntl } from "@/components/forms/test-utils";
+import { membersApi } from "../client/members.api";
 import { MemberForm } from "./member-form";
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }));
@@ -32,15 +33,20 @@ function stubApi(response: () => Response) {
   return fetchMock;
 }
 
-function renderForm(member?: Parameters<typeof MemberForm>[0]["member"]) {
+function renderForm(oldData?: Parameters<typeof MemberForm>[0]["oldData"]) {
   return renderWithIntl(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <MemberForm member={member} />
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <MemberForm endpoint={oldData ? membersApi.update : membersApi.create} oldData={oldData} />
     </QueryClientProvider>,
   );
 }
 
-async function fillCreateForm(user: ReturnType<typeof userEvent.setup>, email = "  Mona@Example.COM ") {
+async function fillCreateForm(
+  user: ReturnType<typeof userEvent.setup>,
+  email = "  Mona@Example.COM ",
+) {
   await user.type(screen.getByLabelText(/^Full name/), "  Mona Ali ");
   await user.type(screen.getByLabelText(/^Email/), email);
   await user.click(screen.getByRole("combobox", { name: /^Preferred language/ }));
@@ -92,7 +98,10 @@ describe("MemberForm", () => {
 
   it("shows EMAIL_TAKEN on the email field and in the form alert", async () => {
     stubApi(() =>
-      json({ statusCode: 409, message: "This email is already registered.", error: "EMAIL_TAKEN" }, 409),
+      json(
+        { statusCode: 409, message: "This email is already registered.", error: "EMAIL_TAKEN" },
+        409,
+      ),
     );
     const user = userEvent.setup();
     renderForm();
@@ -102,6 +111,25 @@ describe("MemberForm", () => {
     expect(await screen.findAllByText("This email is already registered.")).toHaveLength(2);
     expect(screen.getByLabelText(/^Email/)).toHaveAttribute("aria-invalid", "true");
     expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it("create mode starts with defaults, the Create label and a password field", () => {
+    stubApi(() => json(created, 201));
+    renderForm();
+    expect(screen.getByLabelText(/^Full name/)).toHaveValue("");
+    expect(screen.getByLabelText(/^Initial password/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Create" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
+  });
+
+  it("edit mode prefills the member, shows the update label and no password field", () => {
+    stubApi(() => json(created));
+    renderForm({ ...created, phone: "0501234567" } as never);
+    expect(screen.getByLabelText(/^Full name/)).toHaveValue("Mona Ali");
+    expect(screen.getByLabelText(/^Email/)).toHaveValue("mona@example.com");
+    expect(screen.getByLabelText(/^Phone/)).toHaveValue("0501234567");
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Create" })).not.toBeInTheDocument();
   });
 
   it("edit mode has no password field and PATCHes the changed profile", async () => {

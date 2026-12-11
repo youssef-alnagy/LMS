@@ -10,11 +10,11 @@ import { TableLink } from "@/components/table/table-link";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { UserRole, UserStatus } from "@/enums";
+import { Link } from "@/i18n/navigation";
 import { useApiMutation } from "@/lib/api-client";
 import { usersApi } from "../client/users.api";
 import type { UserProfile } from "../users.types";
 import { ChangeRoleDialog } from "./change-role-dialog";
-import { StaffFormDialog } from "./staff-form-dialog";
 
 /**
  * Admin staff-account list (FR-38, UC-13): create, change role, activate/deactivate.
@@ -25,9 +25,10 @@ export function UsersManager({ currentUserId }: { currentUserId: number }) {
   const tc = useTranslations("common");
   const tRoles = useTranslations("roles");
   const tStatus = useTranslations("status.user");
-  const [createOpen, setCreateOpen] = useState(false);
   const [roleTarget, setRoleTarget] = useState<UserProfile | null>(null);
-  const setStatus = useApiMutation(usersApi.setStatus, { invalidate: [usersApi.list, usersApi.get] });
+  const setStatus = useApiMutation(usersApi.setStatus, {
+    invalidate: [usersApi.list, usersApi.get],
+  });
 
   async function changeStatus(user: UserProfile, status: "ACTIVE" | "DEACTIVATED") {
     try {
@@ -56,7 +57,10 @@ export function UsersManager({ currentUserId }: { currentUserId: number }) {
           {
             key: "status",
             label: t("filters.status"),
-            options: Object.values(UserStatus).map((status) => ({ value: status, label: tStatus(status) })),
+            options: Object.values(UserStatus).map((status) => ({
+              value: status,
+              label: tStatus(status),
+            })),
           },
         ]}
         columns={[
@@ -75,7 +79,12 @@ export function UsersManager({ currentUserId }: { currentUserId: number }) {
               </span>
             ),
           },
-          { key: "role", header: t("columns.role"), sortable: true, cell: (user) => tRoles(user.role) },
+          {
+            key: "role",
+            header: t("columns.role"),
+            sortable: true,
+            cell: (user) => tRoles(user.role),
+          },
           {
             key: "status",
             header: t("columns.status"),
@@ -85,7 +94,9 @@ export function UsersManager({ currentUserId }: { currentUserId: number }) {
             key: "createdAt",
             header: t("columns.created"),
             sortable: true,
-            cell: (user) => <DateTimeText value={user.createdAt} dateOnly className="whitespace-nowrap" />,
+            cell: (user) => (
+              <DateTimeText value={user.createdAt} dateOnly className="whitespace-nowrap" />
+            ),
           },
         ]}
         rowActions={(user) => {
@@ -122,13 +133,18 @@ export function UsersManager({ currentUserId }: { currentUserId: number }) {
           ];
         }}
         toolbar={
-          <Button leftIcon={<Plus aria-hidden="true" className="size-4" />} onClick={() => setCreateOpen(true)}>
-            {t("new")}
+          <Button asChild>
+            <Link href="/admin/users/new">
+              <Plus aria-hidden="true" className="size-4" />
+              {t("new")}
+            </Link>
           </Button>
         }
       />
-      <StaffFormDialog open={createOpen} onOpenChange={setCreateOpen} />
-      <ChangeRoleDialog user={roleTarget} onOpenChange={(open) => (open ? undefined : setRoleTarget(null))} />
+      <ChangeRoleDialog
+        user={roleTarget}
+        onOpenChange={(open) => (open ? undefined : setRoleTarget(null))}
+      />
     </>
   );
 }

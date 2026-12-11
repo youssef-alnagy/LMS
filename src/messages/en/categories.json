@@ -22,6 +22,28 @@
     "form": {
       "name": "Name",
       "description": "Description"
+    },
+    "newDescription": "Add a category to organise the catalogue.",
+    "editDescription": "Change this category's name or description.",
+    "backToList": "Back to categories",
+    "notFoundTitle": "Category not found",
+    "notFoundDescription": "This category does not exist or was removed.",
+    "loadError": "Could not load this category",
+    "details": {
+      "about": "About this category",
+      "noDescription": "No description yet.",
+      "bookCount": "Books in this category",
+      "booksTitle": "Books",
+      "searchPlaceholder": "Search books in this category…",
+      "emptyTitle": "No books in this category",
+      "emptyDescription": "Books added to this category will appear here.",
+      "columns": {
+        "title": "Title",
+        "isbn": "ISBN",
+        "authors": "Authors",
+        "year": "Year",
+        "availability": "Availability"
+      }
     }
   }
 }

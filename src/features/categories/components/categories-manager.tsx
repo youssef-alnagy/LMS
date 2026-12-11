@@ -2,23 +2,20 @@
 
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 import { FeatureTable } from "@/components/table/feature-table";
+import { TableLink } from "@/components/table/table-link";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
+import { Link, useRouter } from "@/i18n/navigation";
 import { useApiMutation } from "@/lib/api-client";
 import { categoriesApi } from "../client/categories.api";
 import type { CategoryDto } from "../categories.types";
-import { CategoryFormDialog } from "./category-form-dialog";
 
-/** Admin category list with create/edit dialog and guarded delete (FR-12). */
+/** Admin category list: details/create/edit are pages; delete is confirmed and guarded (FR-12). */
 export function CategoriesManager() {
   const t = useTranslations("categories");
   const tc = useTranslations("common");
-  const [dialog, setDialog] = useState<{ open: boolean; category: CategoryDto | null }>({
-    open: false,
-    category: null,
-  });
+  const router = useRouter();
   const remove = useApiMutation(categoriesApi.remove, { invalidate: [categoriesApi.list] });
 
   async function deleteCategory(category: CategoryDto) {
@@ -31,64 +28,61 @@ export function CategoriesManager() {
   }
 
   return (
-    <>
-      <FeatureTable<CategoryDto>
-        endpoint={categoriesApi.list}
-        rowKey={(category) => category.id}
-        searchPlaceholder={t("searchPlaceholder")}
-        emptyTitle={t("emptyTitle")}
-        emptyDescription={t("emptyDescription")}
-        columns={[
-          {
-            key: "name",
-            header: t("columns.name"),
-            cell: (c) => <span className="font-medium">{c.name}</span>,
+    <FeatureTable<CategoryDto>
+      endpoint={categoriesApi.list}
+      rowKey={(category) => category.id}
+      searchPlaceholder={t("searchPlaceholder")}
+      emptyTitle={t("emptyTitle")}
+      emptyDescription={t("emptyDescription")}
+      columns={[
+        {
+          key: "name",
+          header: t("columns.name"),
+          cell: (c) => (
+            <TableLink href={`/admin/categories/${c.id}`}>
+              <span dir="auto">{c.name}</span>
+            </TableLink>
+          ),
+        },
+        {
+          key: "description",
+          header: t("columns.description"),
+          className: "max-w-md truncate text-muted-foreground",
+          cell: (c) => c.description ?? "—",
+        },
+        {
+          key: "bookCount",
+          header: t("columns.bookCount"),
+          align: "end",
+          cell: (c) => c.bookCount,
+        },
+      ]}
+      rowActions={(category) => [
+        {
+          label: t("edit"),
+          icon: <Pencil aria-hidden="true" className="size-4" />,
+          onClick: () => router.push(`/admin/categories/${category.id}/edit`),
+        },
+        {
+          label: t("delete"),
+          icon: <Trash2 aria-hidden="true" className="size-4" />,
+          destructive: true,
+          confirm: {
+            title: t("deleteTitle"),
+            description: t("deleteDescription", { name: category.name }),
+            confirmLabel: t("delete"),
           },
-          {
-            key: "description",
-            header: t("columns.description"),
-            className: "max-w-md truncate text-muted-foreground",
-            cell: (c) => c.description ?? "—",
-          },
-          {
-            key: "bookCount",
-            header: t("columns.bookCount"),
-            align: "end",
-            cell: (c) => c.bookCount,
-          },
-        ]}
-        rowActions={(category) => [
-          {
-            label: t("edit"),
-            icon: <Pencil aria-hidden="true" className="size-4" />,
-            onClick: () => setDialog({ open: true, category }),
-          },
-          {
-            label: t("delete"),
-            icon: <Trash2 aria-hidden="true" className="size-4" />,
-            destructive: true,
-            confirm: {
-              title: t("deleteTitle"),
-              description: t("deleteDescription", { name: category.name }),
-              confirmLabel: t("delete"),
-            },
-            onClick: () => deleteCategory(category),
-          },
-        ]}
-        toolbar={
-          <Button
-            leftIcon={<Plus aria-hidden="true" className="size-4" />}
-            onClick={() => setDialog({ open: true, category: null })}
-          >
+          onClick: () => deleteCategory(category),
+        },
+      ]}
+      toolbar={
+        <Button asChild>
+          <Link href="/admin/categories/new">
+            <Plus aria-hidden="true" className="size-4" />
             {t("new")}
-          </Button>
-        }
-      />
-      <CategoryFormDialog
-        open={dialog.open}
-        category={dialog.category}
-        onOpenChange={(open) => setDialog((current) => ({ ...current, open }))}
-      />
-    </>
+          </Link>
+        </Button>
+      }
+    />
   );
 }

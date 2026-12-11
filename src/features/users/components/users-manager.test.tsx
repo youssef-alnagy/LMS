@@ -63,7 +63,9 @@ const patches = (fetchMock: ReturnType<typeof stubApi>) =>
 
 function renderManager() {
   return renderWithIntl(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
       <UsersManager currentUserId={1} />
       <ConfirmDialogHost />
       <Toaster />
@@ -92,8 +94,24 @@ describe("UsersManager", () => {
   it("links each name to the account's details page", async () => {
     stubApi();
     renderManager();
-    expect(await screen.findByRole("link", { name: "Lia Librarian" })).toHaveAttribute("href", "/admin/users/2");
-    expect(screen.getByRole("link", { name: "Ada Admin" })).toHaveAttribute("href", "/admin/users/1");
+    expect(await screen.findByRole("link", { name: "Lia Librarian" })).toHaveAttribute(
+      "href",
+      "/admin/users/2",
+    );
+    expect(screen.getByRole("link", { name: "Ada Admin" })).toHaveAttribute(
+      "href",
+      "/admin/users/1",
+    );
+  });
+
+  it("'New staff account' navigates to the create page instead of opening a dialog", async () => {
+    stubApi();
+    renderManager();
+    expect(await screen.findByRole("link", { name: /New staff account/ })).toHaveAttribute(
+      "href",
+      "/admin/users/new",
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("hides actions on the current user's own row", async () => {

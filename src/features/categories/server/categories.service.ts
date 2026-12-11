@@ -7,11 +7,17 @@ import { withTransaction } from "@/lib/database/transaction";
 import { ConflictError, NotFoundError } from "@/lib/http/errors";
 import type { z } from "zod";
 import type { PaginatedResponse } from "@/types/api";
-import type { CreateCategoryBody, listCategoriesQuery, UpdateCategoryBody } from "../categories.schemas";
+import type {
+  CreateCategoryBody,
+  listCategoriesQuery,
+  UpdateCategoryBody,
+} from "../categories.schemas";
 import type { CategoryDto } from "../categories.types";
 import { Category } from "./category.entity";
 
-type CategoryListParams = Omit<z.output<typeof listCategoriesQuery>, "search"> & { search?: string | undefined };
+type CategoryListParams = Omit<z.output<typeof listCategoriesQuery>, "search"> & {
+  search?: string | undefined;
+};
 
 class CategoriesService extends BaseService<Category> {
   constructor() {
@@ -39,12 +45,20 @@ class CategoriesService extends BaseService<Category> {
     );
   }
 
+  /** One category with its book count (details and edit pages). */
+  async getCategory(id: number): Promise<CategoryDto> {
+    const category = await this.getById(id);
+    return toCategoryDto(category, (await this.bookCounts([id])).get(id) ?? 0);
+  }
+
   async createCategory(body: CreateCategoryBody): Promise<CategoryDto> {
     return withTransaction(async ({ manager }) => {
       await this.assertNameFree(body.name, undefined, manager);
       const repository = manager.getRepository(Category);
       try {
-        const saved = await repository.save(repository.create({ name: body.name, description: body.description ?? null }));
+        const saved = await repository.save(
+          repository.create({ name: body.name, description: body.description ?? null }),
+        );
         return toCategoryDto(saved, 0);
       } catch (error) {
         if (isUniqueViolation(error)) throw new ConflictError("CATEGORY_NAME_TAKEN");
@@ -80,7 +94,8 @@ class CategoriesService extends BaseService<Category> {
         .where("c.id = :id", { id })
         .getOne();
       if (!locked) throw new NotFoundError("CATEGORY_NOT_FOUND");
-      if (((await this.bookCounts([id], manager)).get(id) ?? 0) > 0) throw new ConflictError("CATEGORY_IN_USE");
+      if (((await this.bookCounts([id], manager)).get(id) ?? 0) > 0)
+        throw new ConflictError("CATEGORY_IN_USE");
       try {
         await manager.getRepository(Category).delete({ id });
       } catch (error) {
@@ -92,8 +107,14 @@ class CategoriesService extends BaseService<Category> {
     });
   }
 
-  private async assertNameFree(name: string, exceptId: number | undefined, manager: EntityManager): Promise<void> {
-    const qb = (await repo(Category, manager)).createQueryBuilder("c").where("LOWER(c.name) = LOWER(:name)", { name });
+  private async assertNameFree(
+    name: string,
+    exceptId: number | undefined,
+    manager: EntityManager,
+  ): Promise<void> {
+    const qb = (await repo(Category, manager))
+      .createQueryBuilder("c")
+      .where("LOWER(c.name) = LOWER(:name)", { name });
     if (exceptId !== undefined) qb.andWhere("c.id <> :exceptId", { exceptId });
     if (await qb.getExists()) throw new ConflictError("CATEGORY_NAME_TAKEN");
   }

@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installDomPolyfills, renderWithIntl } from "@/components/forms/test-utils";
 import { ConfirmDialogHost } from "@/components/ui/confirm-dialog";
@@ -12,6 +13,16 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace }),
   usePathname: () => "/en/admin/categories",
   useSearchParams: () => new URLSearchParams(),
+}));
+
+const push = vi.hoisted(() => vi.fn());
+vi.mock("@/i18n/navigation", () => ({
+  useRouter: () => ({ push }),
+  Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
 }));
 
 function json(body: unknown, status = 200) {
@@ -67,6 +78,28 @@ describe("CategoriesManager", () => {
     expect(await screen.findByText("Fiction")).toBeInTheDocument();
     expect(screen.getByText("Novels")).toBeInTheDocument();
     expect(screen.getByText("History")).toBeInTheDocument();
+  });
+
+  it("links each name to its details page and 'New category' to the create page", async () => {
+    stubApi(() => new Response(null, { status: 204 }));
+    renderManager();
+    expect(await screen.findByRole("link", { name: "Fiction" })).toHaveAttribute(
+      "href",
+      "/admin/categories/1",
+    );
+    expect(screen.getByRole("link", { name: /New category/ })).toHaveAttribute(
+      "href",
+      "/admin/categories/new",
+    );
+  });
+
+  it("opens the edit page from the row's Edit action (no dialog)", async () => {
+    stubApi(() => new Response(null, { status: 204 }));
+    renderManager();
+    const row = (await screen.findByText("History")).closest("tr") as HTMLElement;
+    await userEvent.setup().click(within(row).getByRole("button", { name: "Edit" }));
+    expect(push).toHaveBeenCalledWith("/admin/categories/2/edit");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("asks for confirmation and does not delete when cancelled", async () => {

@@ -28,5 +28,5 @@ export function EditMemberView({ id }: { id: number }) {
   if (query.error || !query.data) {
     return <ErrorState title={t("loadError")} onRetry={() => void query.refetch()} />;
   }
-  return <MemberForm key={query.data.id} member={query.data} />;
+  return <MemberForm key={query.data.id} endpoint={membersApi.update} oldData={query.data} />;
 }
