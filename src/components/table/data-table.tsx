@@ -130,6 +130,7 @@ function RowActions({ actions }: { actions: RowAction[] }) {
           variant="ghost"
           size="icon"
           aria-label={t("rowActions")}
+          title={t("rowActions")}
           disabled={pending}
           aria-busy={pending || undefined}
         >

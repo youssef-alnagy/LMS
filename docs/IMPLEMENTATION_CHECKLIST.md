@@ -15,7 +15,7 @@
 - [x] Vitest config (unit + integration projects, jsdom for components)
 - [x] `docker-compose.yml`: Postgres 16 (`lms`, `lms_test`) + Mailpit
 - [~] `.env.example` with every variable in ARCHITECTURE §14 (placeholders only); `.gitignore` covers `.env*` except the example — *blocked: the agent is not permitted to write `.env*` files; variables are listed in ARCHITECTURE §14 and `src/lib/config/env.ts` has local dev defaults (README will document them)*
-- [x] next-intl: `i18n/routing.ts` (`ar` default, `en`), `request.ts`, `navigation.ts`, `proxy.ts`; `messages/ar.json`, `messages/en.json`
+- [x] next-intl: `i18n/routing.ts` (`ar` default, `en`), `request.ts`, `navigation.ts`, `proxy.ts`; `messages/{ar,en}/<feature>.json` (split per feature 2026-12-11, `IntlScope` per page)
 - [x] UI system adapted from toolkit source (DECISIONS §4.1): `components/ui/*`, `components/forms/fields/*`, `components/forms/custom-form.tsx`, `components/table/*`; all strings via props/translations; logical CSS only
 - [x] `lib/api-client` (Endpoint, requester, ApiError, query/mutation hooks), `lib/money.ts`, `lib/utils.ts`, `types/api.ts`
 - [x] `[locale]/layout.tsx`: `<html lang dir>`, fonts, React Query provider, `DirectionProvider`, confirm-dialog host, toaster
@@ -121,5 +121,5 @@
 - Never `any`, `@ts-ignore`, or disabled lint rules to get green. Fix the cause.
 - Server-only code never imported into client components; no server re-exports through barrels.
 - Every mutating route: `apiHandler` with roles + Zod schema; every multi-write operation inside `withTransaction`.
-- New user-facing text goes into both `messages/ar.json` and `messages/en.json`.
+- New user-facing text goes into the feature's `messages/ar/<feature>.json` and `messages/en/<feature>.json` (same keys).
 - Never read or use `@skil-dev/*`. `@kira-joo/*` source may be read and adapted into LMS, but never installed, imported, modified or published.

@@ -1,0 +1,758 @@
+# Master Requirements Checklist
+
+**Purpose.** One list of every instruction the project owner gave in the LMS thread (user messages M1–M16, verbatim source: the thread; M1 points at `LMS_Project_Brief_for_Claude.md` and `LMS_SRS.pdf`). The whole thread is **one continuous specification**: an instruction stays valid unless the owner explicitly changes or cancels it. Later corrections win over earlier wording (see "Conflicts & resolutions"); the earlier row is kept and marked `[SUP:ID]`.
+
+SRS functional/non-functional scope (FR-01…45, NFR-01…15, BR-01…11, UC-01…16) is **not duplicated here**: it is tracked per phase in `docs/IMPLEMENTATION_CHECKLIST.md` and `docs/PROJECT_PLAN.md` §5 (traceability). The `PH-*` rows below point at those.
+
+Audit date: 2026-12-11, against `main` at `9e60f7e` plus the uncommitted translation split in the working tree.
+
+## Status legend
+
+| Status | Meaning |
+|---|---|
+| `NOT_STARTED` | No usable implementation exists. |
+| `IN_PROGRESS` | Work is under way right now (uncommitted or partly delivered). |
+| `IMPLEMENTED` | Code exists and (where possible) has unit/integration tests, but the actual behaviour and visual result were **not** checked in a recorded way. **IMPLEMENTED is not VERIFIED.** |
+| `VERIFIED` | The real behaviour/visuals were checked and the evidence is recorded in the Evidence column (commit + what was checked, e.g. Playwright en/ar at 1280). |
+| `BLOCKED` | Cannot proceed without an outside decision, permission or access. |
+
+Evidence tags used in the last column:
+
+- `[PARTIAL]` the requirement is only partly met (what is missing is stated).
+- `[RISK]` may have been broken, or may be broken, by later or in-flight changes; re-check.
+- `[SUP:ID]` this row is superseded by row ID (kept for history; excluded from active counts; its status mirrors the superseding row).
+- `[GAP]` implemented, but a verification dimension the owner asked for (ar/en, responsive, role) was never recorded.
+
+Commit shorthand: `4eec993` UI foundation; `2c43567` one table layout everywhere; `c1e96a9` Issue/Return dialogs + nav footer; `cf98606` covers backend; `9e60f7e` contextual dialogs, user details, row actions. Phase commits: P1–2 `f19231d`, P3 `4844683`/`f14b003`, P4 `fbaf750`, P5 `3d1c13c`, P6 `373ab22`, P7 `9dc00d8`, P8 `4caaacb`, P9 `a2c70a7`.
+
+## Section map (the eleven dedicated areas)
+
+| # | Dedicated area | Section | ID prefix |
+|---|---|---|---|
+| 1 | Dashboard redesign and quick Issue/Return actions | 10 | DSH |
+| 2 | Navigation structure and footer navigation | 2 | NAV |
+| 3 | Issue/Return workflows from Dashboard and User/Member details | 5 | CIRC |
+| 4 | User, Member and Librarian details pages and role-specific information | 6 | USR, MEM |
+| 5 | Authors listing, detailed profiles, achievements, biographies and related books | 7 | AUT |
+| 6 | Books catalogue, book cards, covers, descriptions and book details pages | 9 | CAT |
+| 7 | Shared Create/Update form pattern using `endpoint` and `oldData` | 4 | FRM |
+| 8 | Global table UX: search, filters, clickable primary columns, dedicated Actions column, action buttons, pagination | 3 | TBL |
+| 9 | Custom Select components | 3A | SEL |
+| 10 | Feature-based Arabic and English translation files | 11 | TRN |
+| 11 | Responsive design, RTL/LTR and Playwright visual verification | 13A (+ 13 Playwright items) | RSP, PW |
+
+Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (MST), phases in 15 (PH), known issues in 16 (KI), conflicts in 17.
+
+---
+
+## How to update this file
+
+1. Before declaring a task group done, open every row of the sections it touches (not only the headline row) and re-check each.
+2. Move a row to `VERIFIED` only after checking actual behaviour/visuals (Playwright in **ar RTL and en LTR**, plus 390 px where responsive is required) and write what was checked and the commit in Evidence.
+3. If a later change could affect a verified row, add `[RISK]` and re-verify before the next commit.
+4. Never delete or weaken a row. A correction adds a new row, marks the old one `[SUP:new-ID]`, and is recorded in "Conflicts & resolutions".
+5. Regenerate the "Audit summary" counts at the end (they are computed from the tables) and commit this file with the work it describes.
+6. Hand this file (or the relevant sections) to every delegated agent as part of its brief.
+
+---
+
+## 1. Global rules (GLB)
+
+### 1.1 Direction, scope, planning
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| GLB-01 | Follow `LMS_Project_Brief_for_Claude.md` as the agreed technical direction; treat the SRS as the source of truth for all functional requirements, business rules, workflows and scope (M1). | `LMS_Project_Brief_for_Claude.md`, `LMS_SRS.pdf`, `docs/*` | IMPLEMENTED | SRS traceability walk (UC-01…16 in ar/en, Phase 11) | `docs/PROJECT_PLAN.md` §5; phases 1–9 committed. UC walk not done. |
+| GLB-02 | Workflow: inspect workspace and reusable components, analyze the SRS, design the architecture (feature-based, simple, no unnecessary complexity), create the planning documents, self-review, present results with only genuinely necessary questions (M1). | `docs/ARCHITECTURE.md`, `DATABASE_DESIGN.md`, `API_DESIGN.md`, `PROJECT_PLAN.md`, `IMPLEMENTATION_CHECKLIST.md`, `DECISIONS_AND_QUESTIONS.md` | VERIFIED | Owner approval | Plan approved 2026-12-10 (CLAUDE.md status); M3 told the project to proceed. |
+| GLB-03 | Do not assume access to repositories/packages that are not actually available; do not recreate existing working components unnecessarily (M1). | whole repo | IMPLEMENTED | Review | LMS UI adapted from available source; no private package. |
+| GLB-04 | LMS stays a standalone application; do not adopt the whole architecture of the owner's existing projects (M1). | whole repo | VERIFIED | `npm run check:private`, package.json review | One Next.js app; no `@kira-joo/*` (see GLB-14…18). |
+| GLB-05 | Do not invent requirements or silently change the SRS; conflicts go to `docs/DECISIONS_AND_QUESTIONS.md` (M1, CLAUDE.md). | `docs/DECISIONS_AND_QUESTIONS.md` | IMPLEMENTED | Doc review | Decisions C/S/D/P/Q recorded. |
+| GLB-06 | Planning-only phase: wait for explicit approval before implementation; no source changes or migrations during planning (M1). | process | VERIFIED | n/a | `[SUP:GLB-36]` approval gate removed by M3 §7. |
+| GLB-07 | Opus is the main orchestrator and final decision-maker; Opus reviews and integrates all delegated work (M1, M8 §9, M16 §6). | process | IMPLEMENTED | Review of each delegated change against this checklist | Ongoing. |
+| GLB-08 | Maximum of two concurrent Sonnet agents (M1; repeated in M3 §8.3). | process, CLAUDE.md | IMPLEMENTED | n/a | `[SUP:GLB-09]` limit lifted by M9 for this thread. CLAUDE.md still states the old limit (see Conflicts C-01). |
+| GLB-09 | As many Sonnet agents as useful, parallel execution whenever tasks are independent; clear non-overlapping file ownership; no two agents edit the same file; shared components and API contracts coordinated by the orchestrator; review all agent output; do not sacrifice quality, security, maintainability or tests; do not spawn agents for tiny/tightly coupled tasks (M9). | process | IMPLEMENTED | Review of agent briefs | Ongoing. |
+| GLB-10 | The unlimited-Sonnet permission applies **only to this thread**: do not change global Claude settings, default agent configs, user-level settings or persistent preferences; do not apply to other projects or future sessions (M9). | `~/.claude/*` (must stay untouched) | IMPLEMENTED | Confirm no settings files changed | No global setting changed by this work. |
+| GLB-11 | Haiku agents may be used freely for research (UX patterns, public cover APIs, metadata, ISBN lookups, documentation); Sonnet for implementation/review/testing; thread-scoped; all external information, metadata and cover images must be verified before use (M1, M10, M11). | process | IMPLEMENTED | n/a | Used for cf98606 data. |
+| GLB-12 | Agent coordination: every agent receives the relevant requirements from this master checklist; no agent works from only the latest instruction; each has clear ownership and scope; every agent output is reviewed against the checklist before integration; parallel execution must not let requirements disappear (M16 §6). | process | IN_PROGRESS | Agent brief includes checklist rows | Started with this file. |
+
+### 1.2 Source inspection and private packages (M2, M3)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| GLB-13 | Never touch/inspect/read/use/copy/depend on `@skil-dev/*` ("never toch skil-dev this is work workspace") (M2, M3 §4, M6 §9, M8 §5, M10 §6, M12 §3). | process, whole repo | IMPLEMENTED | `grep -rE "@skil-dev" package.json package-lock.json src` prints nothing | grep empty at audit; process compliance cannot be proven by grep. |
+| GLB-14 | Only `@skil-dev/*` is prohibited; personal projects under `~/Desktop/code/` and `@kira-joo/*` **source** may be inspected, reused and adapted; no blanket restriction on `~/Desktop/code/` (M3 §4, M6 §9). | process | IMPLEMENTED | n/a | Refines M2 (see Conflicts C-03). |
+| GLB-15 | Do NOT install any `@kira-joo/*` package, do NOT add one to `package.json`, do NOT import one at runtime or build time (M3 §1, M6 §9). | `package.json`, `package-lock.json`, `src/**` | VERIFIED | `grep -rE "@kira-joo\|@skil-dev" package.json package-lock.json src` | Empty at audit (re-run before every commit, CLAUDE.md). |
+| GLB-16 | Do NOT require GitHub Packages access or `NODE_AUTH_TOKEN` to install, build or run LMS (M3 §1). | install/build scripts | VERIFIED | grep `NODE_AUTH_TOKEN` | Only mentioned in `CLAUDE.md` and `docs/DECISIONS_AND_QUESTIONS.md` as prohibitions. |
+| GLB-17 | Do NOT create an `.npmrc` configuring private GitHub Packages for LMS (M3 §1). | repo root | VERIFIED | `git ls-files` / `ls -a` | No `.npmrc` in repo. |
+| GLB-18 | Copy or adapt useful implementations (inputs, select, textarea, checkbox, radio, switch, date picker, CustomForm, CustomTable/FeatureTable/Pagination, dialogs, buttons, badges, cards, HTTP client patterns, decimal/date helpers) directly into LMS with local imports; may simplify, refactor, rename, restyle; do not copy unrelated architecture (M3 §1). | `src/components/**`, `src/lib/**` | IMPLEMENTED | Code review | UI system in `src/components/{ui,forms,table}`. |
+| GLB-19 | The final project works from a clean clone using only its own source and publicly installable dependencies (M3 §1, M6 §9). | `package.json`, README | IMPLEMENTED | Clean-clone run following only the README, no `~/.npmrc` scope config (Phase 11) | Never run. [GAP] |
+| GLB-20 | Never publish or modify an existing `@kira-joo/*` package; all modifications happen inside LMS (M3 §4). | process | IMPLEMENTED | n/a | None touched. |
+| GLB-21 | Update the package inspection findings to distinguish: (1) source inspected and copied/adapted, (2) public npm dependencies actually installed, (3) components intentionally not reused (M3 §5). | `docs/ARCHITECTURE.md`, `docs/DECISIONS_AND_QUESTIONS.md` | IMPLEMENTED | Doc review | Documented in planning docs. |
+
+### 1.3 LMS-owned design system (M3 §2)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| GLB-22 | All UI components live inside LMS; make the UI system LMS-owned (M3 §2). | `src/components/**` | IMPLEMENTED | Review | f19231d, 4eec993. |
+| GLB-23 | Consistent, attractive LMS visual identity: palette, typography, spacing, borders, radii, shadows, component states; professional, responsive, suitable for a university handover (M3 §2). | `src/app/globals.css`, `src/components/ui/*` | IMPLEMENTED | Visual check ar/en across main screens | Tokens in `@theme`; per-screen visual QA still partial. [GAP] |
+| GLB-24 | Do not depend on external `@ftk-*` theme files/tokens; bring tokens into LMS (M3 §2). | `src/app/globals.css`, `package.json` | VERIFIED | `grep -rn "@ftk" src package.json` | Empty at audit. |
+| GLB-25 | Customize the form components and complete CustomForm; all components work in Arabic RTL and English LTR (M3 §2). | `src/components/forms/**` | IMPLEMENTED | Visual check ar/en per form | `custom-form.test.tsx`, `fields.test.tsx`. [GAP] |
+| GLB-26 | Tailwind CSS and shadcn/ui where useful; avoid duplicate component systems (M3 §2); do not introduce a second competing component system (M6 §8). | `src/components/**` | IMPLEMENTED | `grep "<select"` shows no native selects | Single `ui/select.tsx`, `ui/combobox.tsx`. |
+| GLB-27 | React Hook Form + Zod remains the form and validation approach (M3 §2). | `src/components/forms/custom-form.tsx` | IMPLEMENTED | Unit tests | `zodResolver` in CustomForm. |
+| GLB-28 | Maintain one coherent LMS design system; the app should feel like one professionally designed application with consistent interactions and reusable components, not a collection of individually implemented pages (M6 §9, final expectation). | whole UI | IN_PROGRESS | Visual audit of every screen ar/en | Tables/dialogs consistent (2c43567, 9e60f7e); dashboard, catalogue, authors pending. |
+| GLB-29 | CLAUDE.md UI rule: design tokens live in `src/app/globals.css`; use them, do not hard-code colours. | `src/**` | IMPLEMENTED | grep for hex/rgb literals in components | Not audited. [GAP] |
+| GLB-30 | CLAUDE.md UI rule: file names are kebab-case. | `src/**` | IMPLEMENTED | `find` for non-kebab names | Spot check clean. |
+
+### 1.4 Exports, docs, handover (M3 §3, §5)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| GLB-31 | PDF export = print-optimized report page + browser Print / Save as PDF; no Puppeteer or heavy server-side PDF dependency (Q-01 resolved) (M3 §3). | `src/app/[locale]/admin/reports/print/page.tsx`, `features/reports/components/print-button.tsx` | IMPLEMENTED | Print preview in ar/en | P9 `a2c70a7`; no PDF dependency in package.json. [GAP] |
+| GLB-32 | Excel export remains a real server-generated export (exceljs) (M3 §3). | `features/reports/server/reports.export.ts` | IMPLEMENTED | Open exported file, check ar/en | P9 `a2c70a7`; int tests exist. [GAP] |
+| GLB-33 | Update every affected planning doc (CLAUDE.md, ARCHITECTURE, PROJECT_PLAN, IMPLEMENTATION_CHECKLIST, DECISIONS_AND_QUESTIONS, API_DESIGN, DATABASE_DESIGN); remove every instruction requiring private packages/registry tokens; resolve Q-01, Q-02, Q-03 and remove obsolete questions (M3 §5). | `docs/*`, `CLAUDE.md` | IMPLEMENTED | Consistency grep across docs | Done in M3 follow-up. Docs still name `messages/{ar,en}.json` after the split: update (KI-07). [RISK] |
+| GLB-34 | Update the final README/handover plan so a new owner can clone, install, configure and run LMS without private package access (M3 §5). | `README.md` (does not exist), `docs/IMPLEMENTATION_CHECKLIST.md` Phase 11 | NOT_STARTED | Follow README on a clean clone | No `README.md` in the repo. |
+| GLB-35 | Finish the Sonnet review; review findings against the actual SRS; fix genuine gaps, contradictions, wrong requirement mappings and business-rule issues without blindly accepting suggestions; run a consistency check across all planning docs (M3 §6). | `docs/*` | IMPLEMENTED | Doc consistency check | Done before Phase 1. |
+
+### 1.5 Phase delivery and git workflow (M3 §7–§8, M6 §11, M8 §7, M12 §6, M16 §4)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| GLB-36 | Remove the planning-only approval gate: start Phase 1 immediately and continue through every phase of `PROJECT_PLAN.md` sequentially, respecting dependencies, without asking approval per phase (M3 §7). | process | IN_PROGRESS | Phases 1–11 gates | Phases 1–9 committed; 10–11 not started (PH-10, PH-11). |
+| GLB-37 | Per phase: read the checklist, implement completely, use agents with explicit non-overlapping ownership, run lint, typecheck, tests, production build, fix failures, update checklist/docs to the real implementation, review the whole change for private dependencies, commit with a clear message, push to the existing remote (M3 §8). | git history | IMPLEMENTED | `npm run lint && typecheck && test && build` before each commit | One commit per phase P1–P9. |
+| GLB-38 | Never force-push, overwrite unrelated work, expose secrets, or commit `.env`/tokens; do not deploy to production unless asked; if no remote/push access, continue locally and report the blocker (M3 §8). | git | IMPLEMENTED | `git ls-files` shows no `.env*` (only `src/lib/config/env.ts`) | Remote `origin` configured. |
+| GLB-39 | For every completed task group: Implement, Test and verify, Review, Commit, **Push immediately** to the existing remote branch, **verify the remote contains the commit**, then continue; do not accumulate local-only commits; if a push fails report the exact error and resolve before dependent work (M6 §11, M8 §7, M12 §6, M13, M14, M15). | git | VERIFIED | `git branch -vv` | `main` = `origin/main` at `9e60f7e` (no ahead/behind) at audit time. The translation split is uncommitted (not yet a completed group). |
+| GLB-40 | At each milestone report: what was implemented, which pages/components were affected, test and Playwright verification results, commit hash, branch name, push verification status (M6 §11, M8 §7). | status reports | IMPLEMENTED | Report review | Ongoing. |
+| GLB-41 | Ask the owner only for a genuine business-rule ambiguity, a decision that materially changes behaviour, unavailable credentials/access, or risk of data loss/irreversible action; otherwise choose the simplest reasonable option, document the assumption and continue; do not stop after producing an audit or plan (M3 §9, M6 §11, M8 §7, M12 §6, M16 §7). | process | IMPLEMENTED | n/a | Ongoing. |
+| GLB-42 | Responsible for delivering the complete LMS: all phases done, all flows work, tested, documentation updated, ready for handover; concise progress updates at meaningful milestones (M3 §10). | whole project | IN_PROGRESS | Phase 11 gate | Phases 10–11 pending. |
+| GLB-43 | Before declaring any task group complete: (1) check every related row of this checklist, (2) verify functional behaviour, (3) inspect the rendered UI with Playwright, (4) verify ar RTL and en LTR where applicable, (5) run relevant tests, lint, typecheck, (6) fix visual and functional issues, (7) update this checklist with evidence, (8) commit and push, (9) verify the remote commit; only then start the next dependent group. Do not confuse implementing the main feature with completing all its requirements (M16 §4). | process | IN_PROGRESS | This file updated per task group | Introduced with this checklist. |
+
+### 1.6 Verification standard (M6 §10, M14, M16)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| GLB-44 | A UI task is not complete just because the code compiles: use Playwright to open the actual pages, inspect the rendered UI and verify the real user experience; run relevant tests, lint, typecheck, production build; fix regressions (M6 §4, §10; M8 §6; M10 §7; M11 §7; M12 §5). | all UI | IN_PROGRESS | Playwright per row | Ad-hoc scripts only: no committed e2e suite (KI-06). |
+| GLB-45 | Following the functional requirement is not enough: review the actual visual result and make it professional; evaluate visual quality yourself and improve any component that technically follows instructions but looks unfinished, plain, unbalanced or inconsistent, instead of waiting to be told (M14). | all UI | IN_PROGRESS | Visual audit of every screen ar/en at 1280 and 390 | Table actions fixed; dashboard, catalogue, authors, forms not yet audited. |
+| GLB-46 | Requirements are only `VERIFIED` after the actual behaviour and visual result were checked; nothing is completed on assumption or the existence of code (M16 §2). | this file | IN_PROGRESS | n/a | Legend above. |
+| GLB-47 | Mixed English/Arabic text must render naturally in RTL (Arabic: "text alignment, cover placement, layout direction, and metadata must all work naturally in RTL") (M10 §5, M3 §2, M6 §9). | cells showing authors, descriptions, category names | IMPLEMENTED | Visual check of mixed-script cells ar | Known bidi issue KI-01. [PARTIAL] |
+
+### 1.7 Standing conventions (from project CLAUDE.md, restated by the owner's tasks)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| GLB-48 | No hard-coded user-facing strings: everything in the translation files, both locales with the same keys (M6 §9, M8 §5, M10 §6, CLAUDE.md). | `src/**` | IMPLEMENTED | JSX text-literal grep + key parity test (Phase 10) | Audit not run. [GAP] |
+| GLB-49 | Logical Tailwind utilities only (`ms/me/ps/pe/start/end`), never `left/right/ml/mr/pl/pr` (CLAUDE.md; RTL requirement M3 §2, M6 §9). | `src/**` | VERIFIED | `grep -rnE "\b(ml\|mr\|pl\|pr)-…\|text-(left\|right)" src --include=*.tsx` | Only a code comment matched at audit. |
+| GLB-50 | Identifiers (ISBN, member ID, loan no.) display with Latin digits (CLAUDE.md). | `components/shared/id-text.tsx` | IMPLEMENTED | Visual check ar | `toLatinDigits`, `IdText`; `id-text.test.tsx`. [GAP] |
+| GLB-51 | Confirm every destructive action (CLAUDE.md; M13 "preserve destructive-action confirmation dialogs"). | `useConfirm`, row actions | IMPLEMENTED | Click each destructive action | `RowActions.run()` confirms when `destructive`. [GAP] |
+| GLB-52 | Enforce authorization on the server for every request; hiding a UI element never replaces server-side authorization (CLAUDE.md, M6 §9, M11 §4, M10 §6). | `src/app/api/**` | IMPLEMENTED | `*-access.test.ts` suites + role matrix in Playwright | `people-access`, `catalogue-access`, `circulation-access`, `admin-dashboard-access` tests exist. [GAP] |
+| GLB-53 | Preserve existing authorization, API contracts, validation and business rules in every UI change; avoid unnecessary backend changes when a frontend solution is enough (M6 §9, M8 §5, M10 §6, M11 §7). | whole repo | IMPLEMENTED | Regression: tests + Playwright | Ongoing. |
+| GLB-54 | Do not expose internal IDs in user-facing forms (M8 §5). | forms/dialogs | IMPLEMENTED | Review of every form/dialog | Issue/Return use pickers (c1e96a9). |
+| GLB-55 | Responsive layouts everywhere (M6 §9, M3 §2, M10 §5, M11 §5). | all UI | IMPLEMENTED | Playwright at 390 / 768 / 1280 | 390 only checked for the circulation dialogs (en). [PARTIAL] |
+
+### 1.8 Simplicity over engineering (M11, applies to the entire LMS)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| GLB-56 | Prefer simple solutions over complex abstractions; reuse existing components, APIs, hooks and data; no unnecessary services, providers, contexts, hooks or component layers; avoid premature optimization (M11, M12 §4, M13 "do not introduce unnecessary abstractions", M15). | whole repo | IMPLEMENTED | Code review per task group | Review ongoing. |
+| GLB-57 | Do not introduce new libraries just for design; no complicated analytics or charting system unless there is a genuine requirement; no configurable dashboard / dynamic widget engine (M11, M12 §4). | `package.json`, dashboard | IMPLEMENTED | package.json diff review | None added. |
+| GLB-58 | Avoid duplicating data fetching or business logic; do not add database tables or migrations just to display decorative metrics (M11). | dashboard, services | IMPLEMENTED | Review | No dashboard migrations. |
+| GLB-59 | Keep role-based differences straightforward; keep components small and understandable but do not split everything into dozens of tiny files (M11). | features | IMPLEMENTED | Review | Ongoing. |
+| GLB-60 | Before adding functionality ask: is it actually useful for the library workflow, can it be done with existing data and components, does it justify the code and maintenance; if not, do not implement. Priority: Clean UI + Simple Code + Reusable Components + Correct Functionality + Easy Maintenance; best practical solution, not the most complicated (M11). | process | IMPLEMENTED | Review | Ongoing. |
+| GLB-61 | Use `BaseService` only where CRUD is genuinely repeated; no wrappers around TypeORM for their own sake (CLAUDE.md). | `src/lib/**`, services | IMPLEMENTED | Review | n/a |
+
+### 1.9 One-off operational requests (M5, M7)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| OPS-01 | Start the servers and tell the owner the ports and the admin credentials (M5); restart them when asked (M7). | `docker compose`, `npm run dev`, seed | IMPLEMENTED | Open http://localhost:3000/ar and log in as the seeded admin | One-off; completion recorded in the thread only. |
+
+---
+
+## 2. Navigation structure and footer navigation (NAV)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| NAV-01 | Remove "Issue Book" completely from the main navigation (it must not be an action inside the navigation either) (M8 §1). | `src/components/layout/nav-config.ts` | VERIFIED | Sidebar in en/ar for ADMIN and LIBRARIAN | `9e60f7e` Playwright en/ar; nav-config has no issue entry. `[SUP]` of the M6 §1 nav-action wording (C-05). |
+| NAV-02 | Remove "Return Book" completely from the main navigation (M8 §2). | same | VERIFIED | same | `9e60f7e`. Old `/staff/issue` and `/staff/return` only redirect to `/staff?action=…`. |
+| NAV-03 | Remove "Catalog" from the main administrator sidebar; keep "Books" as the administrator's book-management entry (M6 §6). | `nav-config.ts` | VERIFIED | Admin sidebar en/ar | `c1e96a9` Playwright dev+prod. |
+| NAV-04 | Move "Catalog" to the footer navigation area (staff roles) (M6 §6). | `nav-config.ts`, `nav-list.tsx`, `app-shell.tsx` | VERIFIED | Footer visible, link works | `c1e96a9`. |
+| NAV-05 | Move "Profile" to the same footer navigation area; the footer gives secondary/personal destinations without cluttering main navigation (M6 §6). | same | VERIFIED | Footer visible, link works | `c1e96a9`. |
+| NAV-06 | Role-based navigation stays correct for ADMIN, LIBRARIAN, MEMBER; do not remove Catalog access from members (M6 §6). | `nav-config.ts`, `nav-config.test.ts` | IMPLEMENTED | Playwright as each role: ADMIN, LIBRARIAN, MEMBER | Unit test; Playwright recorded for admin/librarian only; MEMBER nav after the footer move not recorded. [GAP] |
+| NAV-07 | Navigation visibility verified per role with Playwright (M6 §10). | see PW-M6-06 | IMPLEMENTED | PW-M6-06 | [GAP] |
+| NAV-08 | Admin has no dashboard of its own: `/admin` redirects to `/admin/users`; the owner expects ADMIN to have an administrator-oriented dashboard (M11 §4). | `src/app/[locale]/admin/page.tsx` | NOT_STARTED | see DSH-12 | Redirect exists today. [RISK] |
+| NAV-09 | Sidebar/footer layout correct in RTL and at 390 px (M6 §9, M6 §10). | `app-shell.tsx` | IMPLEMENTED | Playwright ar + 390 | Desktop en/ar only. [GAP] |
+
+---
+
+## 3. Global table UX (TBL)
+
+### 3.1 One consistent layout (M6 §3)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| TBL-01 | Every page with a data table uses one layout: a long search bar at the top (M6 §3). | `components/table/{feature-table,filter-bar,search-input}.tsx` | VERIFIED | Playwright on representative tables en/ar | `2c43567` en/ar. |
+| TBL-02 | A "Filters" button at the end of the search bar (M6 §3). | `filter-bar.tsx` | VERIFIED | same | `2c43567`. |
+| TBL-03 | Clicking Filters expands/collapses a filter section directly below the search bar; expanded/collapsed state is visually clear (M6 §3). | `filter-bar.tsx` | VERIFIED | same | `2c43567`. |
+| TBL-04 | The filter section holds the relevant filters for that specific table (e.g. a Status dropdown is inside the section, not permanently next to the search bar); multiple filters supported; proper spacing and alignment (M6 §3). | each table's `filters` | VERIFIED | same | `2c43567`. |
+| TBL-05 | Search and filters are responsive (M6 §3). | `filter-bar.tsx` | IMPLEMENTED | Playwright at 390 | Overflow checked at 1280 only. [GAP] |
+| TBL-06 | The same reusable pattern applies to all existing and future data-table pages: one consistent table experience, built from the adapted CustomTable/FeatureTable, no private package (M6 §3). | all list pages | VERIFIED | Playwright across tables | `2c43567` ("one table layout everywhere"). Authors listing still to be rebuilt on it (AUT-02). |
+| TBL-07 | Table pages do not overflow the page width at desktop (self-evaluation of visual quality) (M14, M16 §5). | all tables | VERIFIED | Overflow check at 1280 | `2c43567`, `9e60f7e` widths fit at 1280. |
+
+### 3.2 Pagination (M6 §7)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| TBL-08 | Clearly visible page numbers; a clear indication of the current page (M6 §7). | `components/table/pagination.tsx` | VERIFIED | Playwright en/ar | `2c43567`. |
+| TBL-09 | Previous and Next controls that stay visible, with disabled states on the first/last page; users can navigate forward and backward without clicking a specific page number (M6 §7). | `pagination.tsx` | VERIFIED | Playwright en/ar; `pagination.test.tsx` | `2c43567`. |
+| TBL-10 | A clear indication of total records/pages where available, and page-size selection (M6 §7). | `pagination.tsx` | VERIFIED | Playwright en/ar | `2c43567`. |
+| TBL-11 | Records/page-size info and page navigation sit on opposite sides of the footer; correct RTL/LTR positioning and navigation direction (chevrons mirror) (M6 §7). | `pagination.tsx` | VERIFIED | Playwright ar and en | `2c43567`. |
+| TBL-12 | One shared pagination component across all tables (reuse/adapt the existing one) (M6 §7). | `pagination.tsx`, `feature-table.tsx`, `local-table.tsx` | VERIFIED | Playwright across tables | `2c43567`. |
+
+### 3.3 Clickable primary fields (M6 §5)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| TBL-13 | For every table of entities with a detail page, the primary identifying field is clickable with a clear link appearance (blue / semantic link colour) and navigates directly to the detail page; opening details must not require a dedicated action button; the Actions column keeps real operations (Edit, Delete, Archive, Return…) and no legitimate row action is removed (M6 §5). | `components/table/table-link.tsx` | VERIFIED | Click the primary field in each table, en/ar | `2c43567` linked titles. |
+| TBL-14 | Books table: book title links to the Book Details page (M6 §5). | `features/books/components/staff-books-table.tsx` | VERIFIED | same | `2c43567`. |
+| TBL-15 | Members table: member name links to the member profile (M6 §5). | `staff-members-table.tsx` | VERIFIED | same | `2c43567`. |
+| TBL-16 | Authors table: author name links to the author Details page (M6 §5, M12 §1). | `authors-manager.tsx` | NOT_STARTED | see AUT-03 | Name is a plain `<span>` today; no author detail page exists. |
+| TBL-17 | Users & Roles table: user name links to the user details page (M8 §3). | `users-manager.tsx` | VERIFIED | same | `9e60f7e` en/ar. |
+| TBL-18 | Any other applicable entity table (loans, fines, reservations, audit log) links its primary field to the related detail page (M6 §5). | `loan-columns.tsx`, `fine-columns.tsx`, `reservation-columns.tsx`, `audit-log-table.tsx` | IMPLEMENTED | Click-through per table | `TableLink` used in each; not individually Playwright-checked. [GAP] |
+
+### 3.4 Row actions: dedicated Actions column, rules, visuals (M13, M14, M15)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| TBL-19 | One or two row actions: show the buttons directly inside the Actions column, side by side (e.g. one action Edit shows Edit directly; Edit + Delete shows both) (M13). | `components/table/data-table.tsx` (`RowActions`, `MAX_INLINE_ACTIONS = 2`) | VERIFIED | Playwright with 1 and 2 actions | `9e60f7e` en/ar screenshots (categories: Edit + Delete). A pure one-action table (Authors) not captured. [PARTIAL] |
+| TBL-20 | More than two actions: group them in the three-dot dropdown menu (M13). | same | VERIFIED | Playwright, open the menu | `9e60f7e` members menu, books; en/ar. |
+| TBL-21 | Implement the rule once, in the shared table/action component, so every existing and future table follows it; no per-table patches (M13, M14, M15). | `data-table.tsx` | VERIFIED | Code review + screenshots of several tables | `9e60f7e` (users, books, categories, members). |
+| TBL-22 | Actions are compact and visually balanced, with appropriate icons **and tooltips where helpful** (M13). | `data-table.tsx` | IMPLEMENTED | Hover each action | Inline actions keep visible labels (C-13); the ⋯ trigger now has a title tooltip + aria-label; visual check pending in the sweep |
+| TBL-23 | Role-based permissions: only show actions the current user may perform (M13). | each table's `rowActions` (`hidden`) | IMPLEMENTED | Playwright as LIBRARIAN vs ADMIN vs MEMBER; server tests | `hidden` flag honoured; server enforces. [GAP] |
+| TBL-24 | Destructive row actions keep their confirmation dialog (M13). | `RowActions.run` | IMPLEMENTED | Click Delete/Archive, confirm and cancel | Confirm wired; not recorded. [GAP] |
+| TBL-25 | Proper spacing, responsiveness and RTL/LTR alignment of the actions (M13, M15). | `data-table.tsx` | VERIFIED | Playwright en/ar | `9e60f7e` 1280 en/ar; 390 not recorded. [PARTIAL] |
+| TBL-26 | Inline actions must be real compact buttons, not plain text with an icon: subtle background / outlined or soft variant, proper padding, radius and consistent height, suitable icon with a clear label, hover, focus and active states, visually distinct from table text, neatly aligned with consistent spacing (M14). | `data-table.tsx` | VERIFIED | Screenshot ar/en | `9e60f7e` screenshots en/ar. Hover/focus/active styles exist in code but were not exercised. [PARTIAL] |
+| TBL-27 | Edit = subtle primary/neutral button with edit icon; Delete = clearly recognizable destructive (danger) style; View = subtle button or link-style with proper treatment; do not make every action large or heavily coloured (M14). | same | VERIFIED | Screenshot categories/books | `9e60f7e`; a "View" action variant not present in any table yet. [PARTIAL] |
+| TBL-28 | Three-dot menu items have proper spacing, icons, hover states and destructive styling where appropriate (M14). | `components/ui/dropdown-menu.tsx` | VERIFIED | Screenshot of the open menu | `9e60f7e` members menu en/ar. |
+| TBL-29 | Apply the same visual standard to **every** table with row actions: inspect every table in the LMS (M14). | users, books, categories, members, authors, loans, fines | IMPLEMENTED | Screenshot each table ar/en | Screenshots only for users, books, categories, members; loans, fines, authors not captured. [PARTIAL] |
+| TBL-30 | Every table with row actions shows a header for the Actions column, using the translated label `Actions` / `الإجراءات` (M15 §1). | `data-table.tsx`, `table` messages | VERIFIED | Screenshot en/ar | `9e60f7e`. |
+| TBL-31 | The Actions column is always the last column, header and cells aligned, column width appropriate to its content, correct in RTL and LTR (M15 §1). | `data-table.tsx` | VERIFIED | Screenshot en/ar | `9e60f7e` widths fit at 1280. |
+| TBL-32 | Actions is a dedicated column configuration (`rowActions`), structurally separate from ordinary data `columns`, never a normal field; the shared table renders its header, position and cell content (M15 §2–§4). | `data-table.tsx`, `feature-table.tsx` | VERIFIED | Code review + screenshots | `rowActions` prop appends a synthetic last column; `9e60f7e`. |
+| TBL-33 | Before changing, inspect how the personal `CustomTable`/`FeatureTable` implement ordinary columns, the Actions column, its header, its end-of-table position and the row actions; copy/adapt without installing private packages (M15 §2). | `components/table/*` | IMPLEMENTED | Review | Adapted (code comments reference the toolkit CustomTable). |
+| TBL-34 | The agreed display rules still hold together with the header: 1–2 buttons, >2 dropdown, tooltips, distinct destructive styling, role permissions (M15 §4). | `data-table.tsx` | IMPLEMENTED | see TBL-19…25 | Tooltips missing (TBL-22). [PARTIAL] |
+
+---
+
+## 3A. Custom Select components (SEL) (M6 §1, §4, §8)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| SEL-01 | Replace native HTML `<select>` fields with one reusable custom-styled Select (adapted from the personal UI source), used consistently across forms, filters, dialogs and other UI (M6 §8). | `components/ui/select.tsx`, `forms/fields/form-select.tsx` | VERIFIED | `grep "<select"` + Playwright | `4eec993`, `2c43567` (no native selects); grep finds only a comment at audit. |
+| SEL-02 | Select matches the design system (colours, borders, radius, typography, hover, focus, disabled, selected states) and works in RTL and LTR (M6 §8). | `select.tsx` | VERIFIED | Screenshot ar/en | `2c43567` en/ar. |
+| SEL-03 | Dropdown menus are positioned correctly and not clipped by parent containers (dialogs, cards, scroll areas) (M6 §8). | `select.tsx`, `combobox.tsx` | VERIFIED | Open in dialog and filter panel | `c1e96a9` (dialogs, Combobox focus), `2c43567`. |
+| SEL-04 | Keyboard accessibility and proper interaction behaviour (M6 §8). | `select.tsx`, `combobox.tsx` | IMPLEMENTED | Keyboard walk-through | Radix/cmdk primitives; `fields.test.tsx`. [GAP] |
+| SEL-05 | Do not introduce a second competing component system for selects (M6 §8). | `src/components` | VERIFIED | grep | One Select + one Combobox. |
+| SEL-06 | Catalog filters: the dropdown/chevron icon in the filter fields must be correctly positioned; inspect the rendered fields, padding, alignment and RTL; fix the underlying component, not random CSS offsets; verify visually in the browser (M6 §4). | `components/ui/select.tsx`, `catalogue-browser.tsx` | IMPLEMENTED | Playwright on `/ar` and `/en` catalogue, zoomed on filter fields | Shared Select rebuilt in `4eec993`; the catalogue page itself was not separately recorded. [GAP] [RISK: catalogue redesign will change these fields] |
+| SEL-07 | Combobox used for member/book selection and for catalogue-style filters is copied/adapted from the personal Combobox into LMS (M6 §1). | `components/ui/combobox.tsx` | IMPLEMENTED | Review | `4eec993`. |
+| SEL-08 | Custom Select used in forms as well (book form language/category, member form, etc.) (M6 §8, M16 §5). | `forms/fields/*` | IMPLEMENTED | Playwright on each form | Via `FormSelect`; forms not individually captured. [GAP] |
+
+---
+
+## 4. Shared Create/Update form pattern: `endpoint` + `oldData` (FRM) (M12 §3, §4)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| FRM-01 | One reusable form implementation per feature for Create and Update of the same entity; no separate `CreateXForm`/`UpdateXForm` with duplicated fields, validation and submit logic (M12 §3). | `features/*/components/*-form*.tsx` | IMPLEMENTED | Review each feature | Books, members, authors, categories each already have one form that handles both modes. [PARTIAL] |
+| FRM-02 | The shared form receives the endpoint/configuration for the operation and `oldData` for editing (exact prop names follow project convention) (M12 §3). | all feature forms | NOT_STARTED | Unit test per form: with/without `oldData` | Forms take `book?`, `member?`, `author` props instead of `endpoint` + `oldData`; pattern not adopted. |
+| FRM-03 | If `oldData` exists: initialise with existing values, Edit mode, submit the update request, show Update title, button and feedback (M12 §3). | same | IMPLEMENTED | Playwright edit flow per feature | Behaviour exists for books/members/authors/categories under different props. [PARTIAL] |
+| FRM-04 | If `oldData` is absent: default values, Create mode, submit the create request, Create title, button and feedback (M12 §3). | same | IMPLEMENTED | Playwright create flow per feature | as above. [PARTIAL] |
+| FRM-05 | Validation, fields and shared behaviour live in one implementation; do not duplicate a form because create and update use different endpoints (M12 §3). | same | IMPLEMENTED | Review | as above. |
+| FRM-06 | Before implementing, inspect the personal pattern where one form is shared, receives `endpoint` and `oldData`, decides create/edit from `oldData` presence, and the mutation handles the right operation; adapt that approach instead of a different architecture (M12 §3). | `components/forms/*` | NOT_STARTED | Review against source | Not yet inspected for this task. |
+| FRM-07 | Audit all existing Create/Update forms and consolidate duplicates: Authors, Books, Members, Categories, Users, Policies, others (M12 §3). | see FRM-08…13 | NOT_STARTED | Audit note per entity | No audit recorded. |
+| FRM-08 | Authors: Create and Edit share one `AuthorForm` on dedicated pages (M12 §2–§3). | `author-form-dialog.tsx` | NOT_STARTED | see AUT-12…15 | Today a dialog. |
+| FRM-09 | Books: one `BookForm` for create and edit (`/staff/books/new`, `/staff/books/[id]/edit`) (M12 §3). | `book-form.tsx`, `edit-book-view.tsx` | IMPLEMENTED | Playwright create + edit | `BookForm({ book? })`. Convert to `endpoint` + `oldData`. [PARTIAL] |
+| FRM-10 | Members: one `MemberForm` for create and edit (`/staff/members/new`, `/[id]/edit`) (M12 §3). | `member-form.tsx`, `edit-member-view.tsx` | IMPLEMENTED | Playwright create + edit | `MemberForm({ member? })`. [PARTIAL] |
+| FRM-11 | Categories: one form for create and update; as a normal page, not a dialog (M12 §3, §4). | `category-form-dialog.tsx`, `categories-manager.tsx` | NOT_STARTED | Playwright | One dialog handles both modes, but it is a dialog. |
+| FRM-12 | Users / staff accounts: create and update with one shared form, as normal pages not dialogs (M12 §3, §4). | `staff-form-dialog.tsx`, `change-role-dialog.tsx` | NOT_STARTED | Playwright | `StaffFormDialog` is create-only in a dialog; no staff edit form. |
+| FRM-13 | Policies: the policies form follows the same shared pattern (M12 §3). | `policies-form.tsx` | IMPLEMENTED | Playwright | Single-record edit form; no create. |
+| FRM-14 | Do not blindly force every form into one generic component: each feature keeps its own fields, validation schema and business logic, sharing the same form for its create and update (M12 §3). | features | IMPLEMENTED | Review | Per-feature Zod schemas. |
+| FRM-15 | Details, Create and Update are normal pages, not dialogs (M12 §4); reuse existing tables, pagination, filters and form components; avoid duplicated forms and business logic. | `categories-manager`, `users-manager`, `authors-manager` | NOT_STARTED | Playwright | Categories, staff create and authors still use dialogs (C-08). |
+
+---
+
+## 5. Issue/Return workflows from Dashboard and User/Member details (CIRC)
+
+### 5.1 Dialog behaviour (M6 §1–§2, M8 §1–§2)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| CIRC-01 | Issue Book is an action dialog, not a standalone page, with a proper member selection/search experience (M6 §1). | `features/loans/components/circulation/issue-dialog.tsx`, `member-picker.tsx` | VERIFIED | Playwright dashboard flow | `c1e96a9` dev+prod; `9e60f7e`. |
+| CIRC-02 | After selecting the member, select the book via a searchable Combobox/Autocomplete that lists actual available books, never a text field for a book ID (M6 §1, M8 §1). | `book-picker.tsx` | VERIFIED | Playwright | `c1e96a9`, `9e60f7e`. |
+| CIRC-03 | Options show meaningful book info (title, author, availability); only books that can actually be issued are allowed (M6 §1). | `book-picker.tsx` | IMPLEMENTED | Playwright: unavailable/archived book not selectable | Options render title/author/availability in the verified flow; the "only issuable" filtering not separately recorded. [GAP] |
+| CIRC-04 | Follow existing issue business rules and validation; do not duplicate or bypass services and API contracts (M6 §1–§2). | `loans.service.ts`, `issue-blocks.ts` | IMPLEMENTED | Unit (`issue-blocks.test.ts`) + Playwright for blocked member variants | Member blocked-state variants (suspended, limit, fines, overdue) are unit-tested only, never seen in the browser. [GAP] |
+| CIRC-05 | Clear loading, empty, validation and error states in both dialogs (M6 §1). | issue/return dialogs | IMPLEMENTED | Playwright: empty member list, server error, validation | Unit tests (`issue-dialog.test.tsx`, `return-dialog.test.tsx`); loading/empty/error not recorded in the browser. [GAP] |
+| CIRC-06 | Users never need to know database IDs (M6 §1). | dialogs | VERIFIED | Playwright | `c1e96a9`, `9e60f7e`. |
+| CIRC-07 | Return Book is a dialog/workflow (not a standalone page) for finding borrowed books (M6 §2). | `return-dialog.tsx` | VERIFIED | Playwright | `c1e96a9`. |
+| CIRC-08 | The dialog shows the member's current loans in a table with title, borrowing date, due date and status (M6 §2). | `return-dialog.tsx` | VERIFIED | Playwright | `9e60f7e` en/ar. |
+| CIRC-09 | A row action "Return Book" opens a confirmation dialog with the borrowing details; confirming runs the existing return workflow and updates the table (M6 §2, M8 §2 "select the relevant borrowing record and confirm"). | `return-dialog.tsx` | VERIFIED | Playwright return incl. overdue | `9e60f7e`. [RISK: Return dialog was reworked between c1e96a9 and 9e60f7e; re-run on every change] |
+| CIRC-10 | Handle overdue loans, fines and other existing business rules; show overdue status or fine; do not duplicate or bypass services/APIs (M6 §2, M8 §2). | `return-dialog.tsx`, `loans.service.ts` | VERIFIED | Playwright overdue return with fine; int tests | `9e60f7e` overdue return with fine (admin and librarian). |
+
+### 5.2 Two contexts, one dialog (M8 §1–§2, M11 §2)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| CIRC-11 | Remove Issue/Return from the main nav (see NAV-01/02) and provide them in exactly two places: the Dashboard and the Member Details page (M8 §1–§2). | `nav-config.ts`, dashboard, member profile | VERIFIED | Playwright | `9e60f7e`. |
+| CIRC-12 | Dashboard: an "Issue Book" action opens the existing dialog; the librarian selects a member and then an available book via the Combobox (M8 §1A). | `staff-dashboard-view.tsx`, `circulation-dialogs-provider.tsx` | VERIFIED | Playwright | `9e60f7e` en/ar 1280, en 390. |
+| CIRC-13 | Member Details: an "Issue Book" button opens the **exact same** dialog component; the member is taken from the profile and sent in the request; the member-selection field is not shown; the librarian only picks the book and confirms; the user never types the member ID (M8 §1B). | `member-profile-view.tsx` | VERIFIED | Playwright | `9e60f7e`. |
+| CIRC-14 | Dashboard: a "Return Book" action opens a reusable dialog where the librarian finds/selects a member, sees their current loans (title, borrow date, due date, overdue status/fine), picks the borrowing record and confirms (M8 §2A). | `return-dialog.tsx` | VERIFIED | Playwright | `9e60f7e`. |
+| CIRC-15 | Member Details: a "Return Book" button opens the same dialog, passes the current member ID, hides member selection, and shows only that member's active borrowing records (M8 §2B). | `member-profile-view.tsx` | VERIFIED | Playwright | `9e60f7e`. |
+| CIRC-16 | One reusable dialog per action supporting both contexts (dashboard: member selection; profile: preset member), never two separate implementations (M8 §1–§2, M8 §5, M11 §2). | `circulation-dialogs-provider.tsx` (`memberId` option) | VERIFIED | Code review + Playwright | `9e60f7e`. |
+| CIRC-17 | Preserve all existing return business rules, fine calculations and API contracts (M8 §2). | `loans.service.ts`, `loan.rules.ts` | VERIFIED | int tests + Playwright overdue return | `9e60f7e`. |
+| CIRC-18 | The circulation dialogs work in ar RTL and en LTR and on a phone-width viewport (M6 §9–§10). | dialogs | IMPLEMENTED | Playwright ar + en at 390 | `9e60f7e`: en/ar at 1280, en at 390 only. ar 390 not recorded. [PARTIAL] |
+
+---
+
+## 6. User, Member and Librarian details pages and role-specific information (USR, MEM)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| USR-01 | Any user account, whatever the role, can be opened from Users & Roles: the primary name is clickable and goes to a proper user details page (M8 §3). | `users-manager.tsx`, `/admin/users/[id]` | VERIFIED | Playwright en/ar | `9e60f7e`. |
+| USR-02 | The details page adapts its content to the user's role (M8 §3). | `user-details-view.tsx` | VERIFIED | Playwright all three roles | `9e60f7e`. |
+| USR-03 | MEMBER: same information as the Member Profile: personal info, contact info, current borrowings, borrowing history, reservations, fines and outstanding balances, relevant statistics, and Issue Book and Return Book actions (M8 §3). | `member-profile-view.tsx`, `member-records-tabs.tsx` | VERIFIED | Playwright member via Users & Roles | `9e60f7e` en/ar (reused `MemberProfileView` with Users & Roles back link + Change role). |
+| USR-04 | No second implementation of the member profile: reuse the same underlying components/services or a shared route with role-specific sections (M8 §3). | `user-details-view.tsx` | VERIFIED | Code review | Renders `MemberProfileView` for members. |
+| USR-05 | LIBRARIAN: personal and contact information, account status and role, account creation information (M8 §3). | `user-details-view.tsx` (`AccountCard`) | VERIFIED | Playwright | `9e60f7e` en/ar. |
+| USR-06 | LIBRARIAN: an activity/audit history of actions the librarian performed (issuing, returning, creating/updating books, managing members, managing reservations, other recorded admin operations) with timestamps and entity references where available (M8 §3). | `staff-activity.tsx`, `audit-log.service.ts` | IMPLEMENTED | Playwright with a librarian who issued/returned books | Panel verified en/ar in `9e60f7e`, but the audit log only records five actions (LOAN_ISSUED, LOAN_RETURNED, FINE_WAIVED, ROLE_CHANGED, POLICY_CHANGED): book create/update, member management and reservations are not audited. [PARTIAL] (owner wording: "wherever supported by the existing audit log") |
+| USR-07 | ADMIN: relevant account information and available administrative/audit activity (M8 §3). | same | VERIFIED | Playwright | `9e60f7e`. |
+| USR-08 | Preserve the distinction between Members (library/member operations) and Users & Roles (account/role administration); do not remove useful functionality to make the pages identical (M8 §3). | `/staff/members`, `/admin/users` | VERIFIED | Playwright | `9e60f7e` (Change role kept on user details). |
+| USR-09 | Role-based access/authorization of the new pages and routes: Users & Roles admin-only; staff-only member pages (M8 §6.8). | route handlers, `requirePageUser` | IMPLEMENTED | Playwright as MEMBER/LIBRARIAN/ADMIN hitting each URL + access tests | `people-access.test.ts` etc.; browser role matrix not recorded. [GAP] |
+| MEM-01 | Members listing page keeps operational purpose; member name opens the profile (M8 §3, M6 §5). | `staff-members-table.tsx` | VERIFIED | Playwright | `2c43567`, `9e60f7e`. |
+| MEM-02 | Member profile page carries Issue Book and Return Book buttons using the shared dialogs (see CIRC-13, CIRC-15). | `member-profile-view.tsx` | VERIFIED | Playwright | `9e60f7e`; buttons disabled with a reason for non-active members / no active loans. |
+| MEM-03 | Member create/edit use the shared form pattern (see FRM-10) as normal pages (M12 §3–§4). | `/staff/members/new`, `/[id]/edit` | IMPLEMENTED | Playwright | Already pages; props pattern pending (FRM-02). |
+
+---
+
+## 7. Authors: listing, detailed profiles, achievements, biographies and related books (AUT) (M12 §1–§2)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| AUT-01 | Authors listing stays a normal page with a table, on the shared table pattern (M12 §1). | `authors-manager.tsx` | IMPLEMENTED | Playwright en/ar | Table exists (name + book count). |
+| AUT-02 | The table shows useful information where available: name, number of books, short biography/description where appropriate, other useful fields already supported by the data model (M12 §1). | `authors-manager.tsx`, `author.entity.ts` | IMPLEMENTED | Playwright | Only name and book count shown; `biography` exists in the entity but is not shown. [PARTIAL] |
+| AUT-03 | The author name is clickable and opens that author's Details **page** (never a dialog) (M12 §1, M6 §5). | `authors-manager.tsx` | NOT_STARTED | Playwright | Plain text today. |
+| AUT-04 | Every author has a dedicated Details page (M12 §1). | `src/app/[locale]/staff/authors/[id]/page.tsx` (missing) | NOT_STARTED | Playwright | No route. |
+| AUT-05 | Author Profile section: full name, biography, background and literary work, achievements and notable contributions, other relevant information in the system; a clear information hierarchy, meaningful and not just the name repeated (M12 §1A). | author details view | NOT_STARTED | Visual check ar/en | none |
+| AUT-06 | Author's Books: a table of all the author's books with clickable title (to Book Details), ISBN, category, publication year, availability, other useful fields (M12 §1B). | author details view | NOT_STARTED | Playwright | none |
+| AUT-07 | That table uses the shared patterns: search, expandable filters where relevant, consistent pagination, clickable primary fields, row actions where appropriate (M12 §1B). | `FeatureTable` | NOT_STARTED | Playwright | none |
+| AUT-08 | Additional information (birth date, nationality, etc.) if the data model supports it; never display empty fields just to fill space (M12 §1C). | author details view | NOT_STARTED | Visual check | `authors` has only `name` and `biography` today. |
+| AUT-09 | Inspect the Author entity, API and seed data; if only the name is stored, evaluate the smallest reasonable extension (bio and relevant info); if a DB change is genuinely needed add fields, create a TypeORM migration and update schemas, types, API contracts and services consistently (M12 §1). | `author.entity.ts`, `authors.schemas.ts`, migrations | NOT_STARTED | Migration + int test | `biography` already exists; evaluation not done. |
+| AUT-10 | Seeded authors have accurate, relevant biographies and achievements (research allowed, Haiku agents); do not invent biographical facts or present unverified information as fact (M12 §1). | `src/lib/database/seeds/seed-demo.ts` | NOT_STARTED | Source check per author | Seed biographies are one-line summaries without sourced achievements. [PARTIAL] |
+| AUT-11 | Keep it simple: no complicated author-content management system (M12 §1, §4). | authors feature | NOT_STARTED | Review | Guard rule for the work above. |
+| AUT-12 | Author Create is a dedicated page; the listing has a "New Author" button that navigates to it; not a dialog (M12 §2). | `authors-manager.tsx`, `author-form-dialog.tsx` | NOT_STARTED | Playwright | Dialog today. |
+| AUT-13 | Author Edit is a dedicated page; the Edit action navigates to it (M12 §2). | same | NOT_STARTED | Playwright | Dialog today. |
+| AUT-14 | Author Create and Edit use the same shared form with `endpoint` + `oldData` (prefilled when editing) (M12 §3, §5.6–5.7). | `AuthorForm` | NOT_STARTED | Playwright create + edit | see FRM-08. |
+| AUT-15 | Author navigation: name goes to Details, Edit goes to the Edit page, New Author goes to Create; consistent with the rest of the LMS (M12 §2). | `authors-manager.tsx` | NOT_STARTED | Playwright | none |
+| AUT-17 | Related books of an author: the author page lists all the author's books (the same data feeds the "other books by the same author" section of Book Details, CAT-19); each links to its Book Details page (M12 §1B, M10 §3). | author details view, `/api/books/[id]/related` | NOT_STARTED | Playwright | Endpoint exists (`cf98606`); no UI. |
+| AUT-16 | Author pages use Arabic RTL and English LTR correctly, feature-specific translation files, and a responsive layout (M12 §4–§5). | author pages, `authors.json` | NOT_STARTED | Playwright ar/en at 1280 and 390 | none |
+
+---
+
+## 8. Categories (CTG)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| CTG-01 | Categories listing on the shared table pattern with row actions Edit + Delete as real buttons and a translated Actions header (M6 §3, M13–M15). | `categories-manager.tsx` | VERIFIED | Screenshot en/ar | `9e60f7e` (categories screenshot en/ar). |
+| CTG-02 | Category create/edit are normal pages sharing one form, not dialogs (M12 §3–§4). | `category-form-dialog.tsx` | NOT_STARTED | Playwright | see FRM-11. |
+| CTG-03 | Deleting a category requires confirmation (CLAUDE.md, M13). | `categories-manager.tsx` | IMPLEMENTED | Click Delete | [GAP] |
+| CTG-04 | Clear category/genre browsing on the public catalogue (M10 §2). | `catalogue-browser.tsx` | NOT_STARTED | see CAT-09 | Category is only a filter today. |
+
+---
+
+## 9. Books catalogue, book cards, covers, descriptions and book details pages (CAT) (M10)
+
+### 9.1 Research and direction
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| CAT-01 | Before implementing, research real book-discovery experiences (Goodreads, Google Books, Amazon Books, Barnes & Noble, other bookstores/digital libraries): how covers are presented, how catalogue cards are structured, how descriptions and metadata are organised, how readers discover other books, how availability is communicated, how search/filter supports discovery; do not blindly copy; create a coherent design that fits the LMS identity (M10 §1). | research notes (Haiku) | NOT_STARTED | Recorded findings | No findings recorded. |
+| CAT-02 | Visual direction: a polished, modern, literary digital-library experience; covers are the visual focus; strong typography and hierarchy; whitespace used intentionally; welcoming; consistent with the LMS design system; fully responsive; beautiful in ar RTL and en LTR; think about the whole experience, not bigger cards or random colours (M10 §5). | catalogue + details | NOT_STARTED | Visual review ar/en/390 | none |
+
+### 9.2 Public catalogue (M10 §2)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| CAT-03 | Catalogue list items carry the data the cards need: cover URL and a short excerpt (backend) (M10 §2, §4). | `books.mapper.ts`, `books.service.ts`, `books.types.ts` | VERIFIED | Integration tests | `cf98606`: list items carry `coverUrl` and `excerpt`. |
+| CAT-04 | Each book card shows, where available: cover image, title, author, category/genre, publication year, short description/excerpt, availability status, available copies (M10 §2). | `book-card.tsx` | NOT_STARTED | Playwright ar/en | The current card is text-only (no cover, no excerpt). |
+| CAT-05 | The cover is prominent with a consistent aspect ratio; consistent card heights; clean typography; good spacing; subtle borders/shadows; appropriate hover interactions; responsive grid (M10 §2). | `book-card.tsx`, `catalogue-browser.tsx` | NOT_STARTED | Playwright 1280/768/390 | none |
+| CAT-06 | Clicking the card, title or cover opens the book's detail page (M10 §2). | `book-card.tsx` | IMPLEMENTED | Playwright click each | Title links to `/books/[id]` today; cover/card not yet clickable. [PARTIAL] |
+| CAT-07 | Prominent search experience, with search suggestions where appropriate (M10 §2). | `catalogue-browser.tsx` | NOT_STARTED | Playwright | Standard filter-bar search only. |
+| CAT-08 | Expandable filters following the existing table/filter principles where suitable (M10 §2, M6 §3). | `catalogue-browser.tsx` | IMPLEMENTED | Playwright | Uses the shared filter panel. [GAP] |
+| CAT-09 | Clear category/genre browsing (M10 §2). | `catalogue-browser.tsx` | NOT_STARTED | Playwright | Category combobox filter only. |
+| CAT-10 | Sorting options (M10 §2). | `catalogue-browser.tsx` | IMPLEMENTED | Playwright | `sortBy`/`sortOrder` exist. [GAP] |
+| CAT-11 | Visually clear availability indicators (M10 §2). | `book-card.tsx`, `status-badge.tsx` | IMPLEMENTED | Visual check available/unavailable | `BookAvailabilityBadge` exists; not redesigned. [GAP] |
+| CAT-12 | Pagination or load-more consistent with the existing data-fetching architecture (M10 §2). | `catalogue-browser.tsx` | IMPLEMENTED | Playwright | Shared pagination in use. [GAP] |
+| CAT-13 | The page feels like a real digital library where readers explore books, not a database listing (M10 §2, final goal). | catalogue | NOT_STARTED | Visual review | none |
+| CAT-14 | Public catalogue stays accessible according to existing access rules (M10 §6). | catalogue routes | IMPLEMENTED | `catalogue-access.test.ts` + guest browse | Test exists. [GAP] |
+
+### 9.3 Book Details (M10 §3)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| CAT-15 | Desktop two-column layout: left a large cover with a proper fallback cover when there is no image and optional physical-book treatment; right the title (strong hierarchy), author, category/genre badges, availability status, short description/introduction and the primary action by role (M10 §3). | `book-details-view.tsx` | NOT_STARTED | Playwright ar/en/390 | Current page is a few info cards. |
+| CAT-16 | Primary action by role: a MEMBER sees availability and the borrow/reservation action; a guest can browse; staff see the relevant management actions per permission; staff-only actions are never exposed to members or guests (M10 §3). | `book-details-view.tsx`, `reserve-book-action.tsx` | IMPLEMENTED | Playwright as guest, member, librarian | Reserve action for members exists; staff management actions on the details page not present; guest/member/staff not recorded. [PARTIAL] |
+| CAT-17 | A metadata area below the main section with ISBN, author, publisher, publication year, language, category, edition, number of pages, total copies, available copies; show only fields that actually exist in the data model; no empty labels or placeholders (M10 §3). | `book-details-view.tsx`, `book.entity.ts` | IMPLEMENTED | Visual check | The model has no `edition` or `pages` column: those must stay hidden unless added. Current facts section exists. [PARTIAL] |
+| CAT-18 | Full description with readable typography and line length; "Read more / Show less" for long text (M10 §3). | `book-details-view.tsx` | NOT_STARTED | Playwright | none |
+| CAT-19 | Additional sections where data exists: other books by the same author, related books in the same category, more books readers may like; each links to the corresponding details page (M10 §3). | `book-details-view.tsx`, `/api/books/[id]/related` | NOT_STARTED | Playwright | Endpoint done (`cf98606`, same authors + same category); no UI. |
+| CAT-20 | Do not fabricate ratings, reviews, recommendations or statistics; show only real data when it exists (M10 §3). | catalogue + details | IMPLEMENTED | Review of rendered pages | Nothing fabricated today; re-check after redesign. |
+
+### 9.4 Covers and data (M10 §4)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| CAT-21 | Show real cover images, not generic icons; investigate ISBN-based sources (Open Library Covers API, Google Books API) preferring free sources without private credentials (M10 §4). | `public/covers`, seed | VERIFIED | Covers inspected by eye | `cf98606`: 18 demo covers from Open Library, each checked against its edition. |
+| CAT-22 | Reuse an existing stored cover URL if present; resolve covers from ISBN; keep the cover optional (M10 §4). | `book.entity.ts`, `books.schemas.ts` | VERIFIED | Integration + schema tests | `cf98606`: `coverUrl` accepts https URLs or `/covers/` paths. |
+| CAT-23 | Smallest DB change with a proper migration if a cover field is needed (M10 §4, §6). | migration `AddBookCoverUrl` | VERIFIED | Run migration up/down | `cf98606` (`books.cover_url` nullable). |
+| CAT-24 | Graceful fallback when no cover is found; avoid broken images (M10 §4). | cover component (missing) | NOT_STARTED | Playwright with books lacking covers | No cover UI exists yet (SRS demo data has covers for 18 books; others would fall through). |
+| CAT-25 | Appropriate image optimisation and loading behaviour (M10 §4). | cover component | NOT_STARTED | Check lazy loading, sizes | none |
+| CAT-26 | Do not depend on an external API at runtime when the cover has already been resolved and stored (M10 §4). | `public/covers` | VERIFIED | Offline check | `cf98606`: covers stored locally. |
+| CAT-27 | Seeded/demo books get realistic covers and descriptions where possible (M10 §4). | `seed-demo.ts` | VERIFIED | Seed + view | `cf98606`: covers for 18 books, descriptions sourced from Open Library. |
+| CAT-28 | Never assign random unrelated covers: the cover must match the actual book and edition; do not invent descriptions or metadata and present them as verified facts (M10 §4). | `seed-demo.ts`, `public/covers` | VERIFIED | Source check | `cf98606`: covers matched to edition, sourced descriptions, real Arabic ISBNs for 6 books. |
+| CAT-29 | Inspect the existing Book entity, API contracts, seed data and current page before changing anything; preserve business logic and authorization; reuse shared components; keep it feature-based (M10 §6). | books feature | IMPLEMENTED | Review | Backend done in `cf98606`. |
+| CAT-30 | Catalogue and details keep ar/en text in the feature translation files (M10 §6). | `books.json` | IMPLEMENTED | Review after redesign | Files exist; new redesign strings pending (TRN-10). |
+
+---
+
+## 10. Dashboard redesign and quick Issue/Return actions (DSH) (M11, plus M8 §1–§2)
+
+### 10.1 Research and approach
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| DSH-01 | Before changing the UI, research well-designed dashboards (library systems, admin dashboards, SaaS management platforms, analytics/operational dashboards) and compare several references: key metrics, quick actions, recent activity, pending tasks, alerts, tables/summaries; do not copy a template (M11 §1). | research notes | NOT_STARTED | Recorded findings | none |
+| DSH-02 | Audit the current dashboard and its data sources, identify the useful information per role, propose and evaluate a layout internally before coding, then implement it with reusable LMS components (M11 §7). | dashboard | NOT_STARTED | Written audit | none |
+| DSH-03 | Think about the actual workflow: a librarian can quickly see how many books are borrowed, which are overdue, whether reservations are pending, whether members await approval, what needs attention, and how to issue or return quickly; an administrator understands the system's overall health and activity; prioritise actionable information over decorative statistics (M11 §6). | dashboard | NOT_STARTED | Walk-through as each role | Partly answerable today (overdue, pending members). [PARTIAL] |
+
+### 10.2 Quick actions (M11 §2, M8 §1–§2)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| DSH-04 | Issue Book / Return Book are compact quick actions, not huge cards; do not merely shrink them: rethink (compact buttons, a small Quick Actions section, consistent icons and labels, a clean horizontal layout, responsive) (M11 §2). | `staff-dashboard-view.tsx` (`QuickAction`) | NOT_STARTED | Playwright ar/en/390 | Still large tiles (`p-5`, `size-12` icon, 4-column grid) in `9e60f7e`. [RISK: the owner called these oversized] |
+| DSH-05 | Both actions keep opening the same reusable dialogs; no duplicated dialog implementation; the dashboard context selects a member, the member-details context passes the member ID (M11 §2). | `circulation-dialogs-provider.tsx` | VERIFIED | Playwright | `9e60f7e`. [RISK: layout will move] |
+| DSH-06 | The current oversized Issue/Return cards must not return in another form (M11 §5). | dashboard | NOT_STARTED | Visual review | Oversized tiles are still present now. |
+
+### 10.3 Information architecture (M11 §3)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| DSH-07 | A. Overview/key metrics: total books, total members, active borrowings, overdue borrowings, pending reservations, pending member approvals, outstanding fines where relevant; only metrics supported by real data and useful for the role (M11 §3A). | `dashboard.service.ts`, `dashboard.types.ts` | IMPLEMENTED | Playwright per role | Shows issued today, returned today, overdue, pending approvals, ready for pickup; no total books/members, active borrowings or outstanding fines. [PARTIAL] |
+| DSH-08 | B. Quick Actions: Issue Book, Return Book, Add Book, Add Member and other role-relevant actions; compact (M11 §3B). | dashboard | IMPLEMENTED | Playwright | Issue, Return, Members, Catalogue tiles; no Add Book / Add Member. [PARTIAL] |
+| DSH-09 | C. Attention Required: pending member approvals, overdue borrowings, reservations waiting for approval/collection, other actionable issues; items are clickable to the relevant records/pages (M11 §3C). | dashboard | IMPLEMENTED | Playwright | Overdue list and pending-approvals list with links; ready-reservations count; not a unified section. [PARTIAL] |
+| DSH-10 | D. Recent Activity from existing audit/activity data: issued, returned, new members, reservations created, admin actions; do not fabricate (M11 §3D). | dashboard, `audit-log.service.ts` | NOT_STARTED | Playwright | none |
+| DSH-11 | E. Useful summaries only where data supports them (borrowing trends, popular books, recent additions, other statistics); no decorative charts; every element communicates useful information (M11 §3E). | dashboard | NOT_STARTED | Review | none |
+
+### 10.4 Role-based dashboards (M11 §4)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| DSH-12 | ADMIN: overall library statistics, user/role-management indicators, pending approvals, operational activity, administrative alerts (M11 §4). | admin dashboard (missing) | NOT_STARTED | Playwright as ADMIN | `/admin` redirects to `/admin/users`; ADMIN sees the staff dashboard. |
+| DSH-13 | LIBRARIAN: active borrowings, overdue books, pending reservations, Issue/Return quick actions, recent circulation activity (M11 §4). | `staff-dashboard-view.tsx` | IMPLEMENTED | Playwright as LIBRARIAN | Overdue + pending approvals + quick actions only. [PARTIAL] |
+| DSH-14 | MEMBER: my current borrowings, due dates and overdue status, my reservations, outstanding fines, relevant catalogue recommendations or recent books (M11 §4). | `member-dashboard-view.tsx` | IMPLEMENTED | Playwright as MEMBER | Loans, reservations, fines and notifications exist; not redesigned; no recent books/recommendations. [PARTIAL] |
+| DSH-15 | Do not show the exact same dashboard to every user whose responsibilities differ; role differences stay straightforward (M11 §4). | dashboard | NOT_STARTED | Compare the three views | ADMIN and LIBRARIAN share one view. |
+| DSH-16 | Hiding UI never replaces server-side authorization on dashboard data (M11 §4). | `/api/dashboard/*` | IMPLEMENTED | `admin-dashboard-access.test.ts` + role matrix | [GAP] |
+
+### 10.5 Visual design and verification (M11 §5, §7)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| DSH-17 | Professional, clean, information-dense layout: clear hierarchy, efficient use of space, no oversized cards or unnecessary empty areas, compact readable metric cards, quick actions distinct but not dominating, consistent spacing/typography/icon sizes, scannable, tables and lists where better than cards, no excessive decoration/colours/shadows (M11 §5). | dashboard components | NOT_STARTED | Visual review ar/en | none |
+| DSH-18 | RTL/LTR and responsive layouts correct (M11 §5). | dashboard | NOT_STARTED | Playwright ar/en 1280 and 390 | Existing dashboard checked only in `9e60f7e` for dialogs. |
+| DSH-19 | Loading, empty and error states of every dashboard block (M11 §7). | `dashboard-parts.tsx` | IMPLEMENTED | Playwright with slow/empty/failed API | Skeleton/EmptyState/ErrorState exist; not exercised. [GAP] |
+| DSH-20 | Preserve existing business logic, APIs, authorization and data contracts; no new tables or migrations for decorative metrics (M11 §7). | dashboard service | IMPLEMENTED | Review | n/a |
+| DSH-21 | Keep the dashboard simple: a few useful metric cards, compact quick actions, clear lists of pending/recent items (M11, "Important: Simplicity Over Engineering"; see GLB-56…60). | dashboard | NOT_STARTED | Review | none |
+
+---
+
+## 11. Feature-based Arabic and English translation files (TRN) (M8 §4)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| TRN-01 | Replace the two large `ar`/`en` files with a feature-based structure `messages/{ar,en}/<feature>.json` (common, home, dashboard, books, members, reservations, loans, returns, fines, users, authors, categories, policies, reports, ...) (M8 §4). | `src/messages/{en,ar}/*.json` (20 files each), `src/messages/catalog.ts` | VERIFIED | Both locales render on every page | Playwright crawl of 74 page visits (anon/member/librarian/admin x en/ar, incl. filter panels and dashboard Issue/Return dialogs) on dev AND production build: 0 MISSING_MESSAGE, 0 console errors, 0 raw keys. Uncommitted at audit time. No separate `home`/`returns` files: the owner's list was an example (C-11). |
+| TRN-02 | Each feature owns its translations in `messages/<locale>/<feature>.json` (M8 §4). | same | VERIFIED | `messages.test.ts` (one owner per namespace) | `messages.test.ts`; crawl as above. |
+| TRN-03 | Shared strings (Save, Cancel, Search, Loading, No results, Delete, Edit, Status, Actions, validation messages, common table labels) live in one `common.json` per locale and are not duplicated (M8 §4). | `common.json` | IMPLEMENTED | Scan for strings repeated across feature files | No duplicate-string audit recorded. [GAP] |
+| TRN-04 | A page can load several namespaces (common + reservations; common + books; common + books + reservations) without duplicating translations or hand-merging large JSON in each page (M8 §4). | `src/i18n/intl-scope.tsx`, `src/i18n/messages.ts` (`pickMessages`, `allMessages`, `CLIENT_BASE_FILES=["common"]`) | VERIFIED | Pages with 2 and 3 namespaces render, no missing keys | `<IntlScope files=[...]>` on every layout/page with its own file list; crawl as above. |
+| TRN-05 | Inspect the installed next-intl setup and implement the correct namespace-loading approach for that version (M8 §4). | `src/i18n/request.ts`, `intl-scope.tsx` | VERIFIED | Dev and production build run | Crawl on dev and prod; `npm test` 609/609, build OK. |
+| TRN-06 | Arabic and English have matching feature files and keys (M8 §4). | `src/messages/messages.test.ts` | VERIFIED | Automated parity test | Test checks same files and keys per locale and no empty strings; passes (609/609). |
+| TRN-07 | Pages/components load only the namespaces they need; do not load every file on every page (M8 §4). | root layout passes only `common`; each layout/page its own files | VERIFIED | Inspect HTML payload per page | `/en/login` HTML contains auth strings but none from dashboard/policies/books/audit-log. |
+| TRN-08 | Client and Server Components both work; RTL/LTR behaviour preserved (M8 §4). | `request.ts`, `intl-scope.tsx` | VERIFIED | Playwright en and ar, server and client components | Crawl as above (en and ar). |
+| TRN-09 | Do not break existing translations or routes during the migration; update all imports/usages consistently (API translator, emails, tests) (M8 §4). | `src/lib/http/translator.ts`, tests | VERIFIED | `npm test`, build, crawl | Committed and pushed 6bc2228 (remote = local); npm test 609/609; build OK; 74-visit crawl dev + prod: 0 MISSING_MESSAGE |
+| TRN-10 | New features (catalogue, dashboard, authors) put their ar/en strings in their feature files (M10 §6, M12 §4, M16 §5). | `books.json`, `dashboard.json`, `authors.json` | NOT_STARTED | Review per feature | Applies to the upcoming work. |
+| TRN-11 | Translated label `Actions` / `الإجراءات` for the Actions column lives in the shared table messages (M15). | `common.json` (`table.actions`) | VERIFIED | Screenshot en/ar | `9e60f7e`; crawl after the split shows 0 missing keys. |
+| TRN-12 | No hard-coded user-facing strings (see GLB-48); the split must not leave raw keys visible. | `src/**` | IMPLEMENTED | JSX literal grep | Crawl found 0 raw keys; JSX literal grep not run. [GAP] |
+
+---
+
+## 12. Data and seed accuracy (DATA)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| DATA-01 | Do not invent book descriptions or metadata and present them as verified facts (M10 §4). | `seed-demo.ts` | VERIFIED | Source check | `cf98606` sourced descriptions from Open Library. |
+| DATA-02 | Demo Arabic books use real, verified editions (real ISBNs) (M10 §4, M10 §8 "verified before being used"). | `seed-demo.ts` | VERIFIED | Source check | `cf98606`: real Arabic ISBNs for 6 books. |
+| DATA-03 | Covers correspond to the actual book and edition; no random images (M10 §4). | `public/covers` | VERIFIED | Eye check against editions | `cf98606`. |
+| DATA-04 | Author biographies/achievements in seed data accurate and sourced; no unverified claims (M12 §1). | `seed-demo.ts` | NOT_STARTED | Source check per author | see AUT-10. |
+| DATA-05 | All external information, book metadata and cover images are verified before use (M10 Haiku section). | seed | VERIFIED | n/a | `cf98606`. |
+| DATA-06 | Seed/demo data stays realistic for the university demonstration (M10 §4). | seed | IMPLEMENTED | Demo walk-through | Known data issue KI-02 (bilingual category names). [PARTIAL] |
+
+---
+
+## 13. Playwright verification items the owner listed (PW)
+
+Each numbered item the owner listed becomes a row. "Status" is the status of the *check*; feature rows above carry the implementation status.
+
+### 13.1 M6 §10 (UI/UX round)
+
+| ID | Requirement (verify with Playwright on the real pages) | Related | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| PW-M6-01 | Issue Book dialog and member/book selection. | CIRC-01…06 | VERIFIED | Playwright | `c1e96a9` dev+prod; `9e60f7e`. |
+| PW-M6-02 | Return Book table and confirmation dialog. | CIRC-07…10 | VERIFIED | Playwright | `c1e96a9`, `9e60f7e`. |
+| PW-M6-03 | Search and expandable filters across representative tables. | TBL-01…06 | VERIFIED | Playwright en/ar | `2c43567`. |
+| PW-M6-04 | Catalog filter alignment. | SEL-06 | IMPLEMENTED | Playwright | Not recorded on the catalogue page. [GAP] |
+| PW-M6-05 | Clickable primary fields navigating to detail pages. | TBL-13…18 | VERIFIED | Playwright | `2c43567`, `9e60f7e`; Authors excluded (not built). [PARTIAL] |
+| PW-M6-06 | Navigation visibility for each role. | NAV-01…07 | IMPLEMENTED | Playwright as ADMIN, LIBRARIAN, MEMBER | Admin/librarian only. [GAP] |
+| PW-M6-07 | Pagination in both Arabic RTL and English LTR. | TBL-08…12 | VERIFIED | Playwright | `2c43567`. |
+| PW-M6-08 | Custom Select behaviour in forms, filters and dialogs. | SEL-01…08 | IMPLEMENTED | Playwright | Filters and dialogs verified; forms not recorded. [PARTIAL] |
+| PW-M6-09 | Responsive behaviour. | GLB-55, TBL-05 | IMPLEMENTED | Playwright 390/768/1280 | Only circulation dialogs at 390 (en). [PARTIAL] |
+
+### 13.2 M8 §6
+
+| ID | Requirement | Related | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| PW-M8-01 | Dashboard, Issue Book, select member, select book, issue successfully. | CIRC-12 | VERIFIED | Playwright | `9e60f7e` (admin + librarian, en/ar). |
+| PW-M8-02 | Member Details, Issue Book: the member is already selected internally and only book selection is required. | CIRC-13 | VERIFIED | Playwright | `9e60f7e`. |
+| PW-M8-03 | Dashboard, Return Book, select member, select borrowing record, return successfully. | CIRC-14 | VERIFIED | Playwright | `9e60f7e` incl. overdue with fine. |
+| PW-M8-04 | Member Details, Return Book: only that member's borrowings are displayed. | CIRC-15 | VERIFIED | Playwright | `9e60f7e`. |
+| PW-M8-05 | Open a MEMBER account from Users & Roles and verify the full member details. | USR-03 | VERIFIED | Playwright | `9e60f7e` en/ar. |
+| PW-M8-06 | Open a LIBRARIAN account and verify its activity/audit history. | USR-06 | VERIFIED | Playwright | `9e60f7e` en/ar (only the five audited actions exist). |
+| PW-M8-07 | Open an ADMIN account and verify its details. | USR-07 | VERIFIED | Playwright | `9e60f7e` en/ar. |
+| PW-M8-08 | Verify role-based access and authorization. | GLB-52, USR-09 | IMPLEMENTED | Playwright per role and direct URL / API calls | Access test suites exist; no browser role matrix. [GAP] |
+| PW-M8-09 | Verify the feature-based translation files work in both Arabic and English. | TRN-01…09 | VERIFIED | Playwright ar/en | 74-visit crawl, dev and prod, 0 missing messages. |
+| PW-M8-10 | Verify pages can load multiple namespaces, including shared translations. | TRN-04 | VERIFIED | Playwright | Crawl; `/en/login` HTML scoped to its own files. |
+
+### 13.3 M10 §7
+
+| ID | Requirement | Related | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| PW-M10-01 | Catalogue appearance with real book covers. | CAT-04, CAT-05 | NOT_STARTED | Playwright | UI not built. |
+| PW-M10-02 | Catalogue appearance when some books have no cover. | CAT-24 | NOT_STARTED | Playwright | none |
+| PW-M10-03 | Search and filtering. | CAT-07…10 | NOT_STARTED | Playwright | Re-verify after redesign. |
+| PW-M10-04 | Clicking a book opens its details page. | CAT-06 | NOT_STARTED | Playwright | Re-verify after redesign. |
+| PW-M10-05 | Book detail layout and information hierarchy. | CAT-15, CAT-17 | NOT_STARTED | Playwright | none |
+| PW-M10-06 | Related books navigation, if implemented. | CAT-19 | NOT_STARTED | Playwright | none |
+| PW-M10-07 | Availability display for available and unavailable books. | CAT-11 | NOT_STARTED | Playwright | none |
+| PW-M10-08 | MEMBER versus guest versus staff actions. | CAT-16 | NOT_STARTED | Playwright | none |
+| PW-M10-09 | Arabic RTL and English LTR. | CAT-02 | NOT_STARTED | Playwright | none |
+| PW-M10-10 | Responsive behaviour. | CAT-05 | NOT_STARTED | Playwright | none |
+
+### 13.4 M11 §7
+
+| ID | Requirement | Related | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| PW-M11-01 | ADMIN dashboard. | DSH-12 | NOT_STARTED | Playwright | none |
+| PW-M11-02 | LIBRARIAN dashboard. | DSH-13 | NOT_STARTED | Playwright | none |
+| PW-M11-03 | MEMBER dashboard. | DSH-14 | NOT_STARTED | Playwright | none |
+| PW-M11-04 | Arabic RTL and English LTR. | DSH-18 | NOT_STARTED | Playwright | none |
+| PW-M11-05 | Quick action dialogs. | DSH-04, DSH-05 | NOT_STARTED | Playwright | Dialogs verified on the old layout (`9e60f7e`); redo after redesign. |
+| PW-M11-06 | Responsive layouts. | DSH-18 | NOT_STARTED | Playwright | none |
+| PW-M11-07 | Loading, empty and error states. | DSH-19 | NOT_STARTED | Playwright | none |
+
+### 13.5 M12 §5
+
+| ID | Requirement | Related | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| PW-M12-01 | Authors listing page. | AUT-01, AUT-02 | NOT_STARTED | Playwright | Rebuild pending. |
+| PW-M12-02 | Clicking an author name opens the correct Details page. | AUT-03 | NOT_STARTED | Playwright | none |
+| PW-M12-03 | Author Details displays the biography and achievements correctly. | AUT-05 | NOT_STARTED | Playwright | none |
+| PW-M12-04 | The author's books table displays the correct associated books. | AUT-06 | NOT_STARTED | Playwright | none |
+| PW-M12-05 | Clicking a book title opens its Book Details page. | AUT-06 | NOT_STARTED | Playwright | none |
+| PW-M12-06 | Create Author works using the shared form. | AUT-12, AUT-14 | NOT_STARTED | Playwright | none |
+| PW-M12-07 | Edit Author uses the same form with prefilled `oldData`. | AUT-13, AUT-14 | NOT_STARTED | Playwright | none |
+| PW-M12-08 | Other consolidated Create/Update forms still work correctly. | FRM-07…13 | NOT_STARTED | Playwright | none |
+| PW-M12-09 | Arabic RTL and English LTR. | AUT-16 | NOT_STARTED | Playwright | none |
+| PW-M12-10 | Responsive layouts. | AUT-16 | NOT_STARTED | Playwright | none |
+
+### 13.6 M13, M14, M15 (table actions)
+
+| ID | Requirement | Related | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| PW-M13-01 | Tables with one action show the action directly. | TBL-19 | IMPLEMENTED | Playwright | No one-action table captured (Authors will be one). [GAP] |
+| PW-M13-02 | Tables with two actions show both directly, side by side. | TBL-19 | VERIFIED | Playwright | `9e60f7e` (categories en/ar). |
+| PW-M13-03 | Tables with more than two actions show the three-dot menu. | TBL-20 | VERIFIED | Playwright | `9e60f7e` (members menu, books en/ar). |
+| PW-M14-01 | Open representative tables, inspect the action buttons, refine until they look like intentional controls, in both ar RTL and en LTR. | TBL-26…29 | VERIFIED | Screenshot en/ar | `9e60f7e` (users, books, categories, members). |
+| PW-M14-02 | Evaluate the other recent UI changes yourself; improve anything that follows the instructions but looks unfinished, plain, unbalanced or inconsistent. | GLB-45 | IN_PROGRESS | Visual audit | Not completed for dialogs, user details, filters at 390. |
+| PW-M15-01 | The Actions header is visible. | TBL-30 | VERIFIED | Playwright | `9e60f7e`. |
+| PW-M15-02 | Actions is always the last column. | TBL-31 | VERIFIED | Playwright | `9e60f7e`. |
+| PW-M15-03 | The header aligns correctly with its cells. | TBL-31 | VERIFIED | Playwright | `9e60f7e`. |
+| PW-M15-04 | Buttons look like actual UI controls. | TBL-26 | VERIFIED | Playwright | `9e60f7e`. |
+| PW-M15-05 | Dropdowns work correctly with more than two actions. | TBL-20 | VERIFIED | Playwright | `9e60f7e`. |
+| PW-M15-06 | RTL and LTR layouts both look correct. | TBL-31 | VERIFIED | Playwright | `9e60f7e` en/ar. |
+
+---
+
+## 13A. Responsive design, RTL/LTR and visual verification (RSP) (M3 §2, M6 §9–§10, M10 §5, M11 §5, M14, M16 §4)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| RSP-01 | Every component and page works in Arabic RTL and English LTR (M3 §2, M6 §9). | all UI | IN_PROGRESS | Playwright en and ar on every screen | Verified so far: tables, pagination, filters, selects, actions column, circulation dialogs, user details, 74-page crawl (renders, no missing messages). Not visually audited: catalogue, dashboard redesign, authors, forms. |
+| RSP-02 | Layout direction, text alignment, icon mirroring (chevrons, arrows `rtl:rotate-180`) and logical utilities are correct in RTL (M6 §7, M10 §5). | `src/**` | VERIFIED | `grep` physical utilities + screenshots ar | Grep clean at audit; `2c43567`, `9e60f7e` ar screenshots. |
+| RSP-03 | Responsive layouts at phone, tablet and desktop widths (390 / 768 / 1280) for every screen (M6 §9–§10, M10 §5, M11 §5). | all UI | IMPLEMENTED | Playwright at 390, 768, 1280 | 1280 checked broadly; 390 only for circulation dialogs (en) in `9e60f7e`. [PARTIAL] |
+| RSP-04 | No page-level horizontal overflow; tables scroll inside their container (M14 self-evaluation). | `data-table.tsx` | VERIFIED | Overflow check 1280 | `2c43567`, `9e60f7e`. 390 not checked. [PARTIAL] |
+| RSP-05 | Every UI task group is checked in the real browser with Playwright, not only compiled, and visual issues are fixed before it is declared done (M6 §10, M14, M16 §4). | process | IN_PROGRESS | Evidence per row | See GLB-44, KI-06. |
+| RSP-06 | The owner's visual-quality bar: no plain, unbalanced or unfinished-looking components; the agent evaluates this itself (M14). | all UI | IN_PROGRESS | Visual audit with screenshots in both languages | Dashboard tiles, authors table, catalogue cards, user-details layout not yet audited. |
+| RSP-07 | Responsive and RTL behaviour of the redesigned catalogue, book details, dashboard and author pages (M10 §5, §7; M11 §5, §7; M12 §5). | CAT, DSH, AUT | NOT_STARTED | Playwright ar/en 1280 and 390 | See PW-M10, PW-M11, PW-M12. |
+| RSP-08 | Dialogs, dropdowns and popovers are usable and not clipped on small screens in RTL and LTR (M6 §8). | dialogs, `select.tsx`, `combobox.tsx` | IMPLEMENTED | Playwright 390 en/ar | `9e60f7e` en 390 only. [PARTIAL] |
+
+---
+
+## 14. Master checklist process (MST) (M16)
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| MST-01 | Review the whole conversation (architecture, private packages, git, circulation, dashboard actions, user details, translations, catalogue, dashboard redesign, authors, forms, tables, nav, pagination, select, row actions, Actions column, visual/Playwright corrections), not only implementation notes or the latest messages; every instruction stays valid unless explicitly changed (M16 §1). | this file | IN_PROGRESS | Compare against the thread | Built from all 16 messages. |
+| MST-02 | Keep one `docs/MASTER_REQUIREMENTS_CHECKLIST.md` containing every requirement, organised by feature and concern, with ID, description, affected feature/component, current status, verification method and the relevant task/commit (M16 §2). | this file | IN_PROGRESS | n/a | This file. |
+| MST-03 | Use the statuses NOT_STARTED, IN_PROGRESS, IMPLEMENTED, VERIFIED, BLOCKED; IMPLEMENTED is not VERIFIED; mark nothing completed from assumptions or from the existence of code (M16 §2). | this file | IMPLEMENTED | Review | Legend above. |
+| MST-04 | Audit the code and the rendered application against every requirement and identify: not implemented, partially implemented, implemented incorrectly, working but visually unfinished, implemented but untested, accidentally broken by later changes; do not silently remove, weaken or reinterpret a requirement (M16 §3). | "Audit summary" | IN_PROGRESS | n/a | First audit in this file; the lists are in the Audit summary. |
+| MST-05 | If two instructions conflict, identify the conflict and use the latest explicit correction (M16 §3). | "Conflicts & resolutions" | IMPLEMENTED | n/a | See below. |
+| MST-06 | Global standards apply to all relevant existing and future features: tables follow the same interaction patterns; Actions is a dedicated final column with a translated header; one or two actions as styled buttons, more in the three-dot menu; primary fields open Details pages; Create/Update share one feature form; Select uses the LMS Select; translations are feature-based; consistent search/filters/pagination; UI is visually inspected, not just compiled; simplicity over engineering (M16 §5). | whole LMS | IN_PROGRESS | Row-level checks above | Tables, selects, actions done; forms, details, translations pending. |
+| MST-07 | Report the audit first (total, verified, implemented-unverified, partial, missing, blocked), then continue implementing the missing and incomplete requirements; do not stop after the checklist or audit (M16 §7). | process | IN_PROGRESS | n/a | Audit summary below. |
+| MST-08 | Treat the entire thread as one continuous specification; the owner should not have to repeat requirements; speed matters but skipping requirements is not acceptable; keep code simple and consistent with earlier decisions (M16 §7). | process | IN_PROGRESS | n/a | n/a |
+
+---
+
+## 15. SRS phases (PH): one row per phase, details in the existing docs
+
+| ID | Requirement | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| PH-01 | Phases 1–2: project setup, LMS UI system, database foundation (`IMPLEMENTATION_CHECKLIST.md` Phases 1–2; SRS NFR, ERD). | `package.json`, `src/components`, `src/lib/database` | IMPLEMENTED | Phase gate (lint, typecheck, test, build) | `f19231d`. Checklist lists remaining unchecked items. |
+| PH-02 | Phase 3: HTTP and auth foundation (FR auth, JWT, CSRF, roles). | `src/lib/http`, `src/lib/auth`, `features/auth` | IMPLEMENTED | Phase gate + access tests | `4844683`, `f14b003`. |
+| PH-03 | Phase 4: app shell, shared UI, profile. | `components/layout`, `features/users` | IMPLEMENTED | Phase gate | `fbaf750`. |
+| PH-04 | Phase 5: catalogue (categories, authors, books; FR-13…17). | `features/{categories,authors,books}` | IMPLEMENTED | Phase gate | `3d1c13c`; UI redesign tracked in CAT/AUT. |
+| PH-05 | Phase 6: people (members, staff accounts). | `features/{members,users}` | IMPLEMENTED | Phase gate | `373ab22`. |
+| PH-06 | Phase 7: circulation core (loans, reservations, fines on return, notifications). | `features/{loans,reservations}` | IMPLEMENTED | Phase gate + int tests | `9dc00d8`. |
+| PH-07 | Phase 8: fines, notifications, maintenance jobs. | `features/{fines,notifications,maintenance}` | IMPLEMENTED | Phase gate | `4caaacb`. |
+| PH-08 | Phase 9: policies, audit log, reports, dashboards. | `features/{policies,audit-log,reports,dashboard}` | IMPLEMENTED | Phase gate | `a2c70a7`. Dashboard redesign in DSH. |
+| PH-09 | Phase 10: hardening and localization QA (hard-coded string grep, RTL audit, FR-45 dates/numbers, responsive 375/768/1280, security headers, 404/error pages, 50k-book search, load smoke, browser pass). | `docs/IMPLEMENTATION_CHECKLIST.md` Phase 10 | NOT_STARTED | Per its checklist | All Phase 10 items unchecked. |
+| PH-10 | Phase 11: README, docs sync, clean-clone run, final lint/typecheck/test/build, UC-01…16 walk in ar and en, documented limitations. | `README.md` (missing), `docs/*` | NOT_STARTED | Per its checklist | All Phase 11 items unchecked. |
+| PH-11 | `.env.example` with every variable of ARCHITECTURE §14 (placeholders only). | repo root | BLOCKED | Create file | The agent is not permitted to write `.env*`; the owner must add it or grant permission. Variables are listed in ARCHITECTURE §14 and `src/lib/config/env.ts`. |
+
+---
+
+## 16. Known issues (KI)
+
+| ID | Issue | Affected | Status | Verification | Evidence |
+|---|---|---|---|---|---|
+| KI-01 | Bidi of mixed English/Arabic text in RTL cells renders wrongly (e.g. book authors "David و Andrew Hunt Thomas"; category descriptions with a trailing period). Violates the "works naturally in RTL" expectation (GLB-47). | authors cell in books tables/cards, category description cell | NOT_STARTED | Visual check ar with isolation (`dir="auto"` / `<bdi>`) | Observed in Playwright, not fixed. |
+| KI-02 | Category names are stored bilingually in seed data, e.g. "Fiction (روايات)", instead of per-locale names. | `seed-demo.ts`, category entity | NOT_STARTED | Check the filter and card text in ar and en | Data/i18n shortcut; needs a decision (per-locale name column vs clean single-language names). |
+| KI-03 | Unused message keys: `fines.staff.views.*`, `reservations.staff.*`, `books.view`. | message files | NOT_STARTED | Key-usage scan | Remove during the translation split. |
+| KI-04 | `.env.example` cannot be written by the agent (permissions). | repo root | BLOCKED | n/a | Same as PH-11. |
+| KI-05 | `~/.npmrc` contains plaintext tokens in comments. It is the owner's own file: report only, never touch or copy. | `~/.npmrc` | BLOCKED | n/a | Owner should rotate/remove the tokens; not an LMS file. |
+| KI-06 | No committed Playwright e2e suite: all browser verification so far used ad-hoc scripts, so "VERIFIED" rows cannot be replayed automatically. | repo (missing `e2e/`) | NOT_STARTED | Add a minimal suite only if the owner wants it (simplicity rule) | Evidence lives in commit messages and the thread. |
+| KI-07 | Unused/stale: Phase 10 text and CLAUDE.md "Commands" still describe `messages/ar.json`/`en.json` after the split. | `docs/IMPLEMENTATION_CHECKLIST.md`, `CLAUDE.md`, `docs/ARCHITECTURE.md` | VERIFIED | grep docs | CLAUDE.md, ARCHITECTURE.md (6bc2228) and IMPLEMENTATION_CHECKLIST.md updated; `grep -rn 'messages/{ar,en}.json\|messages/ar.json' docs CLAUDE.md` → only this checklist |
+
+---
+
+## 17. Conflicts & resolutions
+
+The latest explicit correction wins; earlier rows are kept and marked `[SUP:…]`.
+
+| ID | Earlier instruction | Later instruction (wins) | Resolution |
+|---|---|---|---|
+| C-01 | M1 and M3 §8.3: at most two concurrent Sonnet agents, Haiku for light research. | M9: as many Sonnet agents as useful in this thread only; M10/M11: Haiku research freely. | GLB-08 superseded by GLB-09/GLB-11. `CLAUDE.md` (project file) still says "At most two Sonnet" and "Haiku narrow lookups only": it is left unchanged because M9 restricts the permission to this thread and forbids changing persistent configuration. |
+| C-02 | M1: planning only, wait for explicit approval before implementing. | M3 §7: gate removed, start Phase 1 immediately and continue through all phases. | GLB-06 superseded by GLB-36. |
+| C-03 | M2: "never toch skil-dev this is work worksapce" (broad). | M3 §4 and M6 §9: only `@skil-dev/*` is prohibited; personal projects and `@kira-joo` source are allowed; no blanket restriction on `~/Desktop/code/`. | GLB-13 and GLB-14 both stand: anything that is `@skil-dev` work source (including the `frontend-toolkit-*` folders) stays off-limits. |
+| C-04 | M3 §1 first wording: do not use `@kira-joo` at all vs "inspect all source under `@kira-joo`". | Same message: inspect and copy source, never install/import. | One rule: GLB-14/15/18. |
+| C-05 | M6 §1: "Make Issue Book an action button in the navigation" that opens a dialog. | M8 §1: remove it completely from the navigation; place it on the Dashboard and on the Member Details page. | NAV-01, CIRC-11…16. The M6 nav-action wording is superseded. |
+| C-06 | M6 §2: Return Book as a navigation action button opening a dialog/table. | M8 §2: remove from navigation; Dashboard and Member Details. The member's loans table with a "Return Book" row action and confirmation remains inside the dialog. | NAV-02, CIRC-07…10, CIRC-14, CIRC-15. |
+| C-07 | M6 §5: actions column is for real operations only, details via the primary field. | M13/M14/M15: row-action display rules, visuals and a dedicated header column. | Compatible refinements: TBL-13 plus TBL-19…34. |
+| C-08 | M6/M5 era: categories and staff accounts managed through dialogs (current implementation). | M12 §4: "Details should be normal pages, not dialogs. Create and Update should be normal pages, not dialogs." (stated as general UI/UX rule) with M12 §3 consolidating forms for Categories, Users, Policies. | Apply to every entity: FRM-11, FRM-12, FRM-15, CTG-02, AUT-12/13. Role change and destructive confirmations remain dialogs (they are confirmations, not create/update forms). |
+| C-09 | M10 §3E / M11 §3E: "Borrowing trends, popular books, recent additions" as useful summaries. | M11 simplicity: no charts just for decoration, no new libraries/tables, a few cards and lists is enough. | DSH-11 is optional and limited to data that already exists without new tables; the simplicity rules (GLB-56…60) take precedence. |
+| C-10 | M10 §2: search suggestions, load-more or pagination, category browsing. | M11 simplicity (applies to the entire LMS). | CAT-07/09/12 implemented in the simplest way that uses existing endpoints and shared components. |
+| C-11 | M8 §4 example file list includes `home.json` and `returns.json`. | Same message: "For example". | Files follow the real features (loans and circulation hold return strings); no empty `home`/`returns` files. |
+| C-12 | M6 §10 ("Search and expandable filters across representative tables") vs M10 §2 (catalogue has "expandable filters using our existing table/filter design principles where suitable"). | Same intent. | CAT-08 uses the shared filter panel. |
+| C-13 | M13: "tooltips where helpful". | M14: labelled buttons with icons. | Both kept: labels stay visible; tooltips only where a label would be truncated or an icon-only control is used (TBL-22). |
+
+---
+
+## 18. Audit summary
+
+Computed from the tables above (audit of 2026-12-11). Total rows: **339**; superseded rows kept for history: 2 (GLB-06, GLB-08); **active requirements: 337**.
+
+| Status | Active | All rows |
+|---|---|---|
+| NOT_STARTED | 88 | 88 |
+| IN_PROGRESS | 18 | 18 |
+| IMPLEMENTED | 116 | 117 |
+| VERIFIED | 112 | 113 |
+| BLOCKED | 3 | 3 |
+| **Total** | **337** | **339** |
+
+Per area (active rows):
+
+| Area | NOT_STARTED | IN_PROGRESS | IMPLEMENTED | VERIFIED | BLOCKED |
+|---|---|---|---|---|---|
+| GLB | 1 | 8 | 42 | 8 | 0 |
+| OPS | 0 | 0 | 1 | 0 | 0 |
+| NAV | 1 | 0 | 3 | 5 | 0 |
+| TBL | 1 | 0 | 8 | 25 | 0 |
+| SEL | 0 | 0 | 4 | 4 | 0 |
+| FRM | 7 | 0 | 8 | 0 | 0 |
+| CIRC | 0 | 0 | 4 | 14 | 0 |
+| USR | 0 | 0 | 2 | 7 | 0 |
+| MEM | 0 | 0 | 1 | 2 | 0 |
+| AUT | 15 | 0 | 2 | 0 | 0 |
+| CTG | 2 | 0 | 1 | 1 | 0 |
+| CAT | 12 | 0 | 11 | 7 | 0 |
+| DSH | 12 | 0 | 8 | 1 | 0 |
+| TRN | 1 | 0 | 2 | 9 | 0 |
+| DATA | 1 | 0 | 1 | 4 | 0 |
+| PW-M6 | 0 | 0 | 4 | 5 | 0 |
+| PW-M8 | 0 | 0 | 1 | 9 | 0 |
+| PW-M10 | 10 | 0 | 0 | 0 | 0 |
+| PW-M11 | 7 | 0 | 0 | 0 | 0 |
+| PW-M12 | 10 | 0 | 0 | 0 | 0 |
+| PW-M13 | 0 | 0 | 1 | 2 | 0 |
+| PW-M14 | 0 | 1 | 0 | 1 | 0 |
+| PW-M15 | 0 | 0 | 0 | 6 | 0 |
+| RSP | 1 | 3 | 2 | 2 | 0 |
+| MST | 0 | 6 | 2 | 0 | 0 |
+| PH | 2 | 0 | 8 | 0 | 1 |
+| KI | 5 | 0 | 0 | 0 | 2 |
+
+### Missing (NOT_STARTED) (88)
+
+GLB-34, NAV-08, TBL-16, FRM-02, FRM-06, FRM-07, FRM-08, FRM-11, FRM-12, FRM-15, AUT-03, AUT-04, AUT-05, AUT-06, AUT-07, AUT-08, AUT-09, AUT-10, AUT-11, AUT-12, AUT-13, AUT-14, AUT-15, AUT-17, AUT-16, CTG-02, CTG-04, CAT-01, CAT-02, CAT-04, CAT-05, CAT-07, CAT-09, CAT-13, CAT-15, CAT-18, CAT-19, CAT-24, CAT-25, DSH-01, DSH-02, DSH-03, DSH-04, DSH-06, DSH-10, DSH-11, DSH-12, DSH-15, DSH-17, DSH-18, DSH-21, TRN-10, DATA-04, PW-M10-01, PW-M10-02, PW-M10-03, PW-M10-04, PW-M10-05, PW-M10-06, PW-M10-07, PW-M10-08, PW-M10-09, PW-M10-10, PW-M11-01, PW-M11-02, PW-M11-03, PW-M11-04, PW-M11-05, PW-M11-06, PW-M11-07, PW-M12-01, PW-M12-02, PW-M12-03, PW-M12-04, PW-M12-05, PW-M12-06, PW-M12-07, PW-M12-08, PW-M12-09, PW-M12-10, RSP-07, PH-09, PH-10, KI-01, KI-02, KI-03, KI-06, KI-07
+
+### In progress (18)
+
+GLB-12, GLB-28, GLB-36, GLB-42, GLB-43, GLB-44, GLB-45, GLB-46, PW-M14-02, RSP-01, RSP-05, RSP-06, MST-01, MST-02, MST-04, MST-06, MST-07, MST-08
+
+### Partially implemented (`[PARTIAL]`) (34)
+
+Code exists but the requirement is not fully met: GLB-47, GLB-55, TBL-19, TBL-22, TBL-25, TBL-26, TBL-27, TBL-29, TBL-34, FRM-01, FRM-03, FRM-04, FRM-09, FRM-10, CIRC-18, USR-06, AUT-02, AUT-10, CAT-06, CAT-16, CAT-17, DSH-03, DSH-07, DSH-08, DSH-09, DSH-13, DSH-14, DATA-06, PW-M6-05, PW-M6-08, PW-M6-09, RSP-03, RSP-04, RSP-08
+
+### Implemented but not verified (status IMPLEMENTED) (116)
+
+Code and/or tests exist; no recorded browser/behaviour check: GLB-01, GLB-03, GLB-05, GLB-07, GLB-09, GLB-10, GLB-11, GLB-13, GLB-14, GLB-18, GLB-19, GLB-20, GLB-21, GLB-22, GLB-23, GLB-25, GLB-26, GLB-27, GLB-29, GLB-30, GLB-31, GLB-32, GLB-33, GLB-35, GLB-37, GLB-38, GLB-40, GLB-41, GLB-47, GLB-48, GLB-50, GLB-51, GLB-52, GLB-53, GLB-54, GLB-55, GLB-56, GLB-57, GLB-58, GLB-59, GLB-60, GLB-61, OPS-01, NAV-06, NAV-07, NAV-09, TBL-05, TBL-18, TBL-22, TBL-23, TBL-24, TBL-29, TBL-33, TBL-34, SEL-04, SEL-06, SEL-07, SEL-08, FRM-01, FRM-03, FRM-04, FRM-05, FRM-09, FRM-10, FRM-13, FRM-14, CIRC-03, CIRC-04, CIRC-05, CIRC-18, USR-06, USR-09, MEM-03, AUT-01, AUT-02, CTG-03, CAT-06, CAT-08, CAT-10, CAT-11, CAT-12, CAT-14, CAT-16, CAT-17, CAT-20, CAT-29, CAT-30, DSH-07, DSH-08, DSH-09, DSH-13, DSH-14, DSH-16, DSH-19, DSH-20, TRN-03, TRN-12, DATA-06, PW-M6-04, PW-M6-06, PW-M6-08, PW-M6-09, PW-M8-08, PW-M13-01, RSP-03, RSP-08, MST-03, MST-05, PH-01, PH-02, PH-03, PH-04, PH-05, PH-06, PH-07, PH-08
+
+### Implemented but a verification dimension is missing (`[GAP]`: ar/en, 390 px, role, state) (38)
+
+GLB-19, GLB-23, GLB-25, GLB-29, GLB-31, GLB-32, GLB-48, GLB-50, GLB-51, GLB-52, NAV-06, NAV-07, NAV-09, TBL-05, TBL-18, TBL-23, TBL-24, SEL-04, SEL-06, SEL-08, CIRC-03, CIRC-04, CIRC-05, USR-09, CTG-03, CAT-08, CAT-10, CAT-11, CAT-12, CAT-14, DSH-16, DSH-19, TRN-03, TRN-12, PW-M6-04, PW-M6-06, PW-M8-08, PW-M13-01
+
+### Possibly broken or at risk from later/in-flight changes (`[RISK]`) (7)
+
+GLB-33, NAV-08, SEL-06, CIRC-09, DSH-04, DSH-05, KI-07
+
+### Blocked (3)
+
+PH-11, KI-04, KI-05
+
+### Notes for the next task groups
+
+- Highest-value gaps (all NOT_STARTED): catalogue cards and book details UI (CAT), dashboard redesign and role-specific dashboards (DSH, NAV-08), authors details/create/edit pages (AUT), `endpoint` + `oldData` form pattern and pages instead of dialogs for categories and staff accounts (FRM, CTG-02), row-action tooltips (TBL-22), README (GLB-34) and Phases 10-11 (PH-09, PH-10).
+- Verification debt on already built work: MEMBER navigation after the footer move, catalogue filter chevron alignment, role-matrix in the browser, 390 px checks for tables/filters/user details, one-action table, blocked-member variants of the Issue dialog, destructive confirmations.
+- The audit log only records five actions, so librarian activity (USR-06) is narrower than the owner's examples; decide whether to extend auditing (book create/update, member management, reservations) or accept the limitation ("wherever supported by the existing audit log").
+- The translation split is verified (TRN) but still uncommitted: commit and push it, then update docs that mention `messages/{ar,en}.json` (KI-07).
