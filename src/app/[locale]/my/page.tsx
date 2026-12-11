@@ -1,4 +1,4 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/ui/page-header";
 import { UserRole } from "@/enums";
 import { MemberDashboardView } from "@/features/dashboard/components/member-dashboard-view";
@@ -12,13 +12,14 @@ export default async function MemberDashboardPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const user = await requirePageUser(locale, [UserRole.MEMBER], "/my");
+  await requirePageUser(locale, [UserRole.MEMBER], "/my");
   const t = await getTranslations("dashboard.member");
+  const format = await getFormatter();
 
   return (
-    <IntlScope files={["dashboard", "fines"]}>
+    <IntlScope files={["dashboard", "books"]}>
       <>
-        <PageHeader title={t("title")} description={t("welcome", { name: user.fullName })} />
+        <PageHeader className="pb-4" title={t("title")} description={format.dateTime(new Date(), { dateStyle: "full" })} />
         <MemberDashboardView />
       </>
     </IntlScope>

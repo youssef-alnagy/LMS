@@ -203,6 +203,11 @@ class MembersService {
     return { count, members: members.map(toUserProfile) };
   }
 
+  /** Dashboard: members who can borrow right now (ACTIVE). */
+  async activeCount(): Promise<number> {
+    return (await executor()).getRepository(User).countBy({ role: UserRole.MEMBER, status: UserStatus.ACTIVE });
+  }
+
   private async findMember(id: number): Promise<User> {
     const member = await (await executor())
       .getRepository(User)

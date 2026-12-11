@@ -2,79 +2,105 @@
   "dashboard": {
     "staff": {
       "title": "لوحة التحكم",
-      "welcome": "مرحبًا {name}. إليك ما يجري على مكتب الإعارة.",
       "loadError": "تعذّر تحميل لوحة التحكم",
-      "showing": "عرض {shown} من {total}",
-      "quickActions": {
+      "actions": {
         "title": "إجراءات سريعة",
         "issue": "إعارة كتاب",
-        "issueHint": "اختر العضو والكتاب ثم أكّد",
         "return": "إرجاع كتاب",
-        "returnHint": "اختر العضو والكتاب الذي يعيده",
-        "members": "الأعضاء",
-        "membersHint": "ابحث عن الأعضاء وسجّلهم واعتمدهم",
-        "catalogue": "الفهرس",
-        "catalogueHint": "تصفّح كتب المكتبة"
+        "newMember": "عضو جديد",
+        "newBook": "كتاب جديد"
       },
-      "stats": {
-        "title": "نظرة على اليوم",
-        "issuedToday": "أُعيرت اليوم",
-        "returnedToday": "أُرجعت اليوم",
-        "overdue": "إعارات متأخرة",
-        "pendingApprovals": "بانتظار الاعتماد",
-        "readyForPickup": "جاهزة للاستلام"
+      "metrics": {
+        "title": "المكتبة اليوم",
+        "activeLoans": "الإعارات الجارية",
+        "activeLoansContext": "أُعير {issued} · أُرجع {returned} اليوم",
+        "overdue": "متأخرة",
+        "overdueContext": "تجاوزت موعد الإرجاع",
+        "overdueNone": "لا توجد إعارات متأخرة",
+        "ready": "جاهزة للاستلام",
+        "readyContext": "أقرب انتهاء للحجز {date}",
+        "readyNone": "لا توجد حجوزات بانتظار الاستلام",
+        "pending": "بانتظار الاعتماد",
+        "pendingContext": "تسجيلات تحتاج مراجعة",
+        "pendingNone": "لا شيء بانتظار الاعتماد",
+        "fines": "غرامات غير مسددة",
+        "finesContext": "{count, plural, =0 {لا توجد غرامات غير مسددة} one {غرامة واحدة غير مسددة} two {غرامتان غير مسددتين} few {# غرامات غير مسددة} many {# غرامة غير مسددة} other {# غرامة غير مسددة}}"
       },
-      "overdue": {
-        "title": "الإعارات المتأخرة",
-        "description": "الأقدم موعدًا أولًا.",
-        "emptyTitle": "لا توجد إعارات متأخرة",
-        "emptyDescription": "جميع الكتب المعارة ضمن موعد إرجاعها.",
-        "viewAll": "عرض كل الإعارات المتأخرة",
-        "dueOn": "موعد الإرجاع"
+      "attention": {
+        "title": "تحتاج إلى انتباه",
+        "viewAll": "عرض الكل",
+        "overdue": {
+          "title": "الإعارات المتأخرة",
+          "empty": "لا توجد إعارات متأخرة",
+          "days": "{count, plural, one {متأخرة يومًا} two {متأخرة يومين} few {متأخرة # أيام} many {متأخرة # يومًا} other {متأخرة # يوم}}",
+          "due": "الاستحقاق"
+        },
+        "ready": {
+          "title": "جاهزة للاستلام",
+          "empty": "لا توجد حجوزات بانتظار الاستلام",
+          "expires": "ينتهي"
+        },
+        "pending": {
+          "title": "بانتظار الاعتماد",
+          "empty": "لا توجد تسجيلات بانتظار الاعتماد",
+          "registered": "سُجّل"
+        }
       },
-      "pending": {
-        "title": "أعضاء بانتظار الاعتماد",
-        "description": "افتح الملف الشخصي لاعتماد التسجيل أو رفضه.",
-        "emptyTitle": "لا توجد تسجيلات معلّقة",
-        "emptyDescription": "ستظهر هنا التسجيلات الجديدة لاعتمادها.",
-        "review": "مراجعة",
-        "viewAll": "عرض كل الأعضاء المعلّقين"
+      "activity": {
+        "title": "آخر النشاطات",
+        "viewAll": "عرض سجل المراجعة",
+        "empty": "لا يوجد نشاط بعد",
+        "aBook": "كتابًا",
+        "aMember": "عضوًا",
+        "issued": "<actor>{actorName}</actor> أعار <book>{bookTitle}</book> إلى <member>{memberName}</member>",
+        "returned": "<actor>{actorName}</actor> استلم <book>{bookTitle}</book> من <member>{memberName}</member>",
+        "fineWaived": "<actor>{actorName}</actor> أسقط غرامة عن <member>{memberName}</member>",
+        "roleChanged": "<actor>{actorName}</actor> غيّر دور <member>{memberName}</member>",
+        "policyChanged": "<actor>{actorName}</actor> حدّث سياسات المكتبة"
+      },
+      "glance": {
+        "title": "المكتبة بنظرة",
+        "titles": "العناوين",
+        "copies": "النسخ المتاحة",
+        "copiesValue": "{available} من {total}",
+        "members": "الأعضاء النشطون"
       }
     },
     "member": {
       "title": "لوحتي",
-      "welcome": "مرحبًا {name}. هذه حالة حسابك.",
-      "summary": "ملخص",
       "loadError": "تعذّر تحميل لوحتك",
-      "stats": {
-        "onLoan": "كتب مُعارة",
-        "reservations": "حجوزات قائمة",
-        "unpaidFines": "غرامات غير مسددة",
-        "unreadNotifications": "إشعارات غير مقروءة"
+      "viewAll": "عرض الكل",
+      "metrics": {
+        "title": "ملخص",
+        "loans": "قيد الإعارة",
+        "loansContext": "{count, plural, =0 {لم تستعر شيئًا} one {كتاب واحد مستعار} two {كتابان مستعاران} few {# كتب مستعارة} many {# كتابًا مستعارًا} other {# كتاب مستعار}}",
+        "due": "قريبة الاستحقاق أو متأخرة",
+        "dueContext": "{overdue} متأخرة · {dueSoon} قريبة الاستحقاق",
+        "ready": "جاهزة للاستلام",
+        "readyContext": "محجوزة حتى {date}",
+        "waitingContext": "{count, plural, =0 {لا توجد حجوزات بالانتظار} one {حجز واحد في الانتظار} two {حجزان في الانتظار} few {# حجوزات في الانتظار} many {# حجزًا في الانتظار} other {# حجز في الانتظار}}",
+        "fines": "غرامات غير مسددة",
+        "finesOwed": "سدّدها في المكتبة لتتمكن من الاستعارة والحجز",
+        "finesNone": "لا مستحقات"
       },
       "loans": {
-        "title": "الإعارات الحالية",
-        "emptyTitle": "ليست لديك كتب معارة",
-        "emptyDescription": "استعر كتابًا من مكتب المكتبة وسيظهر هنا.",
-        "viewAll": "كل إعاراتي",
-        "due": "موعد الإرجاع",
-        "dueSoon": "يقترب موعده"
+        "title": "إعاراتي",
+        "empty": "ليس لديك كتب مستعارة. استعر كتابًا من مكتب المكتبة.",
+        "due": "الاستحقاق",
+        "daysOverdue": "{count, plural, one {متأخرة يومًا} two {متأخرة يومين} few {متأخرة # أيام} many {متأخرة # يومًا} other {متأخرة # يوم}}",
+        "dueSoon": "قريبة الاستحقاق"
       },
       "reservations": {
         "title": "حجوزاتي",
-        "emptyTitle": "ليست لديك حجوزات",
-        "emptyDescription": "عندما يكون الكتاب غير متاح يمكنك حجزه من صفحته.",
-        "viewAll": "كل حجوزاتي",
-        "holdUntil": "محجوز لك حتى",
+        "empty": "ليس لديك حجوزات. احجز كتابًا غير متاح من صفحته.",
+        "holdUntil": "محجوز حتى",
         "queuePosition": "الترتيب في الطابور #{position}"
       },
-      "fines": {
-        "view": "عرض غراماتي"
-      },
-      "browse": {
-        "title": "اعثر على كتابك التالي",
-        "description": "ابحث في الفهرس بالعنوان أو المؤلف أو الرقم الدولي أو التصنيف.",
-        "action": "تصفّح الفهرس"
+      "recent": {
+        "title": "أُضيفت حديثًا",
+        "browse": "تصفّح الفهرس",
+        "empty": "لا توجد كتب في الفهرس بعد",
+        "loadError": "تعذّر تحميل الكتب الجديدة"
       }
     }
   }

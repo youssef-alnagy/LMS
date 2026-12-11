@@ -223,6 +223,16 @@ class BooksService {
     });
   }
 
+  /** Dashboard: catalogue size without archived titles. `copiesAvailable` is what can be issued today. */
+  async totals(): Promise<{ titles: number; copiesTotal: number; copiesAvailable: number }> {
+    const manager = await executor();
+    const rows: { titles: string; total: string; available: string }[] = await manager.query(
+      `SELECT COUNT(*)::text AS titles, COALESCE(SUM(total_copies), 0)::text AS total, COALESCE(SUM(available_copies), 0)::text AS available FROM books WHERE archived_at IS NULL`,
+    );
+    const row = rows[0];
+    return { titles: Number(row?.titles ?? 0), copiesTotal: Number(row?.total ?? 0), copiesAvailable: Number(row?.available ?? 0) };
+  }
+
   /** Members waiting for the book (PENDING reservations): `queueLength` and the FR-09 archive guard. */
   async countWaiting(bookId: number, manager?: EntityManager): Promise<number> {
     return reservationsService.countPending(bookId, manager);

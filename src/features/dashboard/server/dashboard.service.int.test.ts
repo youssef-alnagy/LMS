@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UserRole, UserStatus } from "@/enums";
+import { finesService } from "@/features/fines/server/fines.service";
 import { loansService } from "@/features/loans/server/loans.service";
 import { reservationsService } from "@/features/reservations/server/reservations.service";
 import type { User } from "@/features/users/server/user.entity";
+import { booksService } from "@/features/books/server/books.service";
+import { insertUser } from "../../../../test/people";
 import { createBook, createLibrarian, createMember, seedPolicy } from "../../../../test/circulation";
 import { resetDatabase } from "../../../../test/db";
 import { dashboardService } from "./dashboard.service";
@@ -32,13 +35,20 @@ const asMember = (u: User) => ({ id: u.id, role: UserRole.MEMBER });
 
 describe("dashboardService.staff", () => {
   it("is all zeros and empty lists on an empty library", async () => {
-    expect(await dashboardService.staff()).toEqual({
+    expect(await dashboardService.staff(UserRole.LIBRARIAN)).toEqual({
       today: { issued: 0, returned: 0 },
+      activeLoansCount: 0,
       overdueCount: 0,
       overdueLoans: [],
       pendingMembers: [],
       pendingMembersCount: 0,
       readyReservationsCount: 0,
+      readyReservations: [],
+      unpaidFines: { total: "0.00", count: 0 },
+      recentActivity: [],
+    });
+    expect(await dashboardService.staff(UserRole.ADMIN)).toMatchObject({
+      library: { titles: 0, copiesTotal: 0, copiesAvailable: 0, activeMembers: 2 },
     });
   });
 
@@ -52,11 +62,11 @@ describe("dashboardService.staff", () => {
     await issue(bob.id, c.id);
     await loansService.returnLoan(yesterday.id, librarian.id);
 
-    expect(await dashboardService.staff()).toMatchObject({ today: { issued: 2, returned: 1 } });
+    expect(await dashboardService.staff(UserRole.LIBRARIAN)).toMatchObject({ today: { issued: 2, returned: 1 } });
     setNow("2026-03-10T21:59:00Z"); // still 03-10 in Cairo
-    expect(await dashboardService.staff()).toMatchObject({ today: { issued: 1, returned: 0 } });
+    expect(await dashboardService.staff(UserRole.LIBRARIAN)).toMatchObject({ today: { issued: 1, returned: 0 } });
     setNow("2026-03-12T10:00:00Z");
-    expect(await dashboardService.staff()).toMatchObject({ today: { issued: 0, returned: 0 } });
+    expect(await dashboardService.staff(UserRole.LIBRARIAN)).toMatchObject({ today: { issued: 0, returned: 0 } });
   });
 
   it("lists at most 10 overdue loans, oldest due first, with the full count; returned and not-yet-due loans are excluded", async () => {
@@ -74,7 +84,7 @@ describe("dashboardService.staff", () => {
     expect(notDue.dueDate).toBe("2026-03-06");
 
     setNow("2026-02-21T09:00:00Z");
-    const dashboard = await dashboardService.staff();
+    const dashboard = await dashboardService.staff(UserRole.LIBRARIAN);
     expect(dashboard.overdueCount).toBe(11); // 12 overdue minus the returned one
     expect(dashboard.overdueLoans).toHaveLength(10);
     const dues = dashboard.overdueLoans.map((l) => l.dueDate);
@@ -93,14 +103,14 @@ describe("dashboardService.staff", () => {
     const { getDataSource } = await import("@/lib/database/database");
     await (await getDataSource()).query(`UPDATE loans SET status = 'OVERDUE' WHERE id = $1`, [first.id]);
     setNow("2026-02-01T09:00:00Z");
-    expect((await dashboardService.staff()).overdueCount).toBe(2);
+    expect((await dashboardService.staff(UserRole.LIBRARIAN)).overdueCount).toBe(2);
   });
 
   it("counts pending members in full, lists the 10 oldest registrations, and ignores other statuses", async () => {
     const pending: User[] = [];
     for (let i = 0; i < 12; i++) pending.push(await createMember({ email: `p${i}@test.local`, fullName: `Pending ${i}`, status: UserStatus.PENDING }));
     await createMember({ email: "sus@test.local", status: UserStatus.SUSPENDED });
-    const dashboard = await dashboardService.staff();
+    const dashboard = await dashboardService.staff(UserRole.LIBRARIAN);
     expect(dashboard.pendingMembersCount).toBe(12);
     expect(dashboard.pendingMembers).toHaveLength(10);
     expect(dashboard.pendingMembers.map((m) => m.id)).toEqual(pending.slice(0, 10).map((m) => m.id));
@@ -108,13 +118,83 @@ describe("dashboardService.staff", () => {
     expect(dashboard.pendingMembers[0]).not.toHaveProperty("passwordHash");
   });
 
-  it("counts READY reservations only", async () => {
+  it("counts READY reservations only and lists them with their hold expiry, soonest first", async () => {
     const book = await createBook({ title: "Dune" });
     const loan = await issue(alice.id, book.id);
     await reservationsService.create(asMember(bob), { bookId: book.id });
-    expect((await dashboardService.staff()).readyReservationsCount).toBe(0);
+    const before = await dashboardService.staff(UserRole.LIBRARIAN);
+    expect(before.readyReservationsCount).toBe(0);
+    expect(before.readyReservations).toEqual([]);
     await loansService.returnLoan(loan.id, librarian.id); // the copy is held for Bob
-    expect((await dashboardService.staff()).readyReservationsCount).toBe(1);
+    const after = await dashboardService.staff(UserRole.LIBRARIAN);
+    expect(after.readyReservationsCount).toBe(1);
+    expect(after.readyReservations).toMatchObject([{ status: "READY", book: { title: "Dune" }, member: { id: bob.id } }]);
+    expect(after.readyReservations[0]?.expiresAt).not.toBeNull();
+  });
+
+  it("counts loans currently out (ACTIVE and OVERDUE), not returned ones", async () => {
+    const [a, b, c] = [await createBook(), await createBook(), await createBook()];
+    const first = await issue(alice.id, a.id);
+    await issue(alice.id, b.id);
+    await issue(bob.id, c.id);
+    await loansService.returnLoan(first.id, librarian.id);
+    expect((await dashboardService.staff(UserRole.LIBRARIAN)).activeLoansCount).toBe(2);
+  });
+
+  it("totals every member's UNPAID fines; paid fines are not counted", async () => {
+    const [a, b] = [await createBook(), await createBook()];
+    setNow("2026-01-01T09:00:00Z");
+    const first = await issue(alice.id, a.id);
+    const second = await issue(bob.id, b.id);
+    setNow("2026-01-20T09:00:00Z"); // 5 days late at 1.00
+    const { fine } = await loansService.returnLoan(first.id, librarian.id);
+    await loansService.returnLoan(second.id, librarian.id);
+    expect((await dashboardService.staff(UserRole.LIBRARIAN)).unpaidFines).toEqual({ total: "10.00", count: 2 });
+    await finesService.pay(fine!.id, librarian.id);
+    expect((await dashboardService.staff(UserRole.LIBRARIAN)).unpaidFines).toEqual({ total: "5.00", count: 1 });
+  });
+
+  it("gives recent activity newest first with the names resolved; librarians see circulation only, admins everything", async () => {
+    const dune = await createBook({ title: "Dune" });
+    const loan = await issue(alice.id, dune.id);
+    await loansService.returnLoan(loan.id, librarian.id);
+    const admin = await insertUser({ role: UserRole.ADMIN, status: UserStatus.ACTIVE, email: "admin@test.local", fullName: "Ada Admin" });
+    const { getDataSource } = await import("@/lib/database/database");
+    await (await getDataSource()).query(
+      `INSERT INTO audit_logs (action, actor_id, entity_type, entity_id, details) VALUES ('ROLE_CHANGED', $1, 'user', $2, '{"from":"MEMBER","to":"LIBRARIAN"}'), ('POLICY_CHANGED', $1, 'policy', 1, '{}')`,
+      [admin.id, librarian.id],
+    );
+
+    const forLibrarian = (await dashboardService.staff(UserRole.LIBRARIAN)).recentActivity;
+    expect(forLibrarian.map((a) => a.action)).toEqual(["LOAN_RETURNED", "LOAN_ISSUED"]);
+    expect(forLibrarian[0]).toMatchObject({
+      actor: { id: librarian.id },
+      book: { id: dune.id, title: "Dune" },
+      member: { id: alice.id, fullName: "Alice" },
+    });
+
+    const forAdmin = (await dashboardService.staff(UserRole.ADMIN)).recentActivity;
+    expect(forAdmin.map((a) => a.action)).toEqual(["POLICY_CHANGED", "ROLE_CHANGED", "LOAN_RETURNED", "LOAN_ISSUED"]);
+    expect(forAdmin[0]).toMatchObject({ actor: { fullName: "Ada Admin" }, book: null, member: null });
+    expect(forAdmin[1]).toMatchObject({ member: { id: librarian.id }, book: null });
+  });
+
+  it("limits recent activity to 8 entries", async () => {
+    const books = await Promise.all(Array.from({ length: 10 }, (_, i) => createBook({ title: `B${i}` })));
+    for (const book of books) await issue(alice.id, book.id);
+    expect((await dashboardService.staff(UserRole.LIBRARIAN)).recentActivity).toHaveLength(8);
+  });
+
+  it("adds the library summary for admins only (archived titles excluded)", async () => {
+    const [a, b] = [await createBook({ title: "A", copies: 3 }), await createBook({ title: "B", copies: 2 })];
+    const gone = await createBook({ title: "Gone", copies: 5 });
+    await booksService.archive(gone.id);
+    await issue(alice.id, a.id);
+    await createMember({ email: "sus@test.local", status: UserStatus.SUSPENDED });
+    expect(b.id).toBeGreaterThan(0);
+    const admin = await dashboardService.staff(UserRole.ADMIN);
+    expect(admin.library).toEqual({ titles: 2, copiesTotal: 5, copiesAvailable: 4, activeMembers: 2 });
+    expect(await dashboardService.staff(UserRole.LIBRARIAN)).not.toHaveProperty("library");
   });
 });
 

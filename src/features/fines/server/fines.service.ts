@@ -110,6 +110,15 @@ class FinesService {
     return rows[0]?.total ?? "0.00";
   }
 
+  /** Dashboard: what every member still owes (UNPAID fines) and how many fines make it up. */
+  async unpaidSummary(): Promise<{ total: string; count: number }> {
+    const manager = await executor();
+    const rows: { total: string; count: string }[] = await manager.query(
+      `SELECT COALESCE(SUM(amount), 0)::numeric(10,2)::text AS total, COUNT(*)::text AS count FROM fines WHERE status = 'UNPAID'`,
+    );
+    return { total: rows[0]?.total ?? "0.00", count: Number(rows[0]?.count ?? 0) };
+  }
+
   /** FR-33/34: staff collect the full amount in cash. UNPAID only; the fine row is locked. */
   async pay(id: number, staffId: number): Promise<FineDto> {
     return withTransaction(async ({ manager }) => {

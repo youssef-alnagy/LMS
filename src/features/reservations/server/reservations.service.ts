@@ -238,6 +238,18 @@ class ReservationsService {
     return (await executor()).getRepository(Reservation).countBy({ status: ReservationStatus.READY });
   }
 
+  /** Dashboard: the `limit` READY holds waiting at the desk, the ones expiring first on top. */
+  async readySummary(limit: number): Promise<ReservationDto[]> {
+    const manager = await executor();
+    const rows = await reservationQuery(manager)
+      .where("r.status = :status", { status: ReservationStatus.READY })
+      .orderBy("r.expiresAt", "ASC", "NULLS LAST")
+      .addOrderBy("r.id", "ASC")
+      .limit(limit)
+      .getMany();
+    return dtosFor(manager, rows);
+  }
+
   /** Dashboard: a member's open reservations (READY first, by hold expiry, then the waiting ones oldest first). */
   async openForMember(memberId: number): Promise<ReservationDto[]> {
     const manager = await executor();

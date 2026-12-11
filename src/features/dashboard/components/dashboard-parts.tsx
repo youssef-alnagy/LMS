@@ -1,93 +1,181 @@
 "use client";
 
-import type { LucideIcon } from "lucide-react";
+import { ArrowRight, type LucideIcon } from "lucide-react";
+import { useTimeZone } from "next-intl";
 import type { ReactNode } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
+import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
+import { calendarDateIn } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
-type Tone = "default" | "danger" | "warning" | "success";
+export type Tone = "default" | "danger" | "warning";
 
-const TONE: Record<Tone, string> = {
-  default: "bg-primary-soft text-primary-soft-foreground",
+const CHIP: Record<Tone, string> = {
+  default: "bg-surface-sunken text-muted-foreground",
   danger: "bg-danger-soft text-danger-foreground",
   warning: "bg-warning-soft text-warning-foreground",
-  success: "bg-success-soft text-success-foreground",
+};
+const VALUE: Record<Tone, string> = {
+  default: "text-foreground",
+  danger: "text-danger-foreground",
+  warning: "text-warning-foreground",
 };
 
-/** One headline number. With `href` the whole card is a link to the screen behind it. */
-export function StatCard({
+export const dashboardLinkClass = "font-medium underline-offset-4 hover:text-primary hover:underline";
+
+/** Today's calendar date in the library timezone (for "N days overdue"). */
+export function useLibraryToday(): string {
+  const timeZone = useTimeZone() ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return calendarDateIn(timeZone);
+}
+
+/**
+ * One headline number: label, value and a single context line. The whole tile links to the list
+ * behind it. `tone` colours the icon and number (pass a non-default tone only when the value is > 0).
+ */
+export function MetricTile({
   icon: Icon,
   label,
   value,
+  context,
   href,
   tone = "default",
   loading = false,
+  className,
 }: {
   icon: LucideIcon;
   label: string;
   value: ReactNode;
-  href?: string;
+  context: ReactNode;
+  href: string;
   tone?: Tone;
   loading?: boolean;
+  className?: string;
 }) {
-  const body = (
-    <Card className={cn("h-full", href && "hover:border-primary/50 transition-colors")}>
-      <CardContent className="flex items-center gap-4 p-5">
-        <span aria-hidden="true" className={cn("flex size-11 shrink-0 items-center justify-center rounded-full", TONE[tone])}>
-          <Icon className="size-5" />
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "group border-border bg-surface shadow-card h-full hover:border-primary/40 focus-visible:ring-ring block min-w-0 rounded-lg border p-4 transition-colors focus-visible:ring-2 focus-visible:outline-none",
+        className,
+      )}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-muted-foreground text-sm leading-snug">{label}</p>
+        <span aria-hidden="true" className={cn("flex size-7 shrink-0 items-center justify-center rounded-md", CHIP[tone])}>
+          <Icon className="size-4" />
         </span>
-        <div className="min-w-0">
-          <p className="text-muted-foreground text-sm">{label}</p>
-          {loading ? <Skeleton className="mt-1 h-7 w-14" /> : <p className="text-2xl font-semibold tabular-nums">{value}</p>}
-        </div>
-      </CardContent>
-    </Card>
-  );
-  return href ? (
-    <Link href={href} className="focus-visible:ring-ring block rounded-lg focus-visible:ring-2 focus-visible:outline-none">
-      {body}
+      </div>
+      {loading ? (
+        <>
+          <Skeleton className="mt-2 h-8 w-16" />
+          <Skeleton className="mt-2 h-4 w-28" />
+        </>
+      ) : (
+        <>
+          <p className={cn("mt-1 text-2xl leading-tight font-semibold tabular-nums", VALUE[tone])}>{value}</p>
+          <p className="text-muted-foreground mt-0.5 text-xs leading-snug">{context}</p>
+        </>
+      )}
     </Link>
-  ) : (
-    body
   );
 }
 
-/** A titled card for a list section (overdue loans, current loans…). */
-export function ListCard({
+/** A titled block of the dashboard: header row (title, count, "view all") over a divided list. */
+export function Panel({
   title,
-  description,
-  footer,
+  count,
+  viewAll,
+  children,
+  className,
+}: {
+  title: string;
+  count?: number;
+  viewAll?: { href: string; label: string };
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Card className={cn("overflow-hidden", className)}>
+      <div className="border-border flex items-center justify-between gap-3 border-b px-4 py-3">
+        <h2 className="flex items-center gap-2 text-sm font-semibold">
+          {title}
+          {count !== undefined && count > 0 ? (
+            <span className="bg-surface-sunken text-muted-foreground rounded-full px-2 py-0.5 text-xs font-medium tabular-nums">{count}</span>
+          ) : null}
+        </h2>
+        {viewAll ? <ViewAll href={viewAll.href} label={viewAll.label} /> : null}
+      </div>
+      {children}
+    </Card>
+  );
+}
+
+/** A group inside a Panel (e.g. "Overdue loans" within "Needs attention"). */
+export function PanelGroup({
+  title,
+  count,
+  viewAll,
   children,
 }: {
   title: string;
-  description?: string;
-  footer?: ReactNode;
+  count: number;
+  viewAll?: { href: string; label: string };
   children: ReactNode;
 }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        {description ? <CardDescription>{description}</CardDescription> : null}
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {children}
-        {footer ? <div className="border-border border-t pt-3 text-sm">{footer}</div> : null}
-      </CardContent>
-    </Card>
+    <section aria-label={title} className="border-border border-b last:border-b-0">
+      <div className="bg-surface-muted flex items-center justify-between gap-3 px-4 py-2">
+        <h3 className="text-muted-foreground flex items-center gap-2 text-xs font-semibold tracking-wide uppercase">
+          {title}
+          {count > 0 ? <span className="text-foreground tabular-nums">{count}</span> : null}
+        </h3>
+        {viewAll && count > 0 ? <ViewAll href={viewAll.href} label={viewAll.label} /> : null}
+      </div>
+      {children}
+    </section>
   );
+}
+
+export function ViewAll({ href, label }: { href: string; label: string }) {
+  return (
+    <Link href={href} className="text-primary inline-flex items-center gap-1 text-xs font-medium underline-offset-4 hover:underline">
+      {label}
+      <ArrowRight aria-hidden="true" className="size-3.5 rtl:rotate-180" />
+    </Link>
+  );
+}
+
+/** Divided rows. Use `<li className={ROW}>` for each. */
+export function RowList({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <ul aria-label={label} className="divide-border divide-y">
+      {children}
+    </ul>
+  );
+}
+export const ROW = "flex items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5";
+
+export function EmptyLine({ children }: { children: ReactNode }) {
+  return <p className="text-muted-foreground px-4 py-3 text-sm">{children}</p>;
 }
 
 export function ListSkeleton({ rows = 3, label }: { rows?: number; label: string }) {
   return (
-    <div className="space-y-3" role="status" aria-label={label}>
+    <div className="divide-border divide-y" role="status" aria-label={label}>
       {Array.from({ length: rows }, (_, index) => (
-        <Skeleton key={index} className="h-12 w-full" />
+        <div key={index} className="space-y-1.5 px-4 py-3">
+          <Skeleton className="h-4 w-2/3" />
+          <Skeleton className="h-3 w-1/3" />
+        </div>
       ))}
     </div>
   );
 }
 
-export const dashboardLinkClass = "text-primary font-medium underline-offset-4 hover:underline";
+/** A section's inline error with its own retry. */
+export function SectionError({ title, onRetry }: { title: string; onRetry: () => void }) {
+  return <ErrorState className="px-4 py-6" title={title} onRetry={onRetry} />;
+}

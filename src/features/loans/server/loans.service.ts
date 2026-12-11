@@ -309,6 +309,11 @@ class LoansService {
     return { count, loans: loans.map((l) => toLoanDto(l, today)) };
   }
 
+  /** Dashboard: loans currently out (ACTIVE or OVERDUE). */
+  async activeCount(): Promise<number> {
+    return (await executor()).getRepository(Loan).countBy({ status: In(OPEN_STATUSES) });
+  }
+
   /** Dashboard: all of a member's open (ACTIVE / OVERDUE) loans, soonest due first. */
   async openForMember(memberId: number): Promise<LoanDto[]> {
     const loans = await loanQuery(await executor())

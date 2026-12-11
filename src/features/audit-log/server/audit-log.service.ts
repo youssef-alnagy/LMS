@@ -1,5 +1,5 @@
 import "server-only";
-import type { EntityManager } from "typeorm";
+import { In, type EntityManager } from "typeorm";
 import type { AuditAction } from "@/enums";
 import { env } from "@/lib/config/env";
 import { toPage } from "@/lib/database/base.service";
@@ -17,6 +17,15 @@ export interface AuditEntry {
   details?: Record<string, unknown> | null;
 }
 
+export interface RecentAuditEntry {
+  id: number;
+  action: AuditAction;
+  actorId: number;
+  entityId: number | null;
+  details: Record<string, unknown> | null;
+  createdAt: string;
+}
+
 /** FR-42 audit trail: entries are written inside the caller's transaction, read by the Admin screen. */
 export const auditLogService = {
   async record(manager: EntityManager, entry: AuditEntry): Promise<void> {
@@ -30,6 +39,24 @@ export const auditLogService = {
         details: entry.details ?? null,
       }),
     );
+  },
+
+  /** Dashboard: the newest entries of the given actions (read-only; no actor join, ids only). */
+  async recent(actions: readonly AuditAction[], limit: number): Promise<RecentAuditEntry[]> {
+    const manager = (await getDataSource()).manager;
+    const rows = await manager.getRepository(AuditLog).find({
+      where: { action: In([...actions]) },
+      order: { createdAt: "DESC", id: "DESC" },
+      take: limit,
+    });
+    return rows.map((row) => ({
+      id: Number(row.id),
+      action: row.action,
+      actorId: row.actorId,
+      entityId: row.entityId,
+      details: row.details,
+      createdAt: row.createdAt.toISOString(),
+    }));
   },
 
   /**

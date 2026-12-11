@@ -1,311 +1,324 @@
 "use client";
 
-import {
-  AlertTriangle,
-  ArrowRight,
-  BookDown,
-  BookOpen,
-  BookUp,
-  CalendarCheck,
-  UserCheck,
-  Users,
-} from "lucide-react";
-import { useTranslations } from "next-intl";
-import type { LucideIcon } from "lucide-react";
-import { DateText } from "@/components/shared/date-text";
-import { IdText } from "@/components/shared/id-text";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { ErrorState } from "@/components/ui/error-state";
-import type { LoanDto } from "@/features/loans/loans.types";
-import type { UserProfile } from "@/features/users/users.types";
-import { useCirculationDialogs } from "@/features/loans/components/circulation/circulation-dialogs-provider";
+import { AlertTriangle, BookCopy, CalendarCheck, Receipt, UserCheck } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+import { DateText, DateTimeText } from "@/components/shared/date-text";
+import { MoneyText } from "@/components/shared/money-text";
+import { AuditAction } from "@/enums";
 import { Link } from "@/i18n/navigation";
 import { useApiQuery } from "@/lib/api-client";
-import { cn } from "@/lib/utils";
+import { daysBetween } from "@/lib/dates";
 import { dashboardApi } from "../client/dashboard.api";
-import { dashboardLinkClass, ListCard, ListSkeleton, StatCard } from "./dashboard-parts";
+import type { ActivityItem, LibrarySummary, StaffDashboard } from "../dashboard.types";
+import {
+  dashboardLinkClass,
+  EmptyLine,
+  ListSkeleton,
+  MetricTile,
+  Panel,
+  PanelGroup,
+  ROW,
+  RowList,
+  SectionError,
+  useLibraryToday,
+  type Tone,
+} from "./dashboard-parts";
 
-const QUICK_ACTION_BASE =
-  "focus-visible:ring-ring flex w-full items-center gap-4 rounded-lg border p-5 text-start shadow-card transition-colors focus-visible:ring-2 focus-visible:outline-none";
+const tone = (value: number, active: Tone): Tone => (value > 0 ? active : "default");
 
-/** A link tile, or (with `onClick`) a button tile that opens a dialog. */
-function QuickAction({
-  href,
-  onClick,
-  icon: Icon,
-  title,
-  hint,
-  primary = false,
-}: {
-  href?: string;
-  onClick?: () => void;
-  icon: LucideIcon;
-  title: string;
-  hint: string;
-  primary?: boolean;
-}) {
-  const className = cn(
-    QUICK_ACTION_BASE,
-    primary
-      ? "border-primary bg-primary text-primary-foreground hover:bg-primary-hover"
-      : "border-border bg-surface text-foreground hover:border-primary/50",
+function MetricRow({ data, loading }: { data: StaffDashboard | undefined; loading: boolean }) {
+  const t = useTranslations("dashboard.staff.metrics");
+  const format = useFormatter();
+  const nextHold = data?.readyReservations[0]?.expiresAt;
+  return (
+    <section aria-label={t("title")} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <MetricTile
+        icon={BookCopy}
+        label={t("activeLoans")}
+        value={data?.activeLoansCount}
+        context={data ? t("activeLoansContext", { issued: data.today.issued, returned: data.today.returned }) : null}
+        href="/staff/loans"
+        loading={loading}
+      />
+      <MetricTile
+        icon={AlertTriangle}
+        label={t("overdue")}
+        value={data?.overdueCount}
+        context={data ? (data.overdueCount > 0 ? t("overdueContext") : t("overdueNone")) : null}
+        href="/staff/loans?status=OVERDUE"
+        tone={data ? tone(data.overdueCount, "danger") : "default"}
+        loading={loading}
+      />
+      <MetricTile
+        icon={CalendarCheck}
+        label={t("ready")}
+        value={data?.readyReservationsCount}
+        context={
+          data
+            ? nextHold
+              ? t("readyContext", { date: format.dateTime(new Date(nextHold), { dateStyle: "medium" }) })
+              : t("readyNone")
+            : null
+        }
+        href="/staff/reservations?status=READY"
+        tone={data ? tone(data.readyReservationsCount, "warning") : "default"}
+        loading={loading}
+      />
+      <MetricTile
+        icon={UserCheck}
+        label={t("pending")}
+        value={data?.pendingMembersCount}
+        context={data ? (data.pendingMembersCount > 0 ? t("pendingContext") : t("pendingNone")) : null}
+        href="/staff/members?status=PENDING"
+        tone={data ? tone(data.pendingMembersCount, "warning") : "default"}
+        loading={loading}
+      />
+      <MetricTile
+        className="col-span-2 sm:col-span-1"
+        icon={Receipt}
+        label={t("fines")}
+        value={data ? <MoneyText amount={data.unpaidFines.total} /> : null}
+        context={data ? t("finesContext", { count: data.unpaidFines.count }) : null}
+        href="/staff/fines"
+        tone={data ? tone(data.unpaidFines.count, "warning") : "default"}
+        loading={loading}
+      />
+    </section>
   );
-  const content = (
-    <>
-      <span
-        aria-hidden="true"
-        className={cn(
-          "flex size-12 shrink-0 items-center justify-center rounded-full",
-          primary ? "bg-primary-foreground/15" : "bg-primary-soft text-primary-soft-foreground",
+}
+
+function Pair({ top, bottom }: { top: ReactNode; bottom: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <p className="truncate text-sm">{top}</p>
+      <p className="text-muted-foreground truncate text-xs">{bottom}</p>
+    </div>
+  );
+}
+
+function NeedsAttention({ data }: { data: StaffDashboard }) {
+  const t = useTranslations("dashboard.staff.attention");
+  const today = useLibraryToday();
+  return (
+    <Panel title={t("title")}>
+      <PanelGroup title={t("overdue.title")} count={data.overdueCount} viewAll={{ href: "/staff/loans?status=OVERDUE", label: t("viewAll") }}>
+        {data.overdueLoans.length === 0 ? (
+          <EmptyLine>{t("overdue.empty")}</EmptyLine>
+        ) : (
+          <RowList label={t("overdue.title")}>
+            {data.overdueLoans.map((loan) => (
+              <li key={loan.id} className={ROW}>
+                <Pair
+                  top={
+                    <Link href={`/books/${loan.book.id}`} className={dashboardLinkClass} dir="auto">
+                      {loan.book.title}
+                    </Link>
+                  }
+                  bottom={
+                    <Link href={`/staff/members/${loan.member.id}`} className="underline-offset-4 hover:underline" dir="auto">
+                      {loan.member.fullName}
+                    </Link>
+                  }
+                />
+                <div className="shrink-0 text-end">
+                  <p className="text-danger-foreground text-sm font-medium">{t("overdue.days", { count: Math.max(1, daysBetween(loan.dueDate, today)) })}</p>
+                  <p className="text-muted-foreground text-xs">
+                    {t("overdue.due")} <DateText value={loan.dueDate} />
+                  </p>
+                </div>
+              </li>
+            ))}
+          </RowList>
         )}
-      >
-        <Icon className="size-6" />
-      </span>
-      <span className="min-w-0">
-        <span className="block text-base font-semibold">{title}</span>
-        <span
-          className={cn(
-            "block text-sm",
-            primary ? "text-primary-foreground/80" : "text-muted-foreground",
-          )}
-        >
-          {hint}
-        </span>
-      </span>
-    </>
-  );
-  if (onClick) {
-    return (
-      <button type="button" aria-haspopup="dialog" onClick={onClick} className={className}>
-        {content}
-      </button>
-    );
-  }
-  return (
-    <Link href={href ?? "/"} className={className}>
-      {content}
-    </Link>
+      </PanelGroup>
+
+      <PanelGroup title={t("ready.title")} count={data.readyReservationsCount} viewAll={{ href: "/staff/reservations?status=READY", label: t("viewAll") }}>
+        {data.readyReservations.length === 0 ? (
+          <EmptyLine>{t("ready.empty")}</EmptyLine>
+        ) : (
+          <RowList label={t("ready.title")}>
+            {data.readyReservations.map((reservation) => (
+              <li key={reservation.id} className={ROW}>
+                <Pair
+                  top={
+                    <Link href={`/books/${reservation.book.id}`} className={dashboardLinkClass} dir="auto">
+                      {reservation.book.title}
+                    </Link>
+                  }
+                  bottom={
+                    <Link href={`/staff/members/${reservation.member.id}`} className="underline-offset-4 hover:underline" dir="auto">
+                      {reservation.member.fullName}
+                    </Link>
+                  }
+                />
+                <p className="text-muted-foreground shrink-0 text-end text-xs">
+                  {t("ready.expires")}
+                  <br />
+                  <DateTimeText value={reservation.expiresAt} dateOnly className="text-foreground text-sm" />
+                </p>
+              </li>
+            ))}
+          </RowList>
+        )}
+      </PanelGroup>
+
+      <PanelGroup title={t("pending.title")} count={data.pendingMembersCount} viewAll={{ href: "/staff/members?status=PENDING", label: t("viewAll") }}>
+        {data.pendingMembers.length === 0 ? (
+          <EmptyLine>{t("pending.empty")}</EmptyLine>
+        ) : (
+          <RowList label={t("pending.title")}>
+            {data.pendingMembers.map((member) => (
+              <li key={member.id} className={ROW}>
+                <Pair
+                  top={
+                    <Link href={`/staff/members/${member.id}`} className={dashboardLinkClass} dir="auto">
+                      {member.fullName}
+                    </Link>
+                  }
+                  bottom={<span dir="ltr">{member.email}</span>}
+                />
+                <p className="text-muted-foreground shrink-0 text-end text-xs">
+                  {t("pending.registered")}
+                  <br />
+                  <DateTimeText value={member.createdAt} dateOnly className="text-foreground text-sm" />
+                </p>
+              </li>
+            ))}
+          </RowList>
+        )}
+      </PanelGroup>
+    </Panel>
   );
 }
 
-function OverdueList({ loans }: { loans: LoanDto[] }) {
-  const t = useTranslations("dashboard.staff.overdue");
+const ACTIVITY_LINK = "font-medium underline decoration-border-strong underline-offset-4 hover:text-primary hover:decoration-primary";
+
+const MESSAGE_KEY = {
+  [AuditAction.LOAN_ISSUED]: "issued",
+  [AuditAction.LOAN_RETURNED]: "returned",
+  [AuditAction.FINE_WAIVED]: "fineWaived",
+  [AuditAction.ROLE_CHANGED]: "roleChanged",
+  [AuditAction.POLICY_CHANGED]: "policyChanged",
+} as const;
+
+function ActivityLine({ item }: { item: ActivityItem }) {
+  const t = useTranslations("dashboard.staff.activity");
+  const format = useFormatter();
+  const { book, member } = item;
+  const memberHref = item.action === AuditAction.ROLE_CHANGED ? `/admin/users/${member?.id}` : `/staff/members/${member?.id}`;
+  // `dir="auto"` keeps an English name readable inside Arabic text and vice versa.
+  const text = t.rich(MESSAGE_KEY[item.action], {
+    actorName: item.actor.fullName,
+    bookTitle: book?.title ?? t("aBook"),
+    memberName: member?.fullName ?? t("aMember"),
+    actor: (chunks) => (
+      <strong className="font-medium" dir="auto">
+        {chunks}
+      </strong>
+    ),
+    book: (chunks) =>
+      book ? (
+        <Link href={`/books/${book.id}`} className={ACTIVITY_LINK} dir="auto">
+          {chunks}
+        </Link>
+      ) : (
+        chunks
+      ),
+    member: (chunks) =>
+      member ? (
+        <Link href={memberHref} className={ACTIVITY_LINK} dir="auto">
+          {chunks}
+        </Link>
+      ) : (
+        chunks
+      ),
+  });
+  const created = new Date(item.createdAt);
   return (
-    <ul className="divide-border divide-y" aria-label={t("title")}>
-      {loans.map((loan) => (
-        <li
-          key={loan.id}
-          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 first:pt-0 last:pb-0"
-        >
-          <div className="min-w-0">
-            <Link href={`/books/${loan.book.id}`} className={dashboardLinkClass}>
-              {loan.book.title}
-            </Link>
-            <p className="text-muted-foreground text-sm">
-              <Link href={`/staff/members/${loan.member.id}`} className={dashboardLinkClass}>
-                {loan.member.fullName}
-              </Link>
-              {" · "}
-              <IdText value={loan.id} prefix="#" />
-            </p>
-          </div>
-          <div className="flex items-center gap-2 text-sm">
-            <span className="text-muted-foreground">{t("dueOn")}</span>
-            <DateText value={loan.dueDate} className="text-danger font-semibold" />
-          </div>
-        </li>
-      ))}
-    </ul>
+    <li className="px-4 py-2.5">
+      <p className="text-sm leading-snug">{text}</p>
+      <time dateTime={item.createdAt} title={format.dateTime(created, { dateStyle: "medium", timeStyle: "short" })} className="text-muted-foreground text-xs">
+        {format.relativeTime(created, new Date())}
+      </time>
+    </li>
   );
 }
 
-function PendingList({ members }: { members: UserProfile[] }) {
-  const t = useTranslations("dashboard.staff.pending");
+function RecentActivity({ items, isAdmin }: { items: ActivityItem[]; isAdmin: boolean }) {
+  const t = useTranslations("dashboard.staff.activity");
   return (
-    <ul className="divide-border divide-y" aria-label={t("title")}>
-      {members.map((member) => (
-        <li
-          key={member.id}
-          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0"
-        >
-          <div className="min-w-0">
-            <p className="font-medium">{member.fullName}</p>
-            <p className="text-muted-foreground text-sm">
-              <span dir="ltr" className="inline-block">
-                {member.email}
-              </span>
-            </p>
-          </div>
-          <Button asChild size="sm" variant="outline">
-            <Link href={`/staff/members/${member.id}`}>{t("review")}</Link>
-          </Button>
-        </li>
-      ))}
-    </ul>
+    <Panel title={t("title")} viewAll={isAdmin ? { href: "/admin/audit-log", label: t("viewAll") } : undefined}>
+      {items.length === 0 ? (
+        <EmptyLine>{t("empty")}</EmptyLine>
+      ) : (
+        <ul aria-label={t("title")} className="divide-border divide-y">
+          {items.map((item) => (
+            <ActivityLine key={item.id} item={item} />
+          ))}
+        </ul>
+      )}
+    </Panel>
   );
 }
 
-/** Staff home (SRS §3.3.1): the desk actions first, then today's activity and what needs attention. */
+function LibraryGlance({ library }: { library: LibrarySummary }) {
+  const t = useTranslations("dashboard.staff.glance");
+  const rows: [string, ReactNode][] = [
+    [t("titles"), library.titles],
+    [t("copies"), t("copiesValue", { available: library.copiesAvailable, total: library.copiesTotal })],
+    [t("members"), library.activeMembers],
+  ];
+  return (
+    <Panel title={t("title")}>
+      <dl className="divide-border divide-y">
+        {rows.map(([label, value]) => (
+          <div key={label} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="font-medium tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </Panel>
+  );
+}
+
+/** Staff home (SRS §3.3.1): metrics row, then what needs attention beside recent activity. Admins get the glance panel. */
 export function StaffDashboardView() {
   const t = useTranslations("dashboard.staff");
   const tc = useTranslations("common");
-  const dialogs = useCirculationDialogs();
   const query = useApiQuery(dashboardApi.staff);
   const data = query.data;
-  const loading = query.isPending;
+  const retry = () => void query.refetch();
 
   return (
-    <div className="space-y-6">
-      <section
-        aria-label={t("quickActions.title")}
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
-      >
-        <QuickAction
-          primary
-          onClick={() => dialogs.openIssue()}
-          icon={BookUp}
-          title={t("quickActions.issue")}
-          hint={t("quickActions.issueHint")}
-        />
-        <QuickAction
-          onClick={() => dialogs.openReturn()}
-          icon={BookDown}
-          title={t("quickActions.return")}
-          hint={t("quickActions.returnHint")}
-        />
-        <QuickAction
-          href="/staff/members"
-          icon={Users}
-          title={t("quickActions.members")}
-          hint={t("quickActions.membersHint")}
-        />
-        <QuickAction
-          href="/"
-          icon={BookOpen}
-          title={t("quickActions.catalogue")}
-          hint={t("quickActions.catalogueHint")}
-        />
-      </section>
-
-      {query.isError ? (
-        <ErrorState title={t("loadError")} onRetry={() => void query.refetch()} />
-      ) : (
-        <>
-          <section
-            aria-label={t("stats.title")}
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5"
-          >
-            <StatCard
-              icon={BookUp}
-              label={t("stats.issuedToday")}
-              value={data?.today.issued}
-              loading={loading}
-            />
-            <StatCard
-              icon={BookDown}
-              label={t("stats.returnedToday")}
-              value={data?.today.returned}
-              loading={loading}
-            />
-            <StatCard
-              icon={AlertTriangle}
-              tone={data && data.overdueCount > 0 ? "danger" : "default"}
-              label={t("stats.overdue")}
-              value={data?.overdueCount}
-              loading={loading}
-              href="/staff/loans?status=OVERDUE"
-            />
-            <StatCard
-              icon={UserCheck}
-              tone={data && data.pendingMembersCount > 0 ? "warning" : "default"}
-              label={t("stats.pendingApprovals")}
-              value={data?.pendingMembersCount}
-              loading={loading}
-              href="/staff/members?status=PENDING"
-            />
-            <StatCard
-              icon={CalendarCheck}
-              tone={data && data.readyReservationsCount > 0 ? "success" : "default"}
-              label={t("stats.readyForPickup")}
-              value={data?.readyReservationsCount}
-              loading={loading}
-              href="/staff/reservations"
-            />
-          </section>
-
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-            <ListCard
-              title={t("overdue.title")}
-              description={t("overdue.description")}
-              footer={
-                data && data.overdueCount > 0 ? (
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-muted-foreground">
-                      {t("showing", { shown: data.overdueLoans.length, total: data.overdueCount })}
-                    </span>
-                    <Link
-                      href="/staff/loans?status=OVERDUE"
-                      className={cn(dashboardLinkClass, "inline-flex items-center gap-1")}
-                    >
-                      {t("overdue.viewAll")}
-                      <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
-                    </Link>
-                  </div>
-                ) : undefined
-              }
-            >
-              {!data ? (
-                <ListSkeleton label={tc("loading")} />
-              ) : data.overdueLoans.length === 0 ? (
-                <EmptyState
-                  className="py-6"
-                  title={t("overdue.emptyTitle")}
-                  description={t("overdue.emptyDescription")}
-                />
-              ) : (
-                <OverdueList loans={data.overdueLoans} />
-              )}
-            </ListCard>
-
-            <ListCard
-              title={t("pending.title")}
-              description={t("pending.description")}
-              footer={
-                data && data.pendingMembersCount > 0 ? (
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-muted-foreground">
-                      {t("showing", {
-                        shown: data.pendingMembers.length,
-                        total: data.pendingMembersCount,
-                      })}
-                    </span>
-                    <Link
-                      href="/staff/members?status=PENDING"
-                      className={cn(dashboardLinkClass, "inline-flex items-center gap-1")}
-                    >
-                      {t("pending.viewAll")}
-                      <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
-                    </Link>
-                  </div>
-                ) : undefined
-              }
-            >
-              {!data ? (
-                <ListSkeleton label={tc("loading")} />
-              ) : data.pendingMembers.length === 0 ? (
-                <EmptyState
-                  className="py-6"
-                  title={t("pending.emptyTitle")}
-                  description={t("pending.emptyDescription")}
-                />
-              ) : (
-                <PendingList members={data.pendingMembers} />
-              )}
-            </ListCard>
-          </div>
-        </>
-      )}
+    <div className="space-y-4">
+      <MetricRow data={data} loading={query.isPending} />
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        {query.isError ? (
+          <Panel title={t("attention.title")} className="lg:col-span-2">
+            <SectionError title={t("loadError")} onRetry={retry} />
+          </Panel>
+        ) : !data ? (
+          <>
+            <Panel title={t("attention.title")}>
+              <ListSkeleton rows={5} label={tc("loading")} />
+            </Panel>
+            <Panel title={t("activity.title")}>
+              <ListSkeleton rows={5} label={tc("loading")} />
+            </Panel>
+          </>
+        ) : (
+          <>
+            {/* The admin-only summary sits under the attention lists so the two columns stay balanced. */}
+            <div className="space-y-4">
+              <NeedsAttention data={data} />
+              {data.library ? <LibraryGlance library={data.library} /> : null}
+            </div>
+            <RecentActivity items={data.recentActivity} isAdmin={Boolean(data.library)} />
+          </>
+        )}
+      </div>
     </div>
   );
 }
