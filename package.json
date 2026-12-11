@@ -13,11 +13,11 @@
     "test:unit": "vitest run --project unit",
     "test:int": "vitest run --project integration",
     "check:private": "node scripts/check-private-packages.mjs",
-    "db:migrate": "tsx ./node_modules/typeorm/cli.js migration:run -d src/lib/database/data-source.ts",
-    "db:revert": "tsx ./node_modules/typeorm/cli.js migration:revert -d src/lib/database/data-source.ts",
+    "db:migrate": "tsx --env-file-if-exists=.env ./node_modules/typeorm/cli.js migration:run -d src/lib/database/data-source.ts",
+    "db:revert": "tsx --env-file-if-exists=.env ./node_modules/typeorm/cli.js migration:revert -d src/lib/database/data-source.ts",
     "db:migration:generate": "node scripts/generate-migration.mjs",
-    "db:test:migrate": "NODE_ENV=test tsx ./node_modules/typeorm/cli.js migration:run -d src/lib/database/data-source.ts",
-    "db:seed": "tsx --conditions=react-server src/lib/database/seeds/run-seed.ts"
+    "db:test:migrate": "NODE_ENV=test tsx --env-file-if-exists=.env ./node_modules/typeorm/cli.js migration:run -d src/lib/database/data-source.ts",
+    "db:seed": "tsx --env-file-if-exists=.env --conditions=react-server src/lib/database/seeds/run-seed.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.13",

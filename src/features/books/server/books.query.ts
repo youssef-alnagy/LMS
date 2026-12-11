@@ -10,7 +10,7 @@ import type { Book } from "./book.entity";
  * and its category as `c`. Search is a case-insensitive contains match over title, author name,
  * category name and ISBN (input normalised, so "978-0-13…" finds the stored digits); the trigram
  * GIN indexes on `books.title` and `authors.name` accelerate the `ILIKE '%term%'` predicates.
- * Authors are matched with an `EXISTS` sub-select, so rows are never duplicated by the join.
+ * Matches are collected with `b.id IN (… UNION …)`, so rows are never duplicated by a join.
  */
 export function applyBookFilters(
   qb: SelectQueryBuilder<Book>,
@@ -18,30 +18,37 @@ export function applyBookFilters(
   includeArchived: boolean,
 ): void {
   if (!includeArchived) qb.andWhere("b.archivedAt IS NULL");
-  if (params.categoryId !== undefined) qb.andWhere("b.categoryId = :categoryId", { categoryId: params.categoryId });
+  if (params.categoryId !== undefined)
+    qb.andWhere("b.categoryId = :categoryId", { categoryId: params.categoryId });
   if (params.authorId !== undefined) {
-    qb.andWhere("EXISTS (SELECT 1 FROM book_authors bf WHERE bf.book_id = b.id AND bf.author_id = :authorId)", {
-      authorId: params.authorId,
-    });
+    qb.andWhere(
+      "EXISTS (SELECT 1 FROM book_authors bf WHERE bf.book_id = b.id AND bf.author_id = :authorId)",
+      {
+        authorId: params.authorId,
+      },
+    );
   }
   if (params.language) qb.andWhere("b.language = :language", { language: params.language });
   // Matches `isAvailable` in the DTO: archived books are never "available".
-  if (params.availability === "available") qb.andWhere("b.availableCopies > 0 AND b.archivedAt IS NULL");
-  if (params.availability === "unavailable") qb.andWhere("(b.availableCopies = 0 OR b.archivedAt IS NOT NULL)");
+  if (params.availability === "available")
+    qb.andWhere("b.availableCopies > 0 AND b.archivedAt IS NULL");
+  if (params.availability === "unavailable")
+    qb.andWhere("(b.availableCopies = 0 OR b.archivedAt IS NOT NULL)");
 
   if (params.search) {
-    const clauses = [
-      "b.title ILIKE :term",
-      "c.name ILIKE :term",
-      `EXISTS (SELECT 1 FROM book_authors ba INNER JOIN authors a ON a.id = ba.author_id
-               WHERE ba.book_id = b.id AND a.name ILIKE :term)`,
+    // A UNION of indexed lookups instead of one OR across joins: each branch uses its own index
+    // (trigram on title/author name, category id), which keeps the count fast at 50k books (NFR-02).
+    const branches = [
+      "SELECT sb.id FROM books sb WHERE sb.title ILIKE :term",
+      "SELECT sb.id FROM books sb INNER JOIN categories sc ON sc.id = sb.category_id WHERE sc.name ILIKE :term",
+      "SELECT ba.book_id FROM book_authors ba INNER JOIN authors a ON a.id = ba.author_id WHERE a.name ILIKE :term",
     ];
     const isbnTerm = normalizeIsbn(params.search);
     if (/^[0-9X]+$/.test(isbnTerm)) {
-      clauses.push("b.isbn LIKE :isbnTerm");
+      branches.push("SELECT sb.id FROM books sb WHERE sb.isbn LIKE :isbnTerm");
       qb.setParameter("isbnTerm", `%${isbnTerm}%`);
     }
-    qb.andWhere(`(${clauses.join(" OR ")})`, { term: containsPattern(params.search) });
+    qb.andWhere(`b.id IN (${branches.join(" UNION ")})`, { term: containsPattern(params.search) });
   }
 }
 

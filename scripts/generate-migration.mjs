@@ -13,6 +13,7 @@ execFileSync(
   "npx",
   [
     "tsx",
+    "--env-file-if-exists=.env",
     "./node_modules/typeorm/cli.js",
     "migration:generate",
     "-d",

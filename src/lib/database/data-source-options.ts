@@ -18,6 +18,8 @@ export function buildDataSourceOptions(url: string): DataSourceOptions {
     synchronize: false,
     migrationsRun: false,
     logging: process.env.DB_LOGGING === "true" ? ["query", "error"] : ["error"],
-    extra: { max: 10 },
+    // JIT compilation only adds latency to the short OLTP queries of this app (measured on the
+    // 50k-book catalogue search), so it is switched off per connection.
+    extra: { max: 10, options: "-c jit=off" },
   };
 }
