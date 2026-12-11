@@ -21,9 +21,14 @@ import {
 } from "lucide-react";
 import { UserRole } from "@/enums";
 
-export type NavSectionId = "main" | "circulation" | "catalogue" | "people" | "administration" | "account";
+export type NavSectionId =
+  "main" | "circulation" | "catalogue" | "people" | "administration" | "account";
 
-export interface NavItem {
+/** Staff circulation dialogs a navigation entry can open (see `CirculationDialogsProvider`). */
+export type NavAction = "issue" | "return";
+
+export interface NavLinkItem {
+  kind?: "link";
   /** Key under the `nav` message namespace. */
   labelKey: string;
   /** Locale-less path (the i18n `Link` adds the locale). */
@@ -33,6 +38,20 @@ export interface NavItem {
   exact?: boolean;
 }
 
+/** An entry that opens a dialog instead of navigating (Issue book, Return book). */
+export interface NavActionItem {
+  kind: "action";
+  action: NavAction;
+  labelKey: string;
+  icon: LucideIcon;
+}
+
+export type NavItem = NavLinkItem | NavActionItem;
+
+export function isNavAction(item: NavItem): item is NavActionItem {
+  return item.kind === "action";
+}
+
 export interface NavSection {
   id: NavSectionId;
   /** Key under `nav.sections`. */
@@ -40,14 +59,17 @@ export interface NavSection {
   items: readonly NavItem[];
 }
 
-const catalogue: NavItem = { labelKey: "catalogue", href: "/", icon: BookOpen, exact: true };
-const profile: NavItem = { labelKey: "profile", href: "/profile", icon: UserCircle };
+const catalogue: NavLinkItem = { labelKey: "catalogue", href: "/", icon: BookOpen, exact: true };
+const profile: NavLinkItem = { labelKey: "profile", href: "/profile", icon: UserCircle };
 
 const memberNav: readonly NavSection[] = [
   {
     id: "main",
     labelKey: "main",
-    items: [{ labelKey: "myDashboard", href: "/my", icon: LayoutDashboard, exact: true }, catalogue],
+    items: [
+      { labelKey: "myDashboard", href: "/my", icon: LayoutDashboard, exact: true },
+      catalogue,
+    ],
   },
   {
     id: "account",
@@ -57,7 +79,6 @@ const memberNav: readonly NavSection[] = [
       { labelKey: "myReservations", href: "/my/reservations", icon: CalendarClock },
       { labelKey: "myFines", href: "/my/fines", icon: Receipt },
       { labelKey: "notifications", href: "/my/notifications", icon: Bell },
-      profile,
     ],
   },
 ];
@@ -66,14 +87,14 @@ const librarianNav: readonly NavSection[] = [
   {
     id: "main",
     labelKey: "main",
-    items: [{ labelKey: "staffDashboard", href: "/staff", icon: LayoutDashboard, exact: true }, catalogue],
+    items: [{ labelKey: "staffDashboard", href: "/staff", icon: LayoutDashboard, exact: true }],
   },
   {
     id: "circulation",
     labelKey: "circulation",
     items: [
-      { labelKey: "issue", href: "/staff/issue", icon: BookUp },
-      { labelKey: "return", href: "/staff/return", icon: BookDown },
+      { kind: "action", action: "issue", labelKey: "issue", icon: BookUp },
+      { kind: "action", action: "return", labelKey: "return", icon: BookDown },
       { labelKey: "loans", href: "/staff/loans", icon: History },
       { labelKey: "reservations", href: "/staff/reservations", icon: CalendarClock },
       { labelKey: "fines", href: "/staff/fines", icon: Receipt },
@@ -92,7 +113,6 @@ const librarianNav: readonly NavSection[] = [
     labelKey: "people",
     items: [{ labelKey: "members", href: "/staff/members", icon: Users }],
   },
-  { id: "account", labelKey: "account", items: [profile] },
 ];
 
 const adminSection: NavSection = {
@@ -107,12 +127,12 @@ const adminSection: NavSection = {
   ],
 };
 
-// Admin inherits every Librarian item; the Administration section sits before "My account".
-const adminNav: readonly NavSection[] = [
-  ...librarianNav.filter((section) => section.id !== "account"),
-  adminSection,
-  ...librarianNav.filter((section) => section.id === "account"),
-];
+// Admin inherits every Librarian item; the Administration section comes last.
+const adminNav: readonly NavSection[] = [...librarianNav, adminSection];
+
+// Secondary and personal destinations pinned to the bottom of the sidebar.
+const memberFooter: readonly NavLinkItem[] = [profile];
+const staffFooter: readonly NavLinkItem[] = [catalogue, profile];
 
 /** Navigation sections for a role. Display only: the server still authorises every page and request. */
 export function navFor(role: UserRole): readonly NavSection[] {
@@ -126,9 +146,13 @@ export function navFor(role: UserRole): readonly NavSection[] {
   }
 }
 
+/** Footer navigation for a role: Catalogue (staff only; members have it in the main section) and Profile. */
+export function navFooterFor(role: UserRole): readonly NavLinkItem[] {
+  return role === UserRole.ADMIN || role === UserRole.LIBRARIAN ? staffFooter : memberFooter;
+}
+
 /** True when `pathname` (locale-less) belongs to the nav item. */
-export function isNavItemActive(item: NavItem, pathname: string): boolean {
+export function isNavItemActive(item: NavLinkItem, pathname: string): boolean {
   if (item.exact) return pathname === item.href;
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
-

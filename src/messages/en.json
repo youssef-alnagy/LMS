@@ -265,7 +265,8 @@
     "policies": "Library policies",
     "reports": "Reports",
     "auditLog": "Audit log",
-    "profile": "Profile"
+    "profile": "Profile",
+    "footerNavigation": "Secondary navigation"
   },
   "shell": {
     "openMenu": "Open menu",
@@ -688,48 +689,43 @@
     "viewInApp": "Open in the library app"
   },
   "circulation": {
-    "issue": {
+    "picker": {
+      "memberNo": "No.",
+      "memberPlaceholder": "Search by name, email or member no.",
+      "memberSearch": "Type a name, email or member no.",
+      "memberEmpty": "No member matches your search",
+      "bookPlaceholder": "Search by title, author or ISBN",
+      "bookSearch": "Type a title, author or ISBN",
+      "bookEmpty": "No available book matches your search",
+      "noAuthors": "No author listed",
+      "copies": "{available} of {total} available",
+      "heldForMember": "Held for member",
+      "readyHold": "Ready for pickup"
+    },
+    "issueDialog": {
       "title": "Issue a book",
-      "description": "Find the member, scan the ISBN and confirm. Three steps.",
-      "member": {
-        "title": "1. Find the member",
-        "label": "Member ID or email",
-        "placeholder": "e.g. 1042 or name@example.com",
-        "submit": "Find member",
-        "change": "Change member"
-      },
+      "description": "Choose the member, then the book. The due date is set by the library policy.",
+      "memberLabel": "Member",
+      "bookLabel": "Book",
+      "bookNeedsMember": "Choose a member first.",
+      "bookHint": "Only books with an available copy are listed, plus books held for this member.",
+      "lookupError": "Could not check this member",
+      "copies": "{available} of {total} available",
+      "heldNote": "Held for this member",
+      "cancel": "Cancel",
+      "submit": "Issue book",
       "eligibility": {
-        "title": "Member",
-        "id": "Member ID",
+        "title": "Member eligibility",
+        "memberNo": "Member no.",
         "activeLoans": "Active loans",
         "activeLoansValue": "{count} of {max}",
         "unpaidFines": "Unpaid fines",
-        "holds": "Ready for pickup",
-        "holdsHint": "These books are being held for this member.",
-        "holdExpires": "held until {date}",
-        "issueHeld": "Issue this book"
+        "holds": "Ready holds"
       },
       "blocked": {
         "notActive": "Only active members can borrow books.",
         "limit": "This member already has {count} of {max} active loans. The limit has been reached.",
         "fines": "This member has unpaid fines of {amount}. They must be paid before borrowing."
-      },
-      "isbn": {
-        "title": "2. Scan or enter the ISBN",
-        "label": "ISBN",
-        "placeholder": "Scan the barcode or type the ISBN",
-        "submit": "Continue"
-      },
-      "confirm": {
-        "title": "3. Confirm the loan",
-        "book": "Book",
-        "member": "Member",
-        "availability": "Availability",
-        "copies": "{available} of {total} available",
-        "heldNote": "This book is held for the member and will be issued from their reservation.",
-        "archived": "This book is archived and cannot be borrowed.",
-        "submit": "Issue book",
-        "changeBook": "Change book"
       },
       "noCopy": {
         "title": "No copy is available",
@@ -739,47 +735,56 @@
       },
       "receipt": {
         "title": "Book issued",
-        "loanNumber": "Loan number",
+        "description": "The loan for {member} has been recorded.",
+        "dueDate": "Due date",
         "book": "Book",
         "member": "Member",
+        "loanNumber": "Loan number",
         "issueDate": "Issue date",
-        "dueDate": "Due date",
         "another": "Issue another",
-        "newMember": "New member"
+        "close": "Close"
       }
     },
-    "return": {
+    "returnDialog": {
       "title": "Return a book",
-      "description": "Scan the ISBN or enter the loan number.",
-      "lookup": {
-        "label": "ISBN or loan number",
-        "placeholder": "Scan the barcode or type the loan number",
-        "submit": "Find loan"
+      "description": "Find the member, then return one of the books they have borrowed.",
+      "memberLabel": "Member",
+      "tableCaption": "Books currently borrowed by the member",
+      "emptyTitle": "No books on loan",
+      "emptyDescription": "This member has no active or overdue loans.",
+      "returnAction": "Return book",
+      "close": "Close",
+      "columns": {
+        "book": "Book",
+        "borrowed": "Borrowed",
+        "due": "Due",
+        "status": "Status"
       },
-      "pick": {
-        "title": "Choose the loan to return",
-        "description": "Several copies of this book are on loan. Pick the one being returned.",
-        "single": "Loan found"
-      },
-      "loan": {
-        "loanNumber": "Loan number",
+      "confirm": {
+        "title": "Return this book?",
+        "description": "Check the loan details before confirming.",
+        "book": "Book",
         "member": "Member",
-        "dueDate": "Due date",
-        "issueDate": "Issue date",
-        "book": "Book"
+        "borrowed": "Borrowed",
+        "due": "Due",
+        "loanNumber": "Loan number",
+        "overdue": "{count, plural, one {Overdue by # day} other {Overdue by # days}}",
+        "fineNotice": "A fine will be calculated by the library policy when you confirm the return.",
+        "onTime": "Returned on time: no fine will be charged.",
+        "back": "Back",
+        "submit": "Return book"
       },
-      "confirmTitle": "Return this book?",
-      "confirmDescription": "“{title}” borrowed by {member}, due {dueDate}.",
-      "confirmLabel": "Return book",
-      "action": "Return",
       "result": {
         "title": "Book returned",
+        "description": "“{title}” was returned by {member}.",
         "returnedOn": "Returned on",
-        "lateness": "{count, plural, =0 {Returned on time} one {Returned # day late} other {Returned # days late}}",
+        "lateness": "Timing",
+        "latenessValue": "{count, plural, =0 {Returned on time} one {Returned # day late} other {Returned # days late}}",
         "fine": "Fine created",
         "noFine": "No fine was charged.",
         "held": "Held for reservation: {member} until {date}.",
         "shelf": "The copy is back on the shelf.",
+        "close": "Close",
         "another": "Return another"
       }
     }
@@ -1166,9 +1171,9 @@
       "quickActions": {
         "title": "Quick actions",
         "issue": "Issue a book",
-        "issueHint": "Find the member, scan the ISBN and confirm",
+        "issueHint": "Choose the member and the book, then confirm",
         "return": "Return a book",
-        "returnHint": "Scan the ISBN or enter the loan number",
+        "returnHint": "Pick the member and the book they are returning",
         "members": "Members",
         "membersHint": "Search, register and approve members",
         "catalogue": "Catalogue",

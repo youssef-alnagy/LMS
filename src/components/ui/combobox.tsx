@@ -1,7 +1,7 @@
 "use client";
 
 import { Command } from "cmdk";
-import { Check, ChevronsUpDown, X } from "lucide-react";
+import { Check, ChevronDown, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { forwardRef, useId, useRef, useState, type ReactNode } from "react";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
@@ -88,6 +88,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const picked = useRef<Record<string, ComboboxOption>>({});
+  const inputRef = useRef<HTMLInputElement>(null);
   const values = toValues(value, multiple);
 
   function optionOf(optionValue: string): ComboboxOption | undefined {
@@ -143,16 +144,21 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
             {...aria}
           >
             <span className="min-w-0 flex-1 truncate">{triggerText}</span>
-            <ChevronsUpDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
           </button>
         </PopoverAnchor>
         <PopoverContent
           className="w-[var(--radix-popover-trigger-width)] min-w-64 p-0"
-          onOpenAutoFocus={(event) => event.preventDefault()}
+          // Focus the search input as the popover's own initial focus. (A plain `autoFocus` runs before the
+          // popover's focus scope exists, so inside a modal dialog the dialog's trap would take it back.)
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            inputRef.current?.focus();
+          }}
         >
           <Command shouldFilter={!onSearchChange} loop label={searchPlaceholder ?? t("searchPlaceholder")}>
             <Command.Input
-              autoFocus
+              ref={inputRef}
               value={search}
               onValueChange={(text) => {
                 setSearch(text);
