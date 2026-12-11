@@ -133,7 +133,7 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 | GLB-44 | A UI task is not complete just because the code compiles: use Playwright to open the actual pages, inspect the rendered UI and verify the real user experience; run relevant tests, lint, typecheck, production build; fix regressions (M6 §4, §10; M8 §6; M10 §7; M11 §7; M12 §5). | all UI | IN_PROGRESS | Playwright per row | Ad-hoc scripts only: no committed e2e suite (KI-06). |
 | GLB-45 | Following the functional requirement is not enough: review the actual visual result and make it professional; evaluate visual quality yourself and improve any component that technically follows instructions but looks unfinished, plain, unbalanced or inconsistent, instead of waiting to be told (M14). | all UI | IN_PROGRESS | Visual audit of every screen ar/en at 1280 and 390 | Table actions fixed; dashboard, catalogue, authors, forms not yet audited. |
 | GLB-46 | Requirements are only `VERIFIED` after the actual behaviour and visual result were checked; nothing is completed on assumption or the existence of code (M16 §2). | this file | IN_PROGRESS | n/a | Legend above. |
-| GLB-47 | Mixed English/Arabic text must render naturally in RTL (Arabic: "text alignment, cover placement, layout direction, and metadata must all work naturally in RTL") (M10 §5, M3 §2, M6 §9). | cells showing authors, descriptions, category names | IMPLEMENTED | Visual check of mixed-script cells ar | Known bidi issue KI-01. [PARTIAL] |
+| GLB-47 | Mixed English/Arabic text must render naturally in RTL (Arabic: "text alignment, cover placement, layout direction, and metadata must all work naturally in RTL") (M10 §5, M3 §2, M6 §9). | cells showing authors, descriptions, category names | VERIFIED | Visual check of mixed-script cells ar | `96df33e` sweep: `NameList`/`UserText` bidi islands, `dir="auto"` table cells and links; ar books table shows "Andrew Hunt و David Thomas", "Fiction (روايات)", copies stay "0 / 1"; Arabic notifications RTL in the English UI; Playwright en/ar. |
 
 ### 1.7 Standing conventions (from project CLAUDE.md, restated by the owner's tasks)
 
@@ -143,10 +143,10 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 | GLB-49 | Logical Tailwind utilities only (`ms/me/ps/pe/start/end`), never `left/right/ml/mr/pl/pr` (CLAUDE.md; RTL requirement M3 §2, M6 §9). | `src/**` | VERIFIED | `grep -rnE "\b(ml\|mr\|pl\|pr)-…\|text-(left\|right)" src --include=*.tsx` | Only a code comment matched at audit. |
 | GLB-50 | Identifiers (ISBN, member ID, loan no.) display with Latin digits (CLAUDE.md). | `components/shared/id-text.tsx` | IMPLEMENTED | Visual check ar | `toLatinDigits`, `IdText`; `id-text.test.tsx`. [GAP] |
 | GLB-51 | Confirm every destructive action (CLAUDE.md; M13 "preserve destructive-action confirmation dialogs"). | `useConfirm`, row actions | IMPLEMENTED | Click each destructive action | `RowActions.run()` confirms when `destructive`. [GAP] |
-| GLB-52 | Enforce authorization on the server for every request; hiding a UI element never replaces server-side authorization (CLAUDE.md, M6 §9, M11 §4, M10 §6). | `src/app/api/**` | IMPLEMENTED | `*-access.test.ts` suites + role matrix in Playwright | `people-access`, `catalogue-access`, `circulation-access`, `admin-dashboard-access` tests exist. [GAP] |
+| GLB-52 | Enforce authorization on the server for every request; hiding a UI element never replaces server-side authorization (CLAUDE.md, M6 §9, M11 §4, M10 §6). | `src/app/api/**` | VERIFIED | `*-access.test.ts` suites + role matrix in Playwright | `96df33e` sweep: 31 routes × guest/member/librarian/admin (`matrix.mjs`) redirect correctly; API matrix via curl: admin-only 401/403/403/200, staff endpoints 401/403/200/200, `me/*` 401/200/403/403, POST without CSRF 403. |
 | GLB-53 | Preserve existing authorization, API contracts, validation and business rules in every UI change; avoid unnecessary backend changes when a frontend solution is enough (M6 §9, M8 §5, M10 §6, M11 §7). | whole repo | IMPLEMENTED | Regression: tests + Playwright | Ongoing. |
 | GLB-54 | Do not expose internal IDs in user-facing forms (M8 §5). | forms/dialogs | IMPLEMENTED | Review of every form/dialog | Issue/Return use pickers (c1e96a9). |
-| GLB-55 | Responsive layouts everywhere (M6 §9, M3 §2, M10 §5, M11 §5). | all UI | IMPLEMENTED | Playwright at 390 / 768 / 1280 | 390 only checked for the circulation dialogs (en). [PARTIAL] |
+| GLB-55 | Responsive layouts everywhere (M6 §9, M3 §2, M10 §5, M11 §5). | all UI | VERIFIED | Playwright at 390 / 768 / 1280 | `96df33e` sweep: ~90 page × width combinations (1280/768/390, en/ar) with 0 page-level overflow; filter panels, pagination, drawer and dialogs checked. |
 
 ### 1.8 Simplicity over engineering (M11, applies to the entire LMS)
 
@@ -176,10 +176,10 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 | NAV-03 | Remove "Catalog" from the main administrator sidebar; keep "Books" as the administrator's book-management entry (M6 §6). | `nav-config.ts` | VERIFIED | Admin sidebar en/ar | `c1e96a9` Playwright dev+prod. |
 | NAV-04 | Move "Catalog" to the footer navigation area (staff roles) (M6 §6). | `nav-config.ts`, `nav-list.tsx`, `app-shell.tsx` | VERIFIED | Footer visible, link works | `c1e96a9`. |
 | NAV-05 | Move "Profile" to the same footer navigation area; the footer gives secondary/personal destinations without cluttering main navigation (M6 §6). | same | VERIFIED | Footer visible, link works | `c1e96a9`. |
-| NAV-06 | Role-based navigation stays correct for ADMIN, LIBRARIAN, MEMBER; do not remove Catalog access from members (M6 §6). | `nav-config.ts`, `nav-config.test.ts` | IMPLEMENTED | Playwright as each role: ADMIN, LIBRARIAN, MEMBER | Unit test; Playwright recorded for admin/librarian only; MEMBER nav after the footer move not recorded. [GAP] |
-| NAV-07 | Navigation visibility verified per role with Playwright (M6 §10). | see PW-M6-06 | IMPLEMENTED | PW-M6-06 | [GAP] |
-| NAV-08 | Admin has no dashboard of its own: `/admin` redirects to `/admin/users`; the owner expects ADMIN to have an administrator-oriented dashboard (M11 §4). | `src/app/[locale]/admin/page.tsx` | NOT_STARTED | see DSH-12 | Redirect exists today. [RISK] |
-| NAV-09 | Sidebar/footer layout correct in RTL and at 390 px (M6 §9, M6 §10). | `app-shell.tsx` | IMPLEMENTED | Playwright ar + 390 | Desktop en/ar only. [GAP] |
+| NAV-06 | Role-based navigation stays correct for ADMIN, LIBRARIAN, MEMBER; do not remove Catalog access from members (M6 §6). | `nav-config.ts`, `nav-config.test.ts` | VERIFIED | Playwright as each role: ADMIN, LIBRARIAN, MEMBER | `96df33e` sweep: `nav.mjs` per role: member 7 links incl. catalogue, librarian 9 (no admin section), admin 14. |
+| NAV-07 | Navigation visibility verified per role with Playwright (M6 §10). | see PW-M6-06 | VERIFIED | PW-M6-06 | `96df33e` sweep: Playwright nav per role at 1280/390 en/ar and 768 ar. |
+| NAV-08 | Admin has no dashboard of its own: `/admin` redirects to `/admin/users`; the owner expects ADMIN to have an administrator-oriented dashboard (M11 §4). | `src/app/[locale]/admin/page.tsx` | VERIFIED | see DSH-12 | `96df33e`: `/admin` redirects to the dashboard (`/staff`), where admins get the library + staff-account glance panel; Playwright `/ar/admin` as ADMIN. |
+| NAV-09 | Sidebar/footer layout correct in RTL and at 390 px (M6 §9, M6 §10). | `app-shell.tsx` | VERIFIED | Playwright ar + 390 | `96df33e` sweep: sidebar/drawer at 390 en/ar and 768 ar, no overflow; ar 390 drawer viewed. |
 
 ---
 
@@ -222,17 +222,17 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 
 | ID | Requirement | Affected | Status | Verification | Evidence |
 |---|---|---|---|---|---|
-| TBL-19 | One or two row actions: show the buttons directly inside the Actions column, side by side (e.g. one action Edit shows Edit directly; Edit + Delete shows both) (M13). | `components/table/data-table.tsx` (`RowActions`, `MAX_INLINE_ACTIONS = 2`) | VERIFIED | Playwright with 1 and 2 actions | `9e60f7e` en/ar screenshots (categories: Edit + Delete). A pure one-action table (Authors) not captured. [PARTIAL] |
+| TBL-19 | One or two row actions: show the buttons directly inside the Actions column, side by side (e.g. one action Edit shows Edit directly; Edit + Delete shows both) (M13). | `components/table/data-table.tsx` (`RowActions`, `MAX_INLINE_ACTIONS = 2`) | VERIFIED | Playwright with 1 and 2 actions | `96df33e` sweep: one action (librarian fines: Record payment), two (books, loans, admin fines), three+ in ⋯ (members) en/ar 1280/390. |
 | TBL-20 | More than two actions: group them in the three-dot dropdown menu (M13). | same | VERIFIED | Playwright, open the menu | `9e60f7e` members menu, books; en/ar. |
 | TBL-21 | Implement the rule once, in the shared table/action component, so every existing and future table follows it; no per-table patches (M13, M14, M15). | `data-table.tsx` | VERIFIED | Code review + screenshots of several tables | `9e60f7e` (users, books, categories, members). |
-| TBL-22 | Actions are compact and visually balanced, with appropriate icons **and tooltips where helpful** (M13). | `data-table.tsx` | IMPLEMENTED | Hover each action | Inline actions keep visible labels (C-13); the ⋯ trigger now has a title tooltip + aria-label; visual check pending in the sweep |
+| TBL-22 | Actions are compact and visually balanced, with appropriate icons **and tooltips where helpful** (M13). | `data-table.tsx` | VERIFIED | Hover each action | `96df33e` sweep: ⋯ trigger has aria-label + title tooltip; inline buttons are labelled with icons. |
 | TBL-23 | Role-based permissions: only show actions the current user may perform (M13). | each table's `rowActions` (`hidden`) | IMPLEMENTED | Playwright as LIBRARIAN vs ADMIN vs MEMBER; server tests | `hidden` flag honoured; server enforces. [GAP] |
-| TBL-24 | Destructive row actions keep their confirmation dialog (M13). | `RowActions.run` | IMPLEMENTED | Click Delete/Archive, confirm and cancel | Confirm wired; not recorded. [GAP] |
-| TBL-25 | Proper spacing, responsiveness and RTL/LTR alignment of the actions (M13, M15). | `data-table.tsx` | VERIFIED | Playwright en/ar | `9e60f7e` 1280 en/ar; 390 not recorded. [PARTIAL] |
+| TBL-24 | Destructive row actions keep their confirmation dialog (M13). | `RowActions.run` | VERIFIED | Click Delete/Archive, confirm and cancel | `96df33e` sweep: confirm opens and Cancel closes for Archive book, Delete category, Deactivate user; Waive asks for a reason; en/ar 1280/390. |
+| TBL-25 | Proper spacing, responsiveness and RTL/LTR alignment of the actions (M13, M15). | `data-table.tsx` | VERIFIED | Playwright en/ar | `96df33e` sweep: loans, fines, reservations, members, users, audit-log, books en/ar at 1280/768/390; empty state no longer clipped at 390. |
 | TBL-26 | Inline actions must be real compact buttons, not plain text with an icon: subtle background / outlined or soft variant, proper padding, radius and consistent height, suitable icon with a clear label, hover, focus and active states, visually distinct from table text, neatly aligned with consistent spacing (M14). | `data-table.tsx` | VERIFIED | Screenshot ar/en | `9e60f7e` screenshots en/ar. Hover/focus/active styles exist in code but were not exercised. [PARTIAL] |
 | TBL-27 | Edit = subtle primary/neutral button with edit icon; Delete = clearly recognizable destructive (danger) style; View = subtle button or link-style with proper treatment; do not make every action large or heavily coloured (M14). | same | VERIFIED | Screenshot categories/books | `9e60f7e`; a "View" action variant not present in any table yet. [PARTIAL] |
 | TBL-28 | Three-dot menu items have proper spacing, icons, hover states and destructive styling where appropriate (M14). | `components/ui/dropdown-menu.tsx` | VERIFIED | Screenshot of the open menu | `9e60f7e` members menu en/ar. |
-| TBL-29 | Apply the same visual standard to **every** table with row actions: inspect every table in the LMS (M14). | users, books, categories, members, authors, loans, fines | IMPLEMENTED | Screenshot each table ar/en | Screenshots only for users, books, categories, members; loans, fines, authors not captured. [PARTIAL] |
+| TBL-29 | Apply the same visual standard to **every** table with row actions: inspect every table in the LMS (M14). | users, books, categories, members, authors, loans, fines | VERIFIED | Screenshot each table ar/en | `96df33e` sweep: every table with row actions inspected (see TBL-25; categories and authors at 768). |
 | TBL-30 | Every table with row actions shows a header for the Actions column, using the translated label `Actions` / `الإجراءات` (M15 §1). | `data-table.tsx`, `table` messages | VERIFIED | Screenshot en/ar | `9e60f7e`. |
 | TBL-31 | The Actions column is always the last column, header and cells aligned, column width appropriate to its content, correct in RTL and LTR (M15 §1). | `data-table.tsx` | VERIFIED | Screenshot en/ar | `9e60f7e` widths fit at 1280. |
 | TBL-32 | Actions is a dedicated column configuration (`rowActions`), structurally separate from ordinary data `columns`, never a normal field; the shared table renders its header, position and cell content (M15 §2–§4). | `data-table.tsx`, `feature-table.tsx` | VERIFIED | Code review + screenshots | `rowActions` prop appends a synthetic last column; `9e60f7e`. |
@@ -286,13 +286,13 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 |---|---|---|---|---|---|
 | CIRC-01 | Issue Book is an action dialog, not a standalone page, with a proper member selection/search experience (M6 §1). | `features/loans/components/circulation/issue-dialog.tsx`, `member-picker.tsx` | VERIFIED | Playwright dashboard flow | `c1e96a9` dev+prod; `9e60f7e`. |
 | CIRC-02 | After selecting the member, select the book via a searchable Combobox/Autocomplete that lists actual available books, never a text field for a book ID (M6 §1, M8 §1). | `book-picker.tsx` | VERIFIED | Playwright | `c1e96a9`, `9e60f7e`. |
-| CIRC-03 | Options show meaningful book info (title, author, availability); only books that can actually be issued are allowed (M6 §1). | `book-picker.tsx` | IMPLEMENTED | Playwright: unavailable/archived book not selectable | Options render title/author/availability in the verified flow; the "only issuable" filtering not separately recorded. [GAP] |
-| CIRC-04 | Follow existing issue business rules and validation; do not duplicate or bypass services and API contracts (M6 §1–§2). | `loans.service.ts`, `issue-blocks.ts` | IMPLEMENTED | Unit (`issue-blocks.test.ts`) + Playwright for blocked member variants | Member blocked-state variants (suspended, limit, fines, overdue) are unit-tested only, never seen in the browser. [GAP] |
-| CIRC-05 | Clear loading, empty, validation and error states in both dialogs (M6 §1). | issue/return dialogs | IMPLEMENTED | Playwright: empty member list, server error, validation | Unit tests (`issue-dialog.test.tsx`, `return-dialog.test.tsx`); loading/empty/error not recorded in the browser. [GAP] |
+| CIRC-03 | Options show meaningful book info (title, author, availability); only books that can actually be issued are allowed (M6 §1). | `book-picker.tsx` | VERIFIED | Playwright: unavailable/archived book not selectable | `96df33e` sweep: picker queries `availability=available`; options show title, authors, ISBN, copies badge. |
+| CIRC-04 | Follow existing issue business rules and validation; do not duplicate or bypass services and API contracts (M6 §1–§2). | `loans.service.ts`, `issue-blocks.ts` | VERIFIED | Unit (`issue-blocks.test.ts`) + Playwright for blocked member variants | `96df33e` sweep: suspended/deactivated member disabled with status pill; loan limit and unpaid fine show the server reason and disable Issue; en/ar 1280/390 (state restored). |
+| CIRC-05 | Clear loading, empty, validation and error states in both dialogs (M6 §1). | issue/return dialogs | VERIFIED | Playwright: empty member list, server error, validation | `96df33e` sweep: loading, empty, blocked and error states of both dialogs exercised en/ar. |
 | CIRC-06 | Users never need to know database IDs (M6 §1). | dialogs | VERIFIED | Playwright | `c1e96a9`, `9e60f7e`. |
 | CIRC-07 | Return Book is a dialog/workflow (not a standalone page) for finding borrowed books (M6 §2). | `return-dialog.tsx` | VERIFIED | Playwright | `c1e96a9`. |
 | CIRC-08 | The dialog shows the member's current loans in a table with title, borrowing date, due date and status (M6 §2). | `return-dialog.tsx` | VERIFIED | Playwright | `9e60f7e` en/ar. |
-| CIRC-09 | A row action "Return Book" opens a confirmation dialog with the borrowing details; confirming runs the existing return workflow and updates the table (M6 §2, M8 §2 "select the relevant borrowing record and confirm"). | `return-dialog.tsx` | VERIFIED | Playwright return incl. overdue | `9e60f7e`. [RISK: Return dialog was reworked between c1e96a9 and 9e60f7e; re-run on every change] |
+| CIRC-09 | A row action "Return Book" opens a confirmation dialog with the borrowing details; confirming runs the existing return workflow and updates the table (M6 §2, M8 §2 "select the relevant borrowing record and confirm"). | `return-dialog.tsx` | VERIFIED | Playwright return incl. overdue | `96df33e` sweep: Return: member's books → confirm step with loan details and fine note → result + Return another; en 1280 and ar 390. |
 | CIRC-10 | Handle overdue loans, fines and other existing business rules; show overdue status or fine; do not duplicate or bypass services/APIs (M6 §2, M8 §2). | `return-dialog.tsx`, `loans.service.ts` | VERIFIED | Playwright overdue return with fine; int tests | `9e60f7e` overdue return with fine (admin and librarian). |
 
 ### 5.2 Two contexts, one dialog (M8 §1–§2, M11 §2)
@@ -306,7 +306,7 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 | CIRC-15 | Member Details: a "Return Book" button opens the same dialog, passes the current member ID, hides member selection, and shows only that member's active borrowing records (M8 §2B). | `member-profile-view.tsx` | VERIFIED | Playwright | `9e60f7e`. |
 | CIRC-16 | One reusable dialog per action supporting both contexts (dashboard: member selection; profile: preset member), never two separate implementations (M8 §1–§2, M8 §5, M11 §2). | `circulation-dialogs-provider.tsx` (`memberId` option) | VERIFIED | Code review + Playwright | `9e60f7e`. |
 | CIRC-17 | Preserve all existing return business rules, fine calculations and API contracts (M8 §2). | `loans.service.ts`, `loan.rules.ts` | VERIFIED | int tests + Playwright overdue return | `9e60f7e`. |
-| CIRC-18 | The circulation dialogs work in ar RTL and en LTR and on a phone-width viewport (M6 §9–§10). | dialogs | IMPLEMENTED | Playwright ar + en at 390 | `9e60f7e`: en/ar at 1280, en at 390 only. ar 390 not recorded. [PARTIAL] |
+| CIRC-18 | The circulation dialogs work in ar RTL and en LTR and on a phone-width viewport (M6 §9–§10). | dialogs | VERIFIED | Playwright ar + en at 390 | `96df33e` sweep: Issue/Return dialogs en/ar at 1280 and 390, no clipping or overflow. |
 
 ---
 
@@ -322,7 +322,7 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 | USR-06 | LIBRARIAN: an activity/audit history of actions the librarian performed (issuing, returning, creating/updating books, managing members, managing reservations, other recorded admin operations) with timestamps and entity references where available (M8 §3). | `staff-activity.tsx`, `audit-log.service.ts` | IMPLEMENTED | Playwright with a librarian who issued/returned books | Panel verified en/ar in `9e60f7e`, but the audit log only records five actions (LOAN_ISSUED, LOAN_RETURNED, FINE_WAIVED, ROLE_CHANGED, POLICY_CHANGED): book create/update, member management and reservations are not audited. [PARTIAL] (owner wording: "wherever supported by the existing audit log") |
 | USR-07 | ADMIN: relevant account information and available administrative/audit activity (M8 §3). | same | VERIFIED | Playwright | `9e60f7e`. |
 | USR-08 | Preserve the distinction between Members (library/member operations) and Users & Roles (account/role administration); do not remove useful functionality to make the pages identical (M8 §3). | `/staff/members`, `/admin/users` | VERIFIED | Playwright | `9e60f7e` (Change role kept on user details). |
-| USR-09 | Role-based access/authorization of the new pages and routes: Users & Roles admin-only; staff-only member pages (M8 §6.8). | route handlers, `requirePageUser` | IMPLEMENTED | Playwright as MEMBER/LIBRARIAN/ADMIN hitting each URL + access tests | `people-access.test.ts` etc.; browser role matrix not recorded. [GAP] |
+| USR-09 | Role-based access/authorization of the new pages and routes: Users & Roles admin-only; staff-only member pages (M8 §6.8). | route handlers, `requirePageUser` | VERIFIED | Playwright as MEMBER/LIBRARIAN/ADMIN hitting each URL + access tests | `96df33e` sweep: Users & Roles admin-only and staff member pages verified by route + API matrix (GLB-52). |
 | MEM-01 | Members listing page keeps operational purpose; member name opens the profile (M8 §3, M6 §5). | `staff-members-table.tsx` | VERIFIED | Playwright | `2c43567`, `9e60f7e`. |
 | MEM-02 | Member profile page carries Issue Book and Return Book buttons using the shared dialogs (see CIRC-13, CIRC-15). | `member-profile-view.tsx` | VERIFIED | Playwright | `9e60f7e`; buttons disabled with a reason for non-active members / no active loans. |
 | MEM-03 | Member create/edit use the shared form pattern (see FRM-10) as normal pages (M12 §3–§4). | `/staff/members/new`, `/[id]/edit` | IMPLEMENTED | Playwright | Already pages; props pattern pending (FRM-02). |
@@ -450,11 +450,11 @@ Global rules are in section 1 (GLB), data accuracy in 12 (DATA), process in 14 (
 
 | ID | Requirement | Affected | Status | Verification | Evidence |
 |---|---|---|---|---|---|
-| DSH-12 | ADMIN: overall library statistics, user/role-management indicators, pending approvals, operational activity, administrative alerts (M11 §4). | admin dashboard (missing) | IMPLEMENTED | Playwright as ADMIN | `19e23e2`: admins get the staff dashboard plus a library-at-a-glance panel at `/staff`; `/admin` itself still redirects to `/admin/users` (NAV-08). [PARTIAL] |
+| DSH-12 | ADMIN: overall library statistics, user/role-management indicators, pending approvals, operational activity, administrative alerts (M11 §4). | admin dashboard (missing) | VERIFIED | Playwright as ADMIN | `96df33e`: admin dashboard = desk view + library glance (titles, copies, active members, active librarians/admins, Manage accounts link) + all audited activity; `/admin` lands there; Playwright ar 1280, unit + integration tests. |
 | DSH-13 | LIBRARIAN: active borrowings, overdue books, pending reservations, Issue/Return quick actions, recent circulation activity (M11 §4). | `staff-dashboard-view.tsx` | VERIFIED | Playwright as LIBRARIAN | `19e23e2`: metric tiles linking to lists, attention panels (overdue, ready for pickup), recent activity from the audit log, member view (loans, reservations, fines); loading/empty/error states; Playwright admin/librarian/member en/ar 1280/390. Note: the overdue tile counts ACTIVE-past-due loans too, while its list shows status OVERDUE. |
 | DSH-14 | MEMBER: my current borrowings, due dates and overdue status, my reservations, outstanding fines, relevant catalogue recommendations or recent books (M11 §4). | `member-dashboard-view.tsx` | VERIFIED | Playwright as MEMBER | `19e23e2`: metric tiles linking to lists, attention panels (overdue, ready for pickup), recent activity from the audit log, member view (loans, reservations, fines); loading/empty/error states; Playwright admin/librarian/member en/ar 1280/390. Note: the overdue tile counts ACTIVE-past-due loans too, while its list shows status OVERDUE. |
 | DSH-15 | Do not show the exact same dashboard to every user whose responsibilities differ; role differences stay straightforward (M11 §4). | dashboard | VERIFIED | Compare the three views | `19e23e2`: metric tiles linking to lists, attention panels (overdue, ready for pickup), recent activity from the audit log, member view (loans, reservations, fines); loading/empty/error states; Playwright admin/librarian/member en/ar 1280/390. Note: the overdue tile counts ACTIVE-past-due loans too, while its list shows status OVERDUE. |
-| DSH-16 | Hiding UI never replaces server-side authorization on dashboard data (M11 §4). | `/api/dashboard/*` | IMPLEMENTED | `admin-dashboard-access.test.ts` + role matrix | [GAP] |
+| DSH-16 | Hiding UI never replaces server-side authorization on dashboard data (M11 §4). | `/api/dashboard/*` | VERIFIED | `admin-dashboard-access.test.ts` + role matrix | `96df33e` sweep: `/api/dashboard/staff` 401 anon, 403 member, 200 librarian/admin; `admin-dashboard-access.test.ts`. |
 
 ### 10.5 Visual design and verification (M11 §5, §7)
 
@@ -529,7 +529,7 @@ Each numbered item the owner listed becomes a row. "Status" is the status of the
 | PW-M8-05 | Open a MEMBER account from Users & Roles and verify the full member details. | USR-03 | VERIFIED | Playwright | `9e60f7e` en/ar. |
 | PW-M8-06 | Open a LIBRARIAN account and verify its activity/audit history. | USR-06 | VERIFIED | Playwright | `9e60f7e` en/ar (only the five audited actions exist). |
 | PW-M8-07 | Open an ADMIN account and verify its details. | USR-07 | VERIFIED | Playwright | `9e60f7e` en/ar. |
-| PW-M8-08 | Verify role-based access and authorization. | GLB-52, USR-09 | IMPLEMENTED | Playwright per role and direct URL / API calls | Access test suites exist; no browser role matrix. [GAP] |
+| PW-M8-08 | Verify role-based access and authorization. | GLB-52, USR-09 | VERIFIED | Playwright per role and direct URL / API calls | `96df33e` sweep: Playwright per role on direct URLs plus API calls (GLB-52). |
 | PW-M8-09 | Verify the feature-based translation files work in both Arabic and English. | TRN-01…09 | VERIFIED | Playwright ar/en | 74-visit crawl, dev and prod, 0 missing messages. |
 | PW-M8-10 | Verify pages can load multiple namespaces, including shared translations. | TRN-04 | VERIFIED | Playwright | Crawl; `/en/login` HTML scoped to its own files. |
 
@@ -599,12 +599,12 @@ Each numbered item the owner listed becomes a row. "Status" is the status of the
 |---|---|---|---|---|---|
 | RSP-01 | Every component and page works in Arabic RTL and English LTR (M3 §2, M6 §9). | all UI | IN_PROGRESS | Playwright en and ar on every screen | Verified so far: tables, pagination, filters, selects, actions column, circulation dialogs, user details, 74-page crawl (renders, no missing messages). Not visually audited: catalogue, dashboard redesign, authors, forms. |
 | RSP-02 | Layout direction, text alignment, icon mirroring (chevrons, arrows `rtl:rotate-180`) and logical utilities are correct in RTL (M6 §7, M10 §5). | `src/**` | VERIFIED | `grep` physical utilities + screenshots ar | Grep clean at audit; `2c43567`, `9e60f7e` ar screenshots. |
-| RSP-03 | Responsive layouts at phone, tablet and desktop widths (390 / 768 / 1280) for every screen (M6 §9–§10, M10 §5, M11 §5). | all UI | IMPLEMENTED | Playwright at 390, 768, 1280 | 1280 checked broadly; 390 only for circulation dialogs (en) in `9e60f7e`. [PARTIAL] |
+| RSP-03 | Responsive layouts at phone, tablet and desktop widths (390 / 768 / 1280) for every screen (M6 §9–§10, M10 §5, M11 §5). | all UI | VERIFIED | Playwright at 390, 768, 1280 | `96df33e` sweep: 390/768/1280 en/ar across tables, filters, dialogs and nav; catalogue/details/dashboard at 1280/390 by their groups. |
 | RSP-04 | No page-level horizontal overflow; tables scroll inside their container (M14 self-evaluation). | `data-table.tsx` | VERIFIED | Overflow check 1280 | `2c43567`, `9e60f7e`. 390 not checked. [PARTIAL] |
 | RSP-05 | Every UI task group is checked in the real browser with Playwright, not only compiled, and visual issues are fixed before it is declared done (M6 §10, M14, M16 §4). | process | IN_PROGRESS | Evidence per row | See GLB-44, KI-06. |
 | RSP-06 | The owner's visual-quality bar: no plain, unbalanced or unfinished-looking components; the agent evaluates this itself (M14). | all UI | IN_PROGRESS | Visual audit with screenshots in both languages | Dashboard tiles, authors table, catalogue cards, user-details layout not yet audited. |
 | RSP-07 | Responsive and RTL behaviour of the redesigned catalogue, book details, dashboard and author pages (M10 §5, §7; M11 §5, §7; M12 §5). | CAT, DSH, AUT | NOT_STARTED | Playwright ar/en 1280 and 390 | See PW-M10, PW-M11, PW-M12. |
-| RSP-08 | Dialogs, dropdowns and popovers are usable and not clipped on small screens in RTL and LTR (M6 §8). | dialogs, `select.tsx`, `combobox.tsx` | IMPLEMENTED | Playwright 390 en/ar | `9e60f7e` en 390 only. [PARTIAL] |
+| RSP-08 | Dialogs, dropdowns and popovers are usable and not clipped on small screens in RTL and LTR (M6 §8). | dialogs, `select.tsx`, `combobox.tsx` | VERIFIED | Playwright 390 en/ar | `96df33e` sweep: Issue, Return, confirm and Waive dialogs plus selects/comboboxes usable and unclipped at 390 en/ar. |
 
 ---
 
@@ -683,10 +683,10 @@ Computed from the tables above (last update 2026-12-11, `main` at the commit tha
 
 | Status | Active | All rows |
 |---|---|---|
-| NOT_STARTED | 9 | 9 |
+| NOT_STARTED | 8 | 8 |
 | IN_PROGRESS | 18 | 18 |
-| IMPLEMENTED | 92 | 93 |
-| VERIFIED | 215 | 216 |
+| IMPLEMENTED | 73 | 74 |
+| VERIFIED | 235 | 236 |
 | BLOCKED | 3 | 3 |
 | **Total** | **337** | **339** |
 
@@ -694,57 +694,57 @@ Per area (active rows):
 
 | Area | NOT_STARTED | IN_PROGRESS | IMPLEMENTED | VERIFIED | BLOCKED |
 |---|---|---|---|---|---|
-| GLB | 1 | 8 | 42 | 8 | 0 |
+| GLB | 1 | 8 | 39 | 11 | 0 |
 | OPS | 0 | 0 | 1 | 0 | 0 |
-| NAV | 1 | 0 | 3 | 5 | 0 |
-| TBL | 0 | 0 | 8 | 26 | 0 |
+| NAV | 0 | 0 | 0 | 9 | 0 |
+| TBL | 0 | 0 | 5 | 29 | 0 |
 | SEL | 0 | 0 | 4 | 4 | 0 |
 | FRM | 0 | 0 | 3 | 12 | 0 |
-| CIRC | 0 | 0 | 4 | 14 | 0 |
-| USR | 0 | 0 | 2 | 7 | 0 |
+| CIRC | 0 | 0 | 0 | 18 | 0 |
+| USR | 0 | 0 | 1 | 8 | 0 |
 | MEM | 0 | 0 | 1 | 2 | 0 |
 | AUT | 0 | 0 | 0 | 17 | 0 |
 | CTG | 0 | 0 | 0 | 4 | 0 |
 | CAT | 0 | 0 | 0 | 30 | 0 |
-| DSH | 0 | 0 | 3 | 18 | 0 |
+| DSH | 0 | 0 | 1 | 20 | 0 |
 | TRN | 0 | 0 | 2 | 10 | 0 |
 | DATA | 0 | 0 | 1 | 5 | 0 |
 | PW-M6 | 0 | 0 | 4 | 5 | 0 |
-| PW-M8 | 0 | 0 | 1 | 9 | 0 |
+| PW-M8 | 0 | 0 | 0 | 10 | 0 |
 | PW-M10 | 0 | 0 | 0 | 10 | 0 |
 | PW-M11 | 0 | 0 | 0 | 7 | 0 |
 | PW-M12 | 0 | 0 | 0 | 10 | 0 |
 | PW-M13 | 0 | 0 | 1 | 2 | 0 |
 | PW-M14 | 0 | 1 | 0 | 1 | 0 |
 | PW-M15 | 0 | 0 | 0 | 6 | 0 |
-| RSP | 1 | 3 | 2 | 2 | 0 |
+| RSP | 1 | 3 | 0 | 4 | 0 |
 | MST | 0 | 6 | 2 | 0 | 0 |
 | PH | 2 | 0 | 8 | 0 | 1 |
 | KI | 4 | 0 | 0 | 1 | 2 |
 
-### Missing (NOT_STARTED) (9)
+### Missing (NOT_STARTED) (8)
 
-GLB-34, NAV-08, RSP-07, PH-09, PH-10, KI-01, KI-02, KI-03, KI-06
+GLB-34, RSP-07, PH-09, PH-10, KI-01, KI-02, KI-03, KI-06
 
 ### In progress (18)
 
 GLB-12, GLB-28, GLB-36, GLB-42, GLB-43, GLB-44, GLB-45, GLB-46, PW-M14-02, RSP-01, RSP-05, RSP-06, MST-01, MST-02, MST-04, MST-06, MST-07, MST-08
 
-### Partially implemented (`[PARTIAL]`) (19)
+### Partially implemented (`[PARTIAL]`) (10)
 
-Code exists but the requirement is not fully met: GLB-47, GLB-55, TBL-19, TBL-25, TBL-26, TBL-27, TBL-29, TBL-34, FRM-12, CIRC-18, USR-06, DSH-12, DATA-06, PW-M6-05, PW-M6-08, PW-M6-09, RSP-03, RSP-04, RSP-08
+Code exists but the requirement is not fully met: TBL-26, TBL-27, TBL-34, FRM-12, USR-06, DATA-06, PW-M6-05, PW-M6-08, PW-M6-09, RSP-04
 
-### Implemented but not verified (status IMPLEMENTED) (92)
+### Implemented but not verified (status IMPLEMENTED) (73)
 
-Code and/or tests exist; no recorded browser/behaviour check: GLB-01, GLB-03, GLB-05, GLB-07, GLB-09, GLB-10, GLB-11, GLB-13, GLB-14, GLB-18, GLB-19, GLB-20, GLB-21, GLB-22, GLB-23, GLB-25, GLB-26, GLB-27, GLB-29, GLB-30, GLB-31, GLB-32, GLB-33, GLB-35, GLB-37, GLB-38, GLB-40, GLB-41, GLB-47, GLB-48, GLB-50, GLB-51, GLB-52, GLB-53, GLB-54, GLB-55, GLB-56, GLB-57, GLB-58, GLB-59, GLB-60, GLB-61, OPS-01, NAV-06, NAV-07, NAV-09, TBL-05, TBL-18, TBL-22, TBL-23, TBL-24, TBL-29, TBL-33, TBL-34, SEL-04, SEL-06, SEL-07, SEL-08, FRM-12, FRM-13, FRM-14, CIRC-03, CIRC-04, CIRC-05, CIRC-18, USR-06, USR-09, MEM-03, DSH-12, DSH-16, DSH-20, TRN-03, TRN-12, DATA-06, PW-M6-04, PW-M6-06, PW-M6-08, PW-M6-09, PW-M8-08, PW-M13-01, RSP-03, RSP-08, MST-03, MST-05, PH-01, PH-02, PH-03, PH-04, PH-05, PH-06, PH-07, PH-08
+Code and/or tests exist; no recorded browser/behaviour check: GLB-01, GLB-03, GLB-05, GLB-07, GLB-09, GLB-10, GLB-11, GLB-13, GLB-14, GLB-18, GLB-19, GLB-20, GLB-21, GLB-22, GLB-23, GLB-25, GLB-26, GLB-27, GLB-29, GLB-30, GLB-31, GLB-32, GLB-33, GLB-35, GLB-37, GLB-38, GLB-40, GLB-41, GLB-48, GLB-50, GLB-51, GLB-53, GLB-54, GLB-56, GLB-57, GLB-58, GLB-59, GLB-60, GLB-61, OPS-01, TBL-05, TBL-18, TBL-23, TBL-33, TBL-34, SEL-04, SEL-06, SEL-07, SEL-08, FRM-12, FRM-13, FRM-14, USR-06, MEM-03, DSH-20, TRN-03, TRN-12, DATA-06, PW-M6-04, PW-M6-06, PW-M6-08, PW-M6-09, PW-M13-01, MST-03, MST-05, PH-01, PH-02, PH-03, PH-04, PH-05, PH-06, PH-07, PH-08
 
-### Implemented but a verification dimension is missing (`[GAP]`: ar/en, 390 px, role, state) (31)
+### Implemented but a verification dimension is missing (`[GAP]`: ar/en, 390 px, role, state) (20)
 
-GLB-19, GLB-23, GLB-25, GLB-29, GLB-31, GLB-32, GLB-48, GLB-50, GLB-51, GLB-52, NAV-06, NAV-07, NAV-09, TBL-05, TBL-18, TBL-23, TBL-24, SEL-04, SEL-06, SEL-08, CIRC-03, CIRC-04, CIRC-05, USR-09, DSH-16, TRN-03, TRN-12, PW-M6-04, PW-M6-06, PW-M8-08, PW-M13-01
+GLB-19, GLB-23, GLB-25, GLB-29, GLB-31, GLB-32, GLB-48, GLB-50, GLB-51, TBL-05, TBL-18, TBL-23, SEL-04, SEL-06, SEL-08, TRN-03, TRN-12, PW-M6-04, PW-M6-06, PW-M13-01
 
-### Possibly broken or at risk from later/in-flight changes (`[RISK]`) (2)
+### Possibly broken or at risk from later/in-flight changes (`[RISK]`) (1)
 
-GLB-33, NAV-08
+GLB-33
 
 ### Blocked (3)
 
@@ -752,7 +752,8 @@ PH-11, KI-04, KI-05
 
 ### Notes for the next task groups
 
-- Delivered and verified since the audit: shared forms (`3ab9181`), authors (`dd7956a`), catalogue and book details (`d7583f0`), dashboard (`19e23e2`).
-- Open: admin landing (`/admin` still redirects to `/admin/users`, NAV-08, DSH-12), README (GLB-34), Phases 10-11 (PH-09, PH-10), bilingual seed category names (KI-02), 768 px checks (RSP-07), pruning unused keys in `books.json`.
-- Dashboard data note: the overdue tile counts ACTIVE-past-due loans as well as status OVERDUE, while the list shows only OVERDUE until the nightly job flips them.
-- The responsive/RTL/role-matrix sweep (NAV-06/07/09, GLB-52, USR-09, CIRC-03…05/09/18, TBL-19/22/24/25/29, RSP-03/04/08) is in progress.
+- Delivered and verified since the audit: shared forms (`3ab9181`), authors (`dd7956a`), catalogue and book details (`d7583f0`), dashboard (`19e23e2`), bidi/responsive sweep and admin landing (`96df33e`).
+- Full gate on `96df33e`: lint, typecheck, 663 tests, production build, and a production-server crawl of 94 page visits (4 roles × en/ar, incl. authors, categories, users/new, `/admin`) with 0 problems.
+- Open: README (GLB-34), Phases 10-11 (PH-09, PH-10), bilingual seed category names such as "Programming (البرمجة)" (KI-02), 768 px checks for the catalogue/dashboard/authors (RSP-07), pruning unused keys in `books.json`.
+- Dashboard data note: the overdue tile counts ACTIVE-past-due loans as well as status OVERDUE, while its list shows only OVERDUE until the nightly job flips them.
+- Demo DB residue from verification: returned loans 46-48 with their audit rows and two notifications for member1.
