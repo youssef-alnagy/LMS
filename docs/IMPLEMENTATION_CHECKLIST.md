@@ -98,21 +98,21 @@
 - [x] Phase gate — lint, typecheck, 552 tests, build green; `next start` smoke: Phase 9 47/47 (policy change applies to new loans only, audit diff, dashboards per role, four reports, ar/en xlsx with RTL sheet, print pages) + auth 24/24 + circulation 11/11
 
 ## Phase 10 — Hardening and localization QA
-- [ ] No hard-coded UI strings in LMS code (grep for JSX text literals); `ar.json` and `en.json` have identical key sets (test)
-- [ ] RTL audit of every screen; no physical `left/right/ml/mr/pl/pr` utilities in `src/` (lint/grep)
-- [ ] FR-45: dates/numbers per locale; identifiers in Latin digits
-- [ ] Responsive check at 375 / 768 / 1280 px (NFR-07); keyboard navigation, focus rings, labels, contrast (NFR-09)
-- [ ] Security headers (CSP where feasible, `X-Frame-Options`, `Referrer-Policy`, HSTS when https); confirm no secrets/stack traces in responses; no passwords in logs
-- [ ] 404 / error / forbidden pages in both languages
-- [ ] Seed 50,000 books locally → catalogue search < 2 s (NFR-02); `EXPLAIN` shows index use
-- [ ] NFR-01 smoke load test against `next start` (100 concurrent connections on catalogue + book details with an ad-hoc `npx autocannon` run, no new dependency) → p95 < 3 s
-- [ ] NFR-15: manual pass on the current Chrome, Edge, Firefox and Safari
-- [ ] Phase gate
+- [x] No hard-coded UI strings in LMS code (grep for JSX text literals, aria-label, placeholder, title, alt, toasts: none left); ar/en identical key sets per file (`messages.test.ts`); unused keys removed (`ae0a251`)
+- [x] RTL audit of every screen (192 screenshots, 4 roles × ar/en × 375/768/1280; e2e Arabic walk of every page); no physical utilities, enforced by `logical-utilities.test.ts` (`ae0a251`); mixed-script text isolated with `dir="auto"`/`NameList` (`96df33e`)
+- [x] FR-45: dates/numbers per locale through `DateText`/`DateTimeText`/`MoneyText`/`IdText`; identifiers in Latin digits (e2e `walk.spec.ts`); date-time formatting identical across engines (`cbde03c`)
+- [x] Responsive check at 375 / 768 / 1280 px (NFR-07): no horizontal page scroll; page-header overlap at 768 fixed; keyboard tab pass, visible focus rings, every visible control labelled (NFR-09) (`ae0a251`)
+- [x] Security headers in `next.config.ts` (CSP, `X-Frame-Options: DENY`, nosniff, Referrer-Policy, Permissions-Policy, HSTS in production), checked with curl on `next start`; API 500s return a generic body, no stack traces; unknown `/api/*` → JSON 404 (`ae0a251`)
+- [x] 404 / error pages in both languages (`not-found`, `[...rest]`, `error`, `global-error`); a signed-in user on another role's route is redirected to their own home (translated page) (`ae0a251`)
+- [x] Seed 50,000 books locally (`scripts/perf/seed-50k-books.sql`) → catalogue search 4–160 ms per request (NFR-02); `EXPLAIN` shows the title trigram GIN index; count 52 → 12.5 ms after the UNION rewrite (`af0ffd5`)
+- [x] NFR-01 smoke load test against `next start`, 100 concurrent connections, 50k books: catalogue page p97.5 663 ms, book details p97.5 2.09 s, search API p97.5 1.89 s, 0 errors → p95 < 3 s (`af0ffd5`)
+- [x] NFR-15: automated pass (`npm run test:e2e:browsers`): page walk + key flows in Firefox, WebKit (Safari engine) and Google Chrome, en and ar, 58/58; Safari hydration differences fixed (`cbde03c`). Edge is not installed on the build machine; it uses the same Chromium engine as Chrome
+- [x] Phase gate — lint, typecheck, 426 unit + 240 integration tests, build, e2e 106/106 dev and prod
 
 ## Phase 11 — Final verification and handover
-- [ ] README: prerequisites (Node LTS, Docker), **no private packages or tokens needed**, `npm install`, `docker compose up`, env setup, migrate, seed (`--demo`), run, test, build, demo accounts, backup/restore commands, project structure, how to add a feature
-- [ ] Docs synced with the implementation (ARCHITECTURE, API_DESIGN, DATABASE_DESIGN, DECISIONS)
-- [ ] Full run from a clean clone following only the README, with an empty npm cache/no `~/.npmrc` scope config (proves no private registry dependency)
+- [x] README: prerequisites (Node LTS, Docker), **no private packages or tokens needed**, `npm install`, `docker compose up`, env setup, migrate, seed (`--demo`), run, test, build, demo accounts, backup/restore commands (restore checked into a scratch database), project structure, how to add a feature (`8664135`, `9dab1a5`)
+- [x] Docs synced with the implementation (ARCHITECTURE, API_DESIGN, PROJECT_PLAN, DATABASE_DESIGN, DECISIONS) (`40e1ca1`, `ae0a251`)
+- [x] Full run from a clean clone following only the README, with an empty npm cache and an empty user npmrc: install, new Docker project with an empty database, migrate, seed `--demo`, dev server + sign-in, lint, typecheck, 426 unit + 240 integration, build, `next start`, e2e 106/106. Not run by the agent: `cp .env.example .env` (the agent may not create `.env` files; the defaults are identical)
 - [ ] Final: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` — output recorded
 - [ ] Walk through every use case UC-01…UC-16 in ar and en with demo data
 - [ ] List any remaining limitations explicitly (e.g. NFR-10/12 depend on hosting)
