@@ -14,18 +14,13 @@
     "reset": "إعادة تعيين",
     "delete": "حذف",
     "edit": "تعديل",
-    "view": "عرض",
     "actions": "الإجراءات",
     "loading": "جارٍ التحميل…",
     "search": "بحث",
     "searchPlaceholder": "ابحث…",
-    "yes": "نعم",
-    "no": "لا",
     "back": "رجوع",
     "retry": "حاول مرة أخرى",
-    "optional": "اختياري",
     "all": "الكل",
-    "noResults": "لا توجد نتائج",
     "somethingWentWrong": "حدث خطأ ما",
     "networkError": "تعذّر الاتصال بالخادم. تحقّق من اتصالك وحاول مرة أخرى.",
     "saved": "تم الحفظ بنجاح",
@@ -33,7 +28,6 @@
   },
   "form": {
     "requiredMark": "مطلوب",
-    "unsavedChanges": "لديك تغييرات غير محفوظة.",
     "showPassword": "إظهار كلمة المرور",
     "hidePassword": "إخفاء كلمة المرور"
   },
@@ -196,5 +190,15 @@
     "auditLog": "سجل التدقيق",
     "profile": "الملف الشخصي",
     "footerNavigation": "روابط إضافية"
+  },
+  "errorPages": {
+    "notFoundCode": "404",
+    "notFoundTitle": "الصفحة غير موجودة",
+    "notFoundDescription": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
+    "errorTitle": "حدث خطأ ما",
+    "errorDescription": "وقع خطأ غير متوقع. يمكنك المحاولة مرة أخرى أو العودة إلى الصفحة الرئيسية.",
+    "errorReference": "المرجع: {digest}",
+    "goHome": "الانتقال إلى الصفحة الرئيسية",
+    "tryAgain": "حاول مرة أخرى"
   }
 }

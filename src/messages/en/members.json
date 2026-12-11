@@ -6,7 +6,6 @@
     "newDescription": "Register a member at the desk. The account is active immediately.",
     "editTitle": "Edit member",
     "editDescription": "Update this member's contact details.",
-    "view": "View profile",
     "edit": "Edit",
     "created": "The member was added.",
     "updated": "The member was updated.",
@@ -94,9 +93,7 @@
         "currentLoans": "Current loans",
         "loanHistory": "Loan history",
         "reservations": "Reservations",
-        "fines": "Fines",
-        "comingSoonTitle": "Not available yet",
-        "comingSoonDescription": "This list will appear here once loans, reservations and fines are enabled."
+        "fines": "Fines"
       },
       "actions": {
         "issue": "Issue book",

@@ -30,6 +30,8 @@ import { loanQuery, toLoanDto } from "./loans.mapper";
 
 type SortColumn = "issueDate" | "dueDate" | "id";
 const OPEN_STATUSES = [LoanStatus.ACTIVE, LoanStatus.OVERDUE];
+/** One notion of "overdue" for the loans list filter and the dashboard (params: overdue, active, today). */
+const OVERDUE_CRITERION = "(l.status = :overdue OR (l.status = :active AND l.dueDate < :today))";
 /** First key of the per-member advisory lock taken by `issue`. */
 const MEMBER_LOCK_NAMESPACE = 7001;
 const LOAN_LINK = "/my/loans";
@@ -243,7 +245,16 @@ class LoansService {
   async list(params: ListLoansParams): Promise<PaginatedResponse<LoanDto>> {
     const manager = await executor();
     const qb = loanQuery(manager).where("1 = 1");
-    if (params.status) qb.andWhere("l.status = :status", { status: params.status });
+    const today = libraryToday();
+    if (params.status === LoanStatus.OVERDUE) {
+      // Same notion as the dashboard count: past due in the library timezone and not returned,
+      // even if the nightly job has not flipped the stored status yet.
+      qb.andWhere(OVERDUE_CRITERION, { overdue: LoanStatus.OVERDUE, active: LoanStatus.ACTIVE, today });
+    } else if (params.status === LoanStatus.ACTIVE) {
+      qb.andWhere("l.status = :active AND l.dueDate >= :today", { active: LoanStatus.ACTIVE, today });
+    } else if (params.status) {
+      qb.andWhere("l.status = :status", { status: params.status });
+    }
     if (params.memberId) qb.andWhere("l.memberId = :memberId", { memberId: params.memberId });
     if (params.bookId) qb.andWhere("l.bookId = :bookId", { bookId: params.bookId });
     if (params.dueBefore) qb.andWhere("l.dueDate < :dueBefore", { dueBefore: params.dueBefore });
@@ -300,10 +311,11 @@ class LoansService {
   /** Dashboard: every overdue open loan counted, the `limit` oldest-due ones returned (due date, then loan number). */
   async overdueSummary(today: string, limit: number): Promise<{ count: number; loans: LoanDto[] }> {
     const manager = await executor();
-    const qb = loanQuery(manager).where(
-      "(l.status = :overdue OR (l.status = :active AND l.dueDate < :today))",
-      { overdue: LoanStatus.OVERDUE, active: LoanStatus.ACTIVE, today },
-    );
+    const qb = loanQuery(manager).where(OVERDUE_CRITERION, {
+      overdue: LoanStatus.OVERDUE,
+      active: LoanStatus.ACTIVE,
+      today,
+    });
     const count = await qb.getCount();
     const loans = await qb.orderBy("l.dueDate", "ASC").addOrderBy("l.id", "ASC").limit(limit).getMany();
     return { count, loans: loans.map((l) => toLoanDto(l, today)) };

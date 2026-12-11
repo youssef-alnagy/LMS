@@ -246,7 +246,7 @@ There are no write endpoints: services write entries internally inside their tra
 
 Notes for the staff response (one query, role-aware on the server; the UI never decides what a role may see):
 
-- `activeLoansCount` = loans currently out (`ACTIVE` + `OVERDUE`); `overdueCount` counts both `OVERDUE` loans and `ACTIVE` loans past their due date.
+- `activeLoansCount` = loans currently out (`ACTIVE` + `OVERDUE`); `overdueCount` counts both `OVERDUE` loans and `ACTIVE` loans past their due date (library timezone); `GET /api/loans?status=OVERDUE` uses the same criterion, and `status=ACTIVE` excludes loans past due, so the tile, its list and the loans page agree.
 - `readyReservations` are `READY` holds, soonest `expiresAt` first; `readyReservationsCount` is the full count.
 - `unpaidFines.total` is a money string (decimal sum of every member's `UNPAID` fines), `count` the number of fines.
 - `recentActivity` = newest audit entries, newest first, resolved to `{ id, action, createdAt, actor: { id, fullName }, book: { id, title } | null, member: { id, fullName } | null }` (`member` is the borrower, the fined member of a waived fine, or the user whose role changed). **LIBRARIAN** receives `LOAN_ISSUED` / `LOAN_RETURNED` only; **ADMIN** receives every audited action.

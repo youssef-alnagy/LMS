@@ -53,7 +53,6 @@
       "notFoundDescription": "This account does not exist or was removed.",
       "loadError": "Could not load this account",
       "accountTitle": "Account",
-      "accountStrip": "Account",
       "thisIsYou": "This is your account",
       "fields": {
         "email": "Email",

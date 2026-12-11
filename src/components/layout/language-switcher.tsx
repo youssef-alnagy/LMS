@@ -43,7 +43,7 @@ export function LanguageSwitcher({ persist = false }: { persist?: boolean }) {
       onClick={switchLanguage}
       disabled={pending}
       aria-label={t("switchLanguage")}
-      leftIcon={<Languages className="size-4" aria-hidden />}
+      leftIcon={<Languages className="size-4 max-sm:hidden" aria-hidden />}
     >
       <span lang={target}>{t(`languageName.${target}`)}</span>
     </Button>

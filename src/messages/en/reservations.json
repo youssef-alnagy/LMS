@@ -18,7 +18,6 @@
       "description": "Books held at the desk for members, and the waiting queue.",
       "tabsLabel": "Reservation views",
       "ready": "Ready for pickup",
-      "waiting": "Waiting",
       "all": "All",
       "emptyReadyTitle": "Nothing is waiting at the desk",
       "emptyReadyDescription": "Held books will be listed here when a returned copy is reserved."

@@ -35,4 +35,19 @@ describe("seedDemo", () => {
     await seedDemo(dataSource);
     expect(await count()).toBe(before);
   });
+
+  it("uses clean English category names and renames rows that carry the old mixed names", async () => {
+    const dataSource = await getDataSource();
+    await seedDemo(dataSource);
+    const names = async () =>
+      (await dataSource.query(`SELECT name FROM categories ORDER BY name`)).map((r: { name: string }) => r.name);
+    expect(await names()).toEqual(["Fiction", "History", "Poetry", "Programming", "Psychology", "Science"]);
+
+    const [{ id }] = await dataSource.query(`SELECT id FROM categories WHERE name = 'Programming'`);
+    await dataSource.query(`UPDATE categories SET name = 'Programming (البرمجة)' WHERE id = $1`, [id]);
+    await seedDemo(dataSource);
+    expect(await names()).toEqual(["Fiction", "History", "Poetry", "Programming", "Psychology", "Science"]);
+    const [renamed] = await dataSource.query(`SELECT id FROM categories WHERE name = 'Programming'`);
+    expect(renamed.id).toBe(id); // renamed in place, not duplicated
+  });
 });

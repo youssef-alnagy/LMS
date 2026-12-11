@@ -427,6 +427,23 @@ describe("lookups and lists", () => {
     setToday("2026-03-20T09:00:00Z");
     expect((await loansService.getById(loan.id, { id: alice.id, role: UserRole.MEMBER })).isOverdue).toBe(true);
   });
+
+  it("status=OVERDUE lists exactly what the dashboard counts (stored OVERDUE or ACTIVE past due); ACTIVE excludes them", async () => {
+    setToday("2026-03-01T09:00:00Z");
+    const [a, b, c] = [await createBook(), await createBook(), await createBook()];
+    const flipped = await issue(alice.id, a.id);
+    const stillActivePastDue = await issue(bob.id, b.id);
+    await (await getDataSource()).query(`UPDATE loans SET status = 'OVERDUE' WHERE id = $1`, [flipped.id]);
+    setToday("2026-03-10T09:00:00Z");
+    const notDue = await issue(alice.id, c.id);
+    setToday("2026-03-20T09:00:00Z");
+
+    const overdue = await listLoans({ page: 1, limit: 10, status: "OVERDUE" });
+    expect(overdue.data.map((l) => l.id).sort()).toEqual([flipped.id, stillActivePastDue.id].sort());
+    expect((await loansService.overdueSummary("2026-03-20", 10)).count).toBe(overdue.total);
+    const active = await listLoans({ page: 1, limit: 10, status: "ACTIVE" });
+    expect(active.data.map((l) => l.id)).toEqual([notDue.id]);
+  });
 });
 
 describe("notifications", () => {

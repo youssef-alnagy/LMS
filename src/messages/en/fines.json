@@ -4,12 +4,6 @@
       "title": "Fines",
       "description": "Record cash payments for late-return fines. Administrators can also waive a fine with a reason.",
       "tabsLabel": "Fine views",
-      "views": {
-        "unpaid": "Unpaid",
-        "paid": "Paid",
-        "waived": "Waived",
-        "all": "All"
-      },
       "searchPlaceholder": "Search by member, book or fine number…",
       "emptyTitle": "No fines found",
       "emptyDescription": "Fines appear here when a book is returned late.",

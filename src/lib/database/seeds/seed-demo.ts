@@ -11,9 +11,9 @@
  *   member2@library.local     Member123      MEMBER, ACTIVE
  *   pending@library.local     Member123      MEMBER, PENDING (awaiting approval, UC-09)
  *
- * ISBNs: English-edition titles use their published ISBN-13. The Arabic-edition ISBNs (prefix
- * 978-977, Egypt) are format-valid placeholders with correct check digits, not the editions'
- * printed numbers. Loans, reservations and fines demo data arrive with their phases.
+ * ISBNs are the editions' published ISBN-13s (two Arabic titles keep placeholders, see the note
+ * above BOOKS); covers in `public/covers/<isbn>.jpg` match their ISBNs.
+ * No loans, reservations or fines are seeded: create them in the app during a demonstration.
  */
 import type { DataSource } from "typeorm";
 import { Language, UserRole, UserStatus } from "@/enums";
@@ -27,18 +27,28 @@ import { hashPassword } from "@/lib/auth/password";
 
 const CATEGORIES = [
   {
-    name: "Programming (البرمجة)",
+    name: "Programming",
     description: "Software engineering, algorithms and programming languages.",
   },
-  { name: "Fiction (روايات)", description: "Novels and short stories, classic and modern." },
+  { name: "Fiction", description: "Novels and short stories, classic and modern." },
   {
-    name: "Science (العلوم)",
+    name: "Science",
     description: "Physics, cosmology and biology for the general reader.",
   },
-  { name: "History (التاريخ)", description: "World and Arab history, anthropology." },
-  { name: "Psychology (علم النفس)", description: "Behaviour, decision making and the mind." },
-  { name: "Poetry (الشعر)", description: "Arabic and world poetry." },
+  { name: "History", description: "World and Arab history, anthropology." },
+  { name: "Psychology", description: "Behaviour, decision making and the mind." },
+  { name: "Poetry", description: "Arabic and world poetry." },
 ] as const;
+
+/** Previous mixed-language demo names → the clean English names (the category entity has a single name). */
+const LEGACY_CATEGORY_NAMES: Record<string, string> = {
+  Programming: "Programming (البرمجة)",
+  Fiction: "Fiction (روايات)",
+  Science: "Science (العلوم)",
+  History: "History (التاريخ)",
+  Psychology: "Psychology (علم النفس)",
+  Poetry: "Poetry (الشعر)",
+};
 
 const AUTHORS = {
   martin: {
@@ -566,6 +576,11 @@ export async function seedDemo(dataSource: DataSource): Promise<void> {
   const categoryRepo = dataSource.getRepository(Category);
   const categoryIds: number[] = [];
   for (const c of CATEGORIES) {
+    // Earlier demo seeds stored mixed "English (Arabic)" names; rename those rows once (idempotent).
+    const legacy = LEGACY_CATEGORY_NAMES[c.name];
+    if (legacy && !(await categoryRepo.existsBy({ name: c.name }))) {
+      await categoryRepo.update({ name: legacy }, { name: c.name });
+    }
     let row = await categoryRepo.findOneBy({ name: c.name });
     if (!row) {
       row = await categoryRepo.save(

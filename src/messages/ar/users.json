@@ -53,7 +53,6 @@
       "notFoundDescription": "هذا الحساب غير موجود أو تمت إزالته.",
       "loadError": "تعذّر تحميل هذا الحساب",
       "accountTitle": "الحساب",
-      "accountStrip": "الحساب",
       "thisIsYou": "هذا حسابك",
       "fields": {
         "email": "البريد الإلكتروني",

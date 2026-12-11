@@ -14,18 +14,13 @@
     "reset": "Reset",
     "delete": "Delete",
     "edit": "Edit",
-    "view": "View",
     "actions": "Actions",
     "loading": "Loading…",
     "search": "Search",
     "searchPlaceholder": "Search…",
-    "yes": "Yes",
-    "no": "No",
     "back": "Back",
     "retry": "Try again",
-    "optional": "Optional",
     "all": "All",
-    "noResults": "No results found",
     "somethingWentWrong": "Something went wrong",
     "networkError": "Could not reach the server. Check your connection and try again.",
     "saved": "Saved successfully",
@@ -33,7 +28,6 @@
   },
   "form": {
     "requiredMark": "required",
-    "unsavedChanges": "You have unsaved changes.",
     "showPassword": "Show password",
     "hidePassword": "Hide password"
   },
@@ -196,5 +190,15 @@
     "auditLog": "Audit log",
     "profile": "Profile",
     "footerNavigation": "Secondary navigation"
+  },
+  "errorPages": {
+    "notFoundCode": "404",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The page you are looking for does not exist or has been moved.",
+    "errorTitle": "Something went wrong",
+    "errorDescription": "An unexpected error occurred. You can try again or go back to the home page.",
+    "errorReference": "Reference: {digest}",
+    "goHome": "Go to home page",
+    "tryAgain": "Try again"
   }
 }
