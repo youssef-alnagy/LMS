@@ -22,7 +22,7 @@ export function ChangeRoleDialog({
   const t = useTranslations("staffAccounts");
   const tRoles = useTranslations("roles");
   const confirm = useConfirm();
-  const changeRole = useApiMutation(usersApi.changeRole, { invalidate: [usersApi.list] });
+  const changeRole = useApiMutation(usersApi.changeRole, { invalidate: [usersApi.list, usersApi.get] });
 
   const fields: FieldConfig<ChangeRoleBody>[] = [
     {

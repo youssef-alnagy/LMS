@@ -71,7 +71,10 @@ function defaultCell<TRow>(row: TRow, key: string): ReactNode {
   return value === undefined || value === null ? "" : String(value);
 }
 
-function RowActionsMenu({ actions }: { actions: RowAction[] }) {
+/** Up to this many actions show as buttons in the row; more go into the "⋯" menu. */
+const MAX_INLINE_ACTIONS = 2;
+
+function RowActions({ actions }: { actions: RowAction[] }) {
   const t = useTranslations("table");
   const [pending, setPending] = useState(false);
   const visible = actions.filter((action) => !action.hidden);
@@ -95,11 +98,46 @@ function RowActionsMenu({ actions }: { actions: RowAction[] }) {
     }
   }
 
+  if (visible.length <= MAX_INLINE_ACTIONS) {
+    return (
+      <div className="flex items-center gap-1.5">
+        {visible.map((action) => (
+          <Button
+            key={action.label}
+            variant="outline"
+            size="sm"
+            disabled={pending || action.disabled}
+            onClick={() => void run(action)}
+            className={cn(
+              "h-8 gap-1.5 px-2.5 shadow-xs active:translate-y-px [&_svg]:size-3.5",
+              action.destructive
+                ? "border-danger/30 text-danger-foreground hover:border-danger/50 hover:bg-danger-soft"
+                : "hover:border-primary/40 hover:bg-primary-soft hover:text-primary-soft-foreground [&_svg]:text-muted-foreground hover:[&_svg]:text-current",
+            )}
+          >
+            {action.icon}
+            {action.label}
+          </Button>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t("rowActions")} disabled={pending} aria-busy={pending || undefined}>
-          {pending ? <Spinner size="sm" /> : <MoreHorizontal aria-hidden="true" className="size-4" />}
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("rowActions")}
+          disabled={pending}
+          aria-busy={pending || undefined}
+        >
+          {pending ? (
+            <Spinner size="sm" />
+          ) : (
+            <MoreHorizontal aria-hidden="true" className="size-4" />
+          )}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -139,7 +177,7 @@ function SortHeader({
     <button
       type="button"
       onClick={onSort}
-      className="-mx-2 inline-flex items-center gap-1 rounded-sm px-2 py-1 font-semibold uppercase tracking-wide transition-colors hover:bg-surface-sunken hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="hover:bg-surface-sunken hover:text-foreground focus-visible:ring-ring -mx-2 inline-flex items-center gap-1 rounded-sm px-2 py-1 font-semibold tracking-wide uppercase transition-colors focus-visible:ring-2 focus-visible:outline-none"
     >
       {header}
       <Icon aria-hidden="true" className={cn("size-3.5", !active && "text-subtle-foreground")} />
@@ -175,7 +213,9 @@ export function DataTable<TRow>({
     onSortChange(column.key, nextOrder);
   }
 
-  function ariaSort(column: DataTableColumn<TRow>): "ascending" | "descending" | "none" | undefined {
+  function ariaSort(
+    column: DataTableColumn<TRow>,
+  ): "ascending" | "descending" | "none" | undefined {
     if (!column.sortable) return undefined;
     if (sortBy !== column.key) return "none";
     return sortOrder === "DESC" ? "descending" : "ascending";
@@ -200,9 +240,9 @@ export function DataTable<TRow>({
   let body: ReactNode;
   if (loading && data.length === 0) {
     body = Array.from({ length: SKELETON_ROWS }, (_, rowIndex) => (
-      <tr key={rowIndex} className="border-t border-border">
+      <tr key={rowIndex} className="border-border border-t">
         {Array.from({ length: columnCount }, (_, colIndex) => (
-          <td key={colIndex} className="px-4 py-3.5">
+          <td key={colIndex} className="px-3 py-3.5">
             <Skeleton className="h-4 w-full max-w-40" />
           </td>
         ))}
@@ -212,7 +252,10 @@ export function DataTable<TRow>({
     body = stateRow(<ErrorState title={t("loadError")} onRetry={onRetry} />);
   } else if (data.length === 0) {
     body = stateRow(
-      <EmptyState title={emptyTitle ?? t("empty")} description={emptyDescription ?? t("emptyDescription")} />,
+      <EmptyState
+        title={emptyTitle ?? t("empty")}
+        description={emptyDescription ?? t("emptyDescription")}
+      />,
     );
   } else {
     body = data.map((row, index) => (
@@ -222,15 +265,16 @@ export function DataTable<TRow>({
         onKeyDown={onRowClick ? (event) => rowKeyDown(event, row) : undefined}
         tabIndex={onRowClick ? 0 : undefined}
         className={cn(
-          "border-t border-border transition-colors hover:bg-surface-muted",
-          onRowClick && "cursor-pointer focus-visible:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          "border-border hover:bg-surface-muted border-t transition-colors",
+          onRowClick &&
+            "focus-visible:bg-surface-muted focus-visible:ring-ring cursor-pointer focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset",
         )}
       >
         {columns.map((column) => (
           <td
             key={column.key}
             className={cn(
-              "px-4 py-3 align-middle text-foreground",
+              "text-foreground px-3 py-3 align-middle",
               ALIGN[column.align ?? "start"],
               // End-aligned cells hold numbers and short values ("3 / 5", amounts): keep them on one line.
               column.align === "end" && "whitespace-nowrap",
@@ -241,8 +285,8 @@ export function DataTable<TRow>({
           </td>
         ))}
         {rowActions ? (
-          <td className="w-px px-2 py-2 text-end" onClick={(event) => event.stopPropagation()}>
-            <RowActionsMenu actions={rowActions(row)} />
+          <td className="w-px py-2 ps-2 pe-3" onClick={(event) => event.stopPropagation()}>
+            <RowActions actions={rowActions(row)} />
           </td>
         ) : null}
       </tr>
@@ -252,7 +296,7 @@ export function DataTable<TRow>({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-lg border border-border bg-surface shadow-card transition-opacity",
+        "border-border bg-surface shadow-card overflow-hidden rounded-lg border transition-opacity",
         loading && data.length > 0 && "opacity-70",
         className,
       )}
@@ -261,9 +305,11 @@ export function DataTable<TRow>({
       {/* `relative` keeps absolutely positioned sr-only text inside the scroll area (no page overflow). */}
       <div className="relative overflow-x-auto">
         {/* Wide tables keep a minimum width so columns are not squeezed on phones; the wrapper scrolls. */}
-        <table className={cn("w-full border-collapse text-sm", columnCount >= 5 && "min-w-[44rem]")}>
+        <table
+          className={cn("w-full border-collapse text-sm", columnCount >= 5 && "min-w-[44rem]")}
+        >
           {caption ? <caption className="sr-only">{caption}</caption> : null}
-          <thead className="bg-surface-muted text-xs text-muted-foreground">
+          <thead className="bg-surface-muted text-muted-foreground text-xs">
             <tr>
               {columns.map((column) => (
                 <th
@@ -271,9 +317,9 @@ export function DataTable<TRow>({
                   scope="col"
                   aria-sort={ariaSort(column)}
                   className={cn(
-                    "px-4 py-3 font-semibold",
+                    "px-3 py-3 font-semibold",
                     ALIGN[column.align ?? "start"],
-                    !column.sortable && "uppercase tracking-wide",
+                    !column.sortable && "tracking-wide uppercase",
                     column.headerClassName,
                   )}
                 >
@@ -290,8 +336,12 @@ export function DataTable<TRow>({
                 </th>
               ))}
               {rowActions ? (
-                <th scope="col" className="w-px px-2 py-3">
-                  <span className="sr-only">{t("rowActions")}</span>
+                // Row actions are a synthetic last column, never part of `columns` (as in the toolkit's CustomTable).
+                <th
+                  scope="col"
+                  className="w-px py-3 ps-2 pe-3 text-start font-semibold tracking-wide whitespace-nowrap uppercase"
+                >
+                  {t("actions")}
                 </th>
               ) : null}
             </tr>

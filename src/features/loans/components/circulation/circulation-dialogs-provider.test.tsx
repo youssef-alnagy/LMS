@@ -16,12 +16,12 @@ vi.mock("@/i18n/navigation", () => ({
   usePathname: () => "/staff",
 }));
 vi.mock("./issue-dialog", () => ({
-  IssueDialog: ({ open }: { open: boolean }) =>
-    open ? <div role="dialog" aria-label="issue" /> : null,
+  IssueDialog: ({ open, memberId }: { open: boolean; memberId?: number }) =>
+    open ? <div role="dialog" aria-label="issue" data-member={memberId ?? "none"} /> : null,
 }));
 vi.mock("./return-dialog", () => ({
-  ReturnDialog: ({ open }: { open: boolean }) =>
-    open ? <div role="dialog" aria-label="return" /> : null,
+  ReturnDialog: ({ open, memberId }: { open: boolean; memberId?: number }) =>
+    open ? <div role="dialog" aria-label="return" data-member={memberId ?? "none"} /> : null,
 }));
 
 afterEach(() => {
@@ -34,8 +34,11 @@ function Buttons() {
   const dialogs = useCirculationDialogs();
   return (
     <>
-      <button onClick={dialogs.openIssue}>open issue</button>
-      <button onClick={dialogs.openReturn}>open return</button>
+      <button onClick={() => dialogs.openIssue()}>open issue</button>
+      <button onClick={() => dialogs.openReturn()}>open return</button>
+      <button onClick={() => dialogs.openIssue({ memberId: 7 })}>open issue for member</button>
+      <button onClick={() => dialogs.openReturn({ memberId: 7 })}>open return for member</button>
+      <button onClick={dialogs.openIssue as unknown as () => void}>open issue with event</button>
     </>
   );
 }
@@ -54,6 +57,34 @@ describe("CirculationDialogsProvider", () => {
     await user.click(screen.getByText("open return"));
     expect(screen.queryByRole("dialog", { name: "issue" })).not.toBeInTheDocument();
     expect(screen.getByRole("dialog", { name: "return" })).toBeInTheDocument();
+  });
+
+  it("presets the member when opened from the member page, and not otherwise", async () => {
+    const user = userEvent.setup();
+    render(
+      <CirculationDialogsProvider>
+        <Buttons />
+      </CirculationDialogsProvider>,
+    );
+    await user.click(screen.getByText("open issue"));
+    expect(screen.getByRole("dialog", { name: "issue" })).toHaveAttribute("data-member", "none");
+    await user.click(screen.getByText("open issue for member"));
+    expect(screen.getByRole("dialog", { name: "issue" })).toHaveAttribute("data-member", "7");
+    await user.click(screen.getByText("open return for member"));
+    expect(screen.getByRole("dialog", { name: "return" })).toHaveAttribute("data-member", "7");
+    await user.click(screen.getByText("open return"));
+    expect(screen.getByRole("dialog", { name: "return" })).toHaveAttribute("data-member", "none");
+  });
+
+  it("ignores a click event passed as the options (no preset member)", async () => {
+    const user = userEvent.setup();
+    render(
+      <CirculationDialogsProvider>
+        <Buttons />
+      </CirculationDialogsProvider>,
+    );
+    await user.click(screen.getByText("open issue with event"));
+    expect(screen.getByRole("dialog", { name: "issue" })).toHaveAttribute("data-member", "none");
   });
 
   it("opens the dialog named by ?action= and removes the parameter", () => {

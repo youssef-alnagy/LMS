@@ -7,7 +7,7 @@ import { useId, useMemo, useState, type ReactNode } from "react";
 import { DateText } from "@/components/shared/date-text";
 import { IdText } from "@/components/shared/id-text";
 import { MoneyText } from "@/components/shared/money-text";
-import { LoanStatusBadge } from "@/components/shared/status-badge";
+import { LoanStatusBadge, UserStatusBadge } from "@/components/shared/status-badge";
 import { DataTable, type DataTableColumn } from "@/components/table/data-table";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -20,8 +20,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { LoanStatus } from "@/enums";
 import { dashboardApi } from "@/features/dashboard/client/dashboard.api";
+import { membersApi } from "@/features/members/client/members.api";
 import { endpointMatcher, useApiQuery } from "@/lib/api-client";
 import { calendarDateIn, daysBetween } from "@/lib/dates";
 import { loansApi } from "../../client/loans.api";
@@ -174,14 +176,47 @@ function ReturnOutcome({
   );
 }
 
-function ReturnDialogBody({ onClose }: { onClose: () => void }) {
+/** Member context: who is returning, read-only (replaces the member picker). */
+function PresetMember({ memberId }: { memberId: number }) {
+  const t = useTranslations("circulation.returnDialog");
+  const member = useApiQuery(membersApi.get, { params: { id: memberId } });
+  if (!member.data) {
+    return member.isError ? null : <Skeleton className="h-14 w-full" aria-busy="true" />;
+  }
+  return (
+    <section
+      aria-label={t("memberLabel")}
+      className="border-border bg-surface-muted flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3"
+    >
+      <div className="min-w-0">
+        <p className="truncate font-semibold">{member.data.fullName}</p>
+        <p className="text-muted-foreground truncate text-xs">
+          <span dir="ltr">{member.data.email}</span>
+          {" · "}
+          {t("memberNo")} <IdText value={member.data.id} />
+        </p>
+      </div>
+      <UserStatusBadge status={member.data.status} />
+    </section>
+  );
+}
+
+function ReturnDialogBody({
+  presetMemberId,
+  onClose,
+}: {
+  /** Member context: the member is fixed, so the picker is not shown. */
+  presetMemberId?: number;
+  onClose: () => void;
+}) {
   const t = useTranslations("circulation.returnDialog");
   const tl = useTranslations("loans");
   const queryClient = useQueryClient();
   const memberFieldId = useId();
   const today = useLibraryToday();
   const { returnLoan } = useLoanActions();
-  const [memberId, setMemberId] = useState("");
+  const presetMember = presetMemberId !== undefined;
+  const [memberId, setMemberId] = useState(presetMember ? String(presetMemberId) : "");
   const [view, setView] = useState<View>({ name: "list" });
   const [busy, setBusy] = useState(false);
 
@@ -309,21 +344,27 @@ function ReturnDialogBody({ onClose }: { onClose: () => void }) {
         </span>
         <div className="min-w-0 space-y-1">
           <DialogTitle>{t("title")}</DialogTitle>
-          <DialogDescription>{t("description")}</DialogDescription>
+          <DialogDescription>
+            {presetMember ? t("descriptionForMember") : t("description")}
+          </DialogDescription>
         </div>
       </DialogHeader>
 
-      <div className="space-y-2">
-        <Label htmlFor={memberFieldId}>{t("memberLabel")}</Label>
-        <MemberPicker
-          id={memberFieldId}
-          value={memberId}
-          onChange={(next) => {
-            setMemberId(next);
-            setView({ name: "list" });
-          }}
-        />
-      </div>
+      {presetMember ? (
+        <PresetMember memberId={presetMemberId} />
+      ) : (
+        <div className="space-y-2">
+          <Label htmlFor={memberFieldId}>{t("memberLabel")}</Label>
+          <MemberPicker
+            id={memberFieldId}
+            value={memberId}
+            onChange={(next) => {
+              setMemberId(next);
+              setView({ name: "list" });
+            }}
+          />
+        </div>
+      )}
 
       {memberId !== "" ? (
         <DataTable<LoanDto>
@@ -350,18 +391,24 @@ function ReturnDialogBody({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Return a book (UC-11): find the member, pick one of their loans, confirm, see the fine / hold outcome. */
+/**
+ * Return a book (UC-11): pick one of the member's current loans, confirm, see the fine / hold outcome.
+ * Dashboard context: the member is picked first. Member context (`memberId`): the member is preset
+ * and shown read-only, so only their loans are listed.
+ */
 export function ReturnDialog({
   open,
   onOpenChange,
+  memberId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  memberId?: number;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="p-4 sm:max-w-3xl sm:p-6">
-        <ReturnDialogBody onClose={() => onOpenChange(false)} />
+        <ReturnDialogBody presetMemberId={memberId} onClose={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   );

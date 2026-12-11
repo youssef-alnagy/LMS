@@ -6,6 +6,7 @@ import { useState } from "react";
 import { DateTimeText } from "@/components/shared/date-text";
 import { UserStatusBadge } from "@/components/shared/status-badge";
 import { FeatureTable } from "@/components/table/feature-table";
+import { TableLink } from "@/components/table/table-link";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { UserRole, UserStatus } from "@/enums";
@@ -26,7 +27,7 @@ export function UsersManager({ currentUserId }: { currentUserId: number }) {
   const tStatus = useTranslations("status.user");
   const [createOpen, setCreateOpen] = useState(false);
   const [roleTarget, setRoleTarget] = useState<UserProfile | null>(null);
-  const setStatus = useApiMutation(usersApi.setStatus, { invalidate: [usersApi.list] });
+  const setStatus = useApiMutation(usersApi.setStatus, { invalidate: [usersApi.list, usersApi.get] });
 
   async function changeStatus(user: UserProfile, status: "ACTIVE" | "DEACTIVATED") {
     try {
@@ -63,7 +64,7 @@ export function UsersManager({ currentUserId }: { currentUserId: number }) {
             key: "fullName",
             header: t("columns.name"),
             sortable: true,
-            cell: (user) => <span className="font-medium">{user.fullName}</span>,
+            cell: (user) => <TableLink href={`/admin/users/${user.id}`}>{user.fullName}</TableLink>,
           },
           {
             key: "email",
@@ -84,7 +85,7 @@ export function UsersManager({ currentUserId }: { currentUserId: number }) {
             key: "createdAt",
             header: t("columns.created"),
             sortable: true,
-            cell: (user) => <DateTimeText value={user.createdAt} className="whitespace-nowrap" />,
+            cell: (user) => <DateTimeText value={user.createdAt} dateOnly className="whitespace-nowrap" />,
           },
         ]}
         rowActions={(user) => {

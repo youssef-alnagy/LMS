@@ -30,6 +30,7 @@ import * as memberLookup from "./members/lookup/route";
 import * as memberOne from "./members/[id]/route";
 import * as memberStatus from "./members/[id]/status/route";
 import * as userRoot from "./users/route";
+import * as userOne from "./users/[id]/route";
 import * as userRole from "./users/[id]/role/route";
 import * as userStatus from "./users/[id]/status/route";
 
@@ -84,6 +85,7 @@ const cases: Case[] = [
   { name: "PATCH /members/:id", handler: memberOne.PATCH, method: "PATCH", params: ids, body: { fullName: "Sara B" }, allowed: STAFF },
   { name: "POST /members/:id/status", handler: memberStatus.POST, method: "POST", params: ids, body: { status: "SUSPENDED" }, allowed: STAFF },
   { name: "GET /users", handler: userRoot.GET, method: "GET", allowed: ADMIN },
+  { name: "GET /users/:id", handler: userOne.GET, method: "GET", params: ids, allowed: ADMIN },
   { name: "POST /users", handler: userRoot.POST, method: "POST", body: validStaff, allowed: ADMIN },
   { name: "PATCH /users/:id/role", handler: userRole.PATCH, method: "PATCH", params: ids, body: { role: "ADMIN" }, allowed: ADMIN },
   { name: "PATCH /users/:id/status", handler: userStatus.PATCH, method: "PATCH", params: ids, body: { status: "ACTIVE" }, allowed: ADMIN },
@@ -91,7 +93,7 @@ const cases: Case[] = [
 
 beforeEach(() => {
   mocks.resolveSession.mockReset();
-  for (const stub of [mocks.members, mocks.staff]) for (const key of ["list", "create", "lookup", "getById", "update", "setStatus", "changeRole"]) stub[key]?.mockClear();
+  for (const stub of [mocks.members, mocks.staff]) for (const key of ["list", "get", "create", "lookup", "getById", "update", "setStatus", "changeRole"]) stub[key]?.mockClear();
 });
 
 describe("people route access", () => {
@@ -110,7 +112,9 @@ describe("people route access", () => {
     await call(userRoot.GET, "GET", UserRole.LIBRARIAN);
     await call(userRole.PATCH, "PATCH", UserRole.LIBRARIAN, ids, { role: "ADMIN" });
     await call(memberRoot.GET, "GET", UserRole.MEMBER);
+    await call(userOne.GET, "GET", UserRole.MEMBER, ids);
     expect(mocks.staff.list).not.toHaveBeenCalled();
+    expect(mocks.staff.get).not.toHaveBeenCalled();
     expect(mocks.staff.changeRole).not.toHaveBeenCalled();
     expect(mocks.members.list).not.toHaveBeenCalled();
   });
@@ -121,6 +125,7 @@ describe("people route access", () => {
     expect(await call(memberRoot.POST, "POST", UserRole.LIBRARIAN, {}, { ...validMember, email: "nope" })).toBe(400);
     expect(await call(memberLookup.GET, "GET", UserRole.LIBRARIAN, {}, undefined, "")).toBe(400);
     expect(await call(userRoot.POST, "POST", UserRole.ADMIN, {}, { ...validStaff, role: "MEMBER" })).toBe(400);
+    expect(await call(userOne.GET, "GET", UserRole.ADMIN, { id: "abc" })).toBe(400);
     expect(await call(userStatus.PATCH, "PATCH", UserRole.ADMIN, ids, { status: "SUSPENDED" })).toBe(400);
     expect(await call(userRole.PATCH, "PATCH", UserRole.ADMIN, ids, { role: "ROOT" })).toBe(400);
   });

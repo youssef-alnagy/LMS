@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installDomPolyfills, renderWithIntl } from "@/components/forms/test-utils";
@@ -53,8 +53,7 @@ function renderManager() {
 async function openDeleteFor(name: string) {
   const user = userEvent.setup();
   const row = (await screen.findByText(name)).closest("tr") as HTMLElement;
-  await user.click(row.querySelector("button[aria-label='Row actions']") as HTMLElement);
-  await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  await user.click(within(row).getByRole("button", { name: "Delete" }));
   return user;
 }
 

@@ -50,7 +50,8 @@
     "filtersPanel": "Filter options",
     "activeFilters": "{count, plural, one {# active filter} other {# active filters}}",
     "dueBefore": "Due before",
-    "searchByBook": "Search by book title or ISBN"
+    "searchByBook": "Search by book title or ISBN",
+    "actions": "Actions"
   },
   "pagination": {
     "label": "Pagination",
@@ -252,8 +253,6 @@
     "myFines": "My fines",
     "notifications": "Notifications",
     "staffDashboard": "Dashboard",
-    "issue": "Issue book",
-    "return": "Return book",
     "loans": "Loans",
     "reservations": "Reservations",
     "fines": "Fines",
@@ -618,6 +617,12 @@
         "fines": "Fines",
         "comingSoonTitle": "Not available yet",
         "comingSoonDescription": "This list will appear here once loans, reservations and fines are enabled."
+      },
+      "actions": {
+        "issue": "Issue book",
+        "return": "Return book",
+        "issueDisabledNotActive": "Only active members can borrow books.",
+        "returnDisabledNoLoans": "This member has no books on loan."
       }
     }
   },
@@ -668,7 +673,33 @@
     "deactivateTitle": "Deactivate this account?",
     "deactivateDescription": "{name} will no longer be able to sign in. You can activate the account again later.",
     "deactivateConfirm": "Deactivate",
-    "deactivated": "The account was deactivated."
+    "deactivated": "The account was deactivated.",
+    "details": {
+      "backToList": "Back to users & roles",
+      "notFoundTitle": "Account not found",
+      "notFoundDescription": "This account does not exist or was removed.",
+      "loadError": "Could not load this account",
+      "accountTitle": "Account",
+      "accountStrip": "Account",
+      "thisIsYou": "This is your account",
+      "fields": {
+        "email": "Email",
+        "phone": "Phone",
+        "language": "Preferred language",
+        "role": "Role",
+        "status": "Status",
+        "created": "Account created",
+        "updated": "Last updated",
+        "id": "User ID"
+      },
+      "activityTitle": "Activity history",
+      "activityHint": "Shows the operations the system records in the audit log for this account: books issued and returned, fines waived, role changes and policy changes. Other actions are not logged and do not appear here.",
+      "summary": {
+        "total": "Recorded actions",
+        "loansIssued": "Books issued",
+        "loansReturned": "Books returned"
+      }
+    }
   },
   "notifications": {
     "templates": {
@@ -743,7 +774,8 @@
         "issueDate": "Issue date",
         "another": "Issue another",
         "close": "Close"
-      }
+      },
+      "descriptionForMember": "Choose the book to lend to this member. The due date is set by the library policy."
     },
     "returnDialog": {
       "title": "Return a book",
@@ -786,7 +818,9 @@
         "shelf": "The copy is back on the shelf.",
         "close": "Close",
         "another": "Return another"
-      }
+      },
+      "descriptionForMember": "Choose which of this member's borrowed books is being returned.",
+      "memberNo": "Member no."
     }
   },
   "loans": {

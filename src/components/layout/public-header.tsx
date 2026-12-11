@@ -14,7 +14,7 @@ export function PublicHeader({ user }: { user: ShellUser | null }) {
   const tn = useTranslations("nav");
 
   return (
-    <header className="border-b border-border bg-surface">
+    <header className="border-border bg-surface border-b">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 sm:px-6 lg:px-8">
         <Brand />
         <div className="ms-auto flex items-center gap-1 sm:gap-2">

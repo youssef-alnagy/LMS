@@ -16,6 +16,25 @@ const audits = async () => (await repo(AuditLog)).find({ order: { id: "ASC" } })
 const statusOf = async (id: number) => (await (await repo(User)).findOneByOrFail({ id })).status;
 const roleOf = async (id: number) => (await (await repo(User)).findOneByOrFail({ id })).role;
 
+describe("staffService.get", () => {
+  it("returns any account (member, librarian, admin) with updatedAt and no secrets", async () => {
+    const a = await admin();
+    const l = await insertUser({ role: UserRole.LIBRARIAN, fullName: "Lena Lib", email: "lena@test.local" });
+    const m = await insertUser({ fullName: "Mo Member", email: "mo@test.local" });
+    for (const [user, role] of [[a, "ADMIN"], [l, "LIBRARIAN"], [m, "MEMBER"]] as const) {
+      const details = await staffService.get(user.id);
+      expect(details).toMatchObject({ id: user.id, role, email: user.email, status: "ACTIVE" });
+      expect(Date.parse(details.updatedAt)).not.toBeNaN();
+      expect(details.createdAt).toBe(user.createdAt.toISOString());
+      expect(JSON.stringify(details)).not.toMatch(/passwordHash|failedLoginAttempts|lockedUntil/);
+    }
+  });
+
+  it("404 USER_NOT_FOUND for an unknown id", async () => {
+    await expect(staffService.get(999999)).rejects.toMatchObject({ statusCode: 404, code: "USER_NOT_FOUND" });
+  });
+});
+
 describe("staffService.list / create", () => {
   it("lists users of every role with filters, search and sorting", async () => {
     const a = await admin();

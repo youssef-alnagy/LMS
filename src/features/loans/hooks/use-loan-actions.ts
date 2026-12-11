@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useConfirm, type ConfirmOptions } from "@/components/ui/confirm-dialog";
 import { toast } from "@/components/ui/toast";
+import { finesApi } from "@/features/fines/client/fines.api";
 import { membersApi } from "@/features/members/client/members.api";
 import { reservationsApi } from "@/features/reservations/client/reservations.api";
 import { useApiMutation } from "@/lib/api-client";
@@ -15,6 +16,9 @@ const INVALIDATE = [
   loansApi.myLoans,
   loansApi.memberLoans,
   reservationsApi.list,
+  reservationsApi.memberReservations,
+  finesApi.list,
+  finesApi.memberFines,
   membersApi.get,
 ] as const;
 

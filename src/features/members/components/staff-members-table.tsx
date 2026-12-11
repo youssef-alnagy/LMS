@@ -107,7 +107,7 @@ export function StaffMembersTable() {
           key: "createdAt",
           header: t("columns.joined"),
           sortable: true,
-          cell: (member) => <DateTimeText value={member.createdAt} className="whitespace-nowrap" />,
+          cell: (member) => <DateTimeText value={member.createdAt} dateOnly className="whitespace-nowrap" />,
         },
       ]}
       rowActions={(member) => [

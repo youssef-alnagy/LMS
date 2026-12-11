@@ -10,9 +10,9 @@ import { withTransaction } from "@/lib/database/transaction";
 import { ConflictError, NotFoundError } from "@/lib/http/errors";
 import type { PaginatedResponse } from "@/types/api";
 import type { ChangeRoleBody, CreateStaffBody, ListUsersParams, StaffStatusBody } from "../staff.schemas";
-import type { UserProfile } from "../users.types";
+import type { UserDetails, UserProfile } from "../users.types";
 import { User } from "./user.entity";
-import { toUserProfile } from "./user.mapper";
+import { toUserDetails, toUserProfile } from "./user.mapper";
 import { usersService } from "./users.service";
 
 const ID_TERM = /^\d{1,9}$/;
@@ -82,6 +82,11 @@ class StaffService {
       .limit(params.limit)
       .getMany();
     return toPage(users.map(toUserProfile), total, params.page, params.limit);
+  }
+
+  /** Any account, whatever its role (404 USER_NOT_FOUND). */
+  async get(id: number): Promise<UserDetails> {
+    return toUserDetails(await usersService.getById(id));
   }
 
   /** D-04: ACTIVE immediately, password typed by the Admin. */

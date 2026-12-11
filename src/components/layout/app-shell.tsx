@@ -6,13 +6,10 @@ import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { UserRole } from "@/enums";
-import {
-  CirculationDialogsProvider,
-  useOptionalCirculationDialogs,
-} from "@/features/loans/components/circulation/circulation-dialogs-provider";
+import { CirculationDialogsProvider } from "@/features/loans/components/circulation/circulation-dialogs-provider";
 import { Brand } from "./brand";
 import { LanguageSwitcher } from "./language-switcher";
-import { navFooterFor, navFor, type NavAction } from "./nav-config";
+import { navFooterFor, navFor } from "./nav-config";
 import { NavFooter, NavList } from "./nav-list";
 import type { ShellUser } from "./shell-user";
 import { UserMenu } from "./user-menu";
@@ -27,7 +24,7 @@ export interface AppShellProps {
 /**
  * Layout of every signed-in page: sidebar on large screens (start side, flips in RTL), a top bar
  * with language switch, notification slot and user menu, and the nav in a start-side sheet on
- * small screens. Staff and admins get the circulation dialogs (Issue book / Return book).
+ * small screens. Staff and admins get the circulation dialogs (Issue / Return book), opened from the dashboard and member pages.
  */
 export function AppShell(props: AppShellProps) {
   const isStaff = props.user.role === UserRole.ADMIN || props.user.role === UserRole.LIBRARIAN;
@@ -42,13 +39,8 @@ export function AppShell(props: AppShellProps) {
 function ShellFrame({ user, notificationSlot, children }: AppShellProps) {
   const t = useTranslations("shell");
   const [menuOpen, setMenuOpen] = useState(false);
-  const dialogs = useOptionalCirculationDialogs();
   const sections = navFor(user.role);
   const footer = navFooterFor(user.role);
-
-  const onAction = dialogs
-    ? (action: NavAction) => (action === "issue" ? dialogs.openIssue() : dialogs.openReturn())
-    : undefined;
 
   return (
     <div className="bg-background min-h-dvh print:bg-transparent">
@@ -64,7 +56,7 @@ function ShellFrame({ user, notificationSlot, children }: AppShellProps) {
           <Brand />
         </div>
         <nav aria-label={t("mainNavigation")} className="min-h-0 flex-1 overflow-y-auto p-3">
-          <NavList sections={sections} onAction={onAction} />
+          <NavList sections={sections} />
         </nav>
         <NavFooter items={footer} />
       </aside>
@@ -98,18 +90,7 @@ function ShellFrame({ user, notificationSlot, children }: AppShellProps) {
                   aria-label={t("mainNavigation")}
                   className="min-h-0 flex-1 overflow-y-auto p-3"
                 >
-                  <NavList
-                    sections={sections}
-                    onNavigate={() => setMenuOpen(false)}
-                    onAction={
-                      onAction
-                        ? (action) => {
-                            setMenuOpen(false);
-                            onAction(action);
-                          }
-                        : undefined
-                    }
-                  />
+                  <NavList sections={sections} onNavigate={() => setMenuOpen(false)} />
                 </nav>
                 <NavFooter items={footer} onNavigate={() => setMenuOpen(false)} />
               </DialogPrimitive.Content>

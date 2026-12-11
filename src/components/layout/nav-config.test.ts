@@ -1,21 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { UserRole } from "@/enums";
-import { isNavAction, isNavItemActive, navFooterFor, navFor, type NavLinkItem } from "./nav-config";
+import { isNavItemActive, navFooterFor, navFor } from "./nav-config";
 
 const mainHrefs = (role: UserRole) =>
-  navFor(role).flatMap((section) =>
-    section.items.flatMap((item) => (isNavAction(item) ? [] : [item.href])),
-  );
+  navFor(role).flatMap((section) => section.items.map((item) => item.href));
 const footerHrefs = (role: UserRole) => navFooterFor(role).map((item) => item.href);
 const allHrefs = (role: UserRole) => [...mainHrefs(role), ...footerHrefs(role)];
-const actions = (role: UserRole) =>
-  navFor(role).flatMap((section) =>
-    section.items.flatMap((item) => (isNavAction(item) ? [item.action] : [])),
-  );
 const sectionIds = (role: UserRole) => navFor(role).map((section) => section.id);
 
 describe("navFor / navFooterFor", () => {
-  it("gives a member no staff, admin or dialog entries; Catalogue stays in the main section, Profile in the footer", () => {
+  it("gives a member no staff or admin entries; Catalogue stays in the main section, Profile in the footer", () => {
     const main = mainHrefs(UserRole.MEMBER);
     expect(main).toEqual(
       expect.arrayContaining([
@@ -29,7 +23,6 @@ describe("navFor / navFooterFor", () => {
     );
     expect(main).not.toContain("/profile");
     expect(footerHrefs(UserRole.MEMBER)).toEqual(["/profile"]);
-    expect(actions(UserRole.MEMBER)).toEqual([]);
     expect(
       allHrefs(UserRole.MEMBER).some(
         (href) => href.startsWith("/staff") || href.startsWith("/admin"),
@@ -37,7 +30,7 @@ describe("navFor / navFooterFor", () => {
     ).toBe(false);
   });
 
-  it("gives a librarian the staff links, Issue/Return as dialog actions, and Catalogue + Profile in the footer", () => {
+  it("gives a librarian the staff links (no Issue/Return entries), and Catalogue + Profile in the footer", () => {
     const main = mainHrefs(UserRole.LIBRARIAN);
     expect(main).toEqual(
       expect.arrayContaining([
@@ -50,7 +43,6 @@ describe("navFor / navFooterFor", () => {
         "/staff/members",
       ]),
     );
-    expect(actions(UserRole.LIBRARIAN)).toEqual(["issue", "return"]);
     // The old desk pages are no longer navigation destinations.
     expect(allHrefs(UserRole.LIBRARIAN)).not.toContain("/staff/issue");
     expect(allHrefs(UserRole.LIBRARIAN)).not.toContain("/staff/return");
@@ -69,7 +61,6 @@ describe("navFor / navFooterFor", () => {
   it("gives an admin every librarian entry plus Administration, with the same footer", () => {
     const admin = mainHrefs(UserRole.ADMIN);
     for (const href of mainHrefs(UserRole.LIBRARIAN)) expect(admin).toContain(href);
-    expect(actions(UserRole.ADMIN)).toEqual(["issue", "return"]);
     expect(admin).toEqual(
       expect.arrayContaining([
         "/admin/users",
@@ -85,6 +76,15 @@ describe("navFor / navFooterFor", () => {
     expect(sectionIds(UserRole.ADMIN).at(-1)).toBe("administration");
   });
 
+  it("has no Issue book / Return book entries for any role: circulation opens from the dashboard and member pages", () => {
+    for (const role of Object.values(UserRole)) {
+      const items = [...navFor(role).flatMap((section) => section.items), ...navFooterFor(role)];
+      expect(items.map((item) => item.labelKey)).not.toContain("issue");
+      expect(items.map((item) => item.labelKey)).not.toContain("return");
+      expect(items.every((item) => typeof item.href === "string")).toBe(true);
+    }
+  });
+
   it("has unique entries per role across the main sections and the footer", () => {
     for (const role of Object.values(UserRole)) {
       const list = allHrefs(role);
@@ -94,9 +94,7 @@ describe("navFor / navFooterFor", () => {
 });
 
 describe("isNavItemActive", () => {
-  const items = navFor(UserRole.MEMBER)
-    .flatMap((section) => section.items)
-    .filter((item): item is NavLinkItem => !isNavAction(item));
+  const items = navFor(UserRole.MEMBER).flatMap((section) => section.items);
   const find = (href: string) => {
     const item = items.find((candidate) => candidate.href === href);
     if (!item) throw new Error(`missing nav item ${href}`);

@@ -74,6 +74,17 @@ function renderDialog() {
   );
 }
 
+function renderForMember(memberId: number) {
+  return renderWithIntl(
+    withQueryClient(
+      <>
+        <IssueDialog open memberId={memberId} onOpenChange={() => {}} />
+        <Toaster />
+      </>,
+    ),
+  );
+}
+
 async function chooseMember(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("combobox", { name: "Member" }));
   await user.click(await screen.findByRole("option", { name: /Mona Member/ }));
@@ -223,5 +234,40 @@ describe("IssueDialog", () => {
     await user.click(await screen.findByRole("option", { name: /Dune/ }));
     await user.click(screen.getByRole("button", { name: "Issue book" }));
     expect(await screen.findByText("The member has reached the loan limit.")).toBeInTheDocument();
+  });
+
+  describe("member context (member preset)", () => {
+    it("has no member field, shows the member read-only and issues with the preset id", async () => {
+      const fetchMock = stubFetch(booksRoute(), lookupRoute(), (url, init) =>
+        url.pathname === "/api/loans" && init?.method === "POST"
+          ? json(loan({ dueDate: "2027-01-15" }), 201)
+          : undefined,
+      );
+      const user = userEvent.setup();
+      renderForMember(7);
+
+      expect(screen.queryByRole("combobox", { name: "Member" })).not.toBeInTheDocument();
+      expect(await screen.findByText("Mona Member")).toBeInTheDocument();
+      expect(await screen.findByText("1 of 5")).toBeInTheDocument();
+      expect(callsTo(fetchMock, "GET", "/api/members/lookup")[0]?.[0]).toContain("q=7");
+      // The member list is never fetched: there is nothing to pick.
+      expect(callsTo(fetchMock, "GET", "/api/members")).toHaveLength(0);
+
+      await openBooks(user);
+      await user.click(await screen.findByRole("option", { name: /Dune/ }));
+      await user.click(screen.getByRole("button", { name: "Issue book" }));
+      expect(await screen.findByText("Book issued")).toBeInTheDocument();
+      expect(JSON.parse(String(callsTo(fetchMock, "POST", "/api/loans")[0]?.[1]?.body))).toEqual({
+        memberId: 7,
+        bookId: 42,
+      });
+    });
+
+    it("explains the block and keeps the book field disabled for a member who cannot borrow", async () => {
+      stubFetch(booksRoute(), lookupRoute({ activeLoans: 5 }));
+      renderForMember(7);
+      expect(await screen.findByText(/already has 5 of 5 active loans/)).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: "Book" })).toBeDisabled();
+    });
   });
 });

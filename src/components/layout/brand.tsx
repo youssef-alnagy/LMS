@@ -10,14 +10,14 @@ export function Brand({ className, href = "/" }: { className?: string; href?: st
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "focus-visible:ring-ring inline-flex items-center gap-3 rounded-md focus-visible:ring-2 focus-visible:outline-none",
         className,
       )}
     >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+      <span className="bg-primary text-primary-foreground flex size-9 shrink-0 items-center justify-center rounded-lg">
         <BookOpen className="size-5" aria-hidden />
       </span>
-      <span className="truncate text-base font-semibold text-foreground">{t("shortName")}</span>
+      <span className="text-foreground truncate text-base font-semibold">{t("shortName")}</span>
     </Link>
   );
 }

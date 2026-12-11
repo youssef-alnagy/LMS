@@ -3,18 +3,10 @@
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
-import {
-  isNavAction,
-  isNavItemActive,
-  type NavAction,
-  type NavItem,
-  type NavSection,
-} from "./nav-config";
+import { isNavItemActive, type NavLinkItem, type NavSection } from "./nav-config";
 
 interface NavHandlers {
   onNavigate?: () => void;
-  /** Runs a dialog action (Issue book, Return book). Action items are hidden without a handler. */
-  onAction?: (action: NavAction) => void;
 }
 
 const ITEM_CLASS =
@@ -22,27 +14,10 @@ const ITEM_CLASS =
 const IDLE_CLASS = "text-muted-foreground hover:bg-surface-muted hover:text-foreground";
 const ACTIVE_CLASS = "bg-primary-soft text-primary-soft-foreground";
 
-function NavEntry({ item, onNavigate, onAction }: { item: NavItem } & NavHandlers) {
+function NavEntry({ item, onNavigate }: { item: NavLinkItem } & NavHandlers) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   const Icon = item.icon;
-
-  if (isNavAction(item)) {
-    if (!onAction) return null;
-    return (
-      <li>
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          onClick={() => onAction(item.action)}
-          className={cn(ITEM_CLASS, IDLE_CLASS)}
-        >
-          <Icon className="size-4 shrink-0" aria-hidden />
-          <span className="truncate">{t(item.labelKey)}</span>
-        </button>
-      </li>
-    );
-  }
 
   const active = isNavItemActive(item, pathname);
   return (
@@ -64,7 +39,6 @@ function NavEntry({ item, onNavigate, onAction }: { item: NavItem } & NavHandler
 export function NavList({
   sections,
   onNavigate,
-  onAction,
 }: { sections: readonly NavSection[] } & NavHandlers) {
   const t = useTranslations("nav");
 
@@ -77,12 +51,7 @@ export function NavList({
           </h2>
           <ul className="flex flex-col gap-0.5">
             {section.items.map((item) => (
-              <NavEntry
-                key={isNavAction(item) ? `action:${item.action}` : item.href}
-                item={item}
-                onNavigate={onNavigate}
-                onAction={onAction}
-              />
+              <NavEntry key={item.href} item={item} onNavigate={onNavigate} />
             ))}
           </ul>
         </div>
@@ -96,7 +65,7 @@ export function NavFooter({
   items,
   onNavigate,
 }: {
-  items: readonly NavItem[];
+  items: readonly NavLinkItem[];
   onNavigate?: () => void;
 }) {
   const t = useTranslations("nav");
@@ -104,11 +73,7 @@ export function NavFooter({
     <nav aria-label={t("footerNavigation")} className="border-border shrink-0 border-t p-3">
       <ul className="flex flex-col gap-0.5">
         {items.map((item) => (
-          <NavEntry
-            key={isNavAction(item) ? `action:${item.action}` : item.href}
-            item={item}
-            onNavigate={onNavigate}
-          />
+          <NavEntry key={item.href} item={item} onNavigate={onNavigate} />
         ))}
       </ul>
     </nav>

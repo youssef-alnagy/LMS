@@ -64,27 +64,24 @@ describe("StaffFinesTable", () => {
 
   it("hides Waive from a Librarian", async () => {
     routes();
-    const user = userEvent.setup();
     renderTable("LIBRARIAN" as UserRole);
-    await user.click(await screen.findByRole("button", { name: "Row actions" }));
-    expect(await screen.findByRole("menuitem", { name: "Record payment" })).toBeInTheDocument();
-    expect(screen.queryByRole("menuitem", { name: "Waive fine" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Record payment" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Waive fine" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Row actions" })).not.toBeInTheDocument();
   });
 
   it("offers Waive to an Admin", async () => {
     routes();
-    const user = userEvent.setup();
     renderTable("ADMIN" as UserRole);
-    await user.click(await screen.findByRole("button", { name: "Row actions" }));
-    expect(await screen.findByRole("menuitem", { name: "Waive fine" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Waive fine" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Record payment" })).toBeInTheDocument();
   });
 
   it("asks for confirmation showing the amount, then POSTs the payment", async () => {
     const fetchMock = routes();
     const user = userEvent.setup();
     renderTable("LIBRARIAN" as UserRole);
-    await user.click(await screen.findByRole("button", { name: "Row actions" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Record payment" }));
+    await user.click(await screen.findByRole("button", { name: "Record payment" }));
 
     const dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).getByText(/12\.00 EGP/)).toBeInTheDocument();
@@ -99,8 +96,7 @@ describe("StaffFinesTable", () => {
     const fetchMock = routes();
     const user = userEvent.setup();
     renderTable("LIBRARIAN" as UserRole);
-    await user.click(await screen.findByRole("button", { name: "Row actions" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Record payment" }));
+    await user.click(await screen.findByRole("button", { name: "Record payment" }));
     await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Cancel" }));
     expect(callsTo(fetchMock, "POST", "/api/fines/5/pay")).toHaveLength(0);
   });
@@ -109,8 +105,7 @@ describe("StaffFinesTable", () => {
     const fetchMock = routes();
     const user = userEvent.setup();
     renderTable("ADMIN" as UserRole);
-    await user.click(await screen.findByRole("button", { name: "Row actions" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Waive fine" }));
+    await user.click(await screen.findByRole("button", { name: "Waive fine" }));
 
     const dialog = await screen.findByRole("dialog");
     const reason = within(dialog).getByRole("textbox", { name: /Reason/ });

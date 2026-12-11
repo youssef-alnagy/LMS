@@ -13,3 +13,8 @@ export interface UserProfile extends UserSummary {
   preferredLanguage: Language;
   createdAt: string;
 }
+
+/** Admin view of any account (GET /api/users/:id): the profile plus when it last changed. */
+export interface UserDetails extends UserProfile {
+  updatedAt: string;
+}

@@ -17,14 +17,33 @@ import { ReturnDialog } from "./return-dialog";
 
 export type CirculationAction = "issue" | "return";
 
+/**
+ * `memberId` presets the member ("member context", opened from the member page): the dialog then
+ * shows that member read-only instead of the member picker. Omit it for the dashboard context.
+ */
+export interface CirculationOpenOptions {
+  memberId?: number;
+}
+
 export interface CirculationDialogs {
-  openIssue: () => void;
-  openReturn: () => void;
+  openIssue: (options?: CirculationOpenOptions) => void;
+  openReturn: (options?: CirculationOpenOptions) => void;
+}
+
+interface ActiveDialog {
+  action: CirculationAction;
+  memberId?: number;
+}
+
+/** Ignores anything that is not a positive integer id (e.g. a click event passed as `options`). */
+function presetMemberId(options: unknown): number | undefined {
+  const id = (options as CirculationOpenOptions | undefined)?.memberId;
+  return typeof id === "number" && Number.isInteger(id) && id > 0 ? id : undefined;
 }
 
 const CirculationDialogsContext = createContext<CirculationDialogs | null>(null);
 
-/** The circulation dialogs, for staff screens. Throws outside `CirculationDialogsProvider`. */
+/** The circulation dialogs, for staff screens that always have the provider (dashboard). Throws outside it. */
 export function useCirculationDialogs(): CirculationDialogs {
   const context = useContext(CirculationDialogsContext);
   if (!context)
@@ -32,7 +51,7 @@ export function useCirculationDialogs(): CirculationDialogs {
   return context;
 }
 
-/** Same as `useCirculationDialogs`, but `null` where there is no provider (member and public screens). */
+/** Same as `useCirculationDialogs`, but `null` where there is no provider (member and public screens); callers render no action then. */
 export function useOptionalCirculationDialogs(): CirculationDialogs | null {
   return useContext(CirculationDialogsContext);
 }
@@ -65,13 +84,23 @@ function ActionParamOpener({ open }: { open: (action: CirculationAction) => void
 
 /**
  * Mounted in the staff/admin shell: holds which circulation dialog is open and exposes
- * `openIssue()` / `openReturn()` to the navigation and the dashboard quick actions.
+ * `openIssue()` / `openReturn()`. Two contexts share each dialog: the dashboard (no argument: pick
+ * the member in the dialog) and the member page (`{ memberId }`: member preset, no picker).
  */
 export function CirculationDialogsProvider({ children }: { children: ReactNode }) {
-  const [active, setActive] = useState<CirculationAction | null>(null);
-  const open = useCallback((action: CirculationAction) => setActive(action), []);
+  const [active, setActive] = useState<ActiveDialog | null>(null);
+  const open = useCallback((action: CirculationAction, options?: unknown) => {
+    const memberId = presetMemberId(options);
+    // Keep the same object when nothing changes so repeated opens never cause a re-render loop.
+    setActive((current) =>
+      current?.action === action && current.memberId === memberId ? current : { action, memberId },
+    );
+  }, []);
   const value = useMemo<CirculationDialogs>(
-    () => ({ openIssue: () => open("issue"), openReturn: () => open("return") }),
+    () => ({
+      openIssue: (options) => open("issue", options),
+      openReturn: (options) => open("return", options),
+    }),
     [open],
   );
 
@@ -81,8 +110,16 @@ export function CirculationDialogsProvider({ children }: { children: ReactNode }
       <Suspense fallback={null}>
         <ActionParamOpener open={open} />
       </Suspense>
-      <IssueDialog open={active === "issue"} onOpenChange={(next) => !next && setActive(null)} />
-      <ReturnDialog open={active === "return"} onOpenChange={(next) => !next && setActive(null)} />
+      <IssueDialog
+        open={active?.action === "issue"}
+        memberId={active?.memberId}
+        onOpenChange={(next) => !next && setActive(null)}
+      />
+      <ReturnDialog
+        open={active?.action === "return"}
+        memberId={active?.memberId}
+        onOpenChange={(next) => !next && setActive(null)}
+      />
     </CirculationDialogsContext.Provider>
   );
 }

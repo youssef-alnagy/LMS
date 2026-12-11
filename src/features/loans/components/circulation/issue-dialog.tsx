@@ -114,13 +114,21 @@ function Receipt({
   );
 }
 
-function IssueDialogBody({ onClose }: { onClose: () => void }) {
+function IssueDialogBody({
+  presetMemberId,
+  onClose,
+}: {
+  /** Member context: the member is fixed, so the picker is not shown. */
+  presetMemberId?: number;
+  onClose: () => void;
+}) {
   const t = useTranslations("circulation.issueDialog");
   const tc = useTranslations("common");
   const queryClient = useQueryClient();
   const memberFieldId = useId();
   const bookFieldId = useId();
-  const [memberId, setMemberId] = useState("");
+  const presetMember = presetMemberId !== undefined;
+  const [memberId, setMemberId] = useState(presetMember ? String(presetMemberId) : "");
   const [book, setBook] = useState<BookChoice | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [loan, setLoan] = useState<LoanDto | null>(null);
@@ -131,7 +139,14 @@ function IssueDialogBody({ onClose }: { onClose: () => void }) {
     { enabled: memberId !== "", gcTime: 0, refetchOnMount: "always" },
   );
   const issue = useApiMutation(loansApi.issue, {
-    invalidate: [loansApi.list, membersApi.get, booksApi.list],
+    invalidate: [
+      loansApi.list,
+      loansApi.memberLoans,
+      membersApi.get,
+      booksApi.list,
+      reservationsApi.list,
+      reservationsApi.memberReservations,
+    ],
   });
   const reserve = useApiMutation(reservationsApi.create, { invalidate: [reservationsApi.list] });
 
@@ -201,14 +216,18 @@ function IssueDialogBody({ onClose }: { onClose: () => void }) {
         </span>
         <div className="min-w-0 space-y-1">
           <DialogTitle>{t("title")}</DialogTitle>
-          <DialogDescription>{t("description")}</DialogDescription>
+          <DialogDescription>
+            {presetMember ? t("descriptionForMember") : t("description")}
+          </DialogDescription>
         </div>
       </DialogHeader>
 
       <div className="space-y-5">
-        <Field label={t("memberLabel")} htmlFor={memberFieldId}>
-          <MemberPicker id={memberFieldId} value={memberId} onChange={changeMember} onlyActive />
-        </Field>
+        {presetMember ? null : (
+          <Field label={t("memberLabel")} htmlFor={memberFieldId}>
+            <MemberPicker id={memberFieldId} value={memberId} onChange={changeMember} onlyActive />
+          </Field>
+        )}
 
         {memberId !== "" ? (
           lookup.isPending ? (
@@ -302,18 +321,24 @@ function IssueDialogBody({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Issue a book (UC-10, NFR-08): pick the member, see eligibility, pick the book, confirm, receipt. */
+/**
+ * Issue a book (UC-10, NFR-08): see the member's eligibility, pick the book, confirm, receipt.
+ * Dashboard context: the member is picked first. Member context (`memberId`): the member is preset
+ * and shown read-only, so only the book is chosen.
+ */
 export function IssueDialog({
   open,
   onOpenChange,
+  memberId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  memberId?: number;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="p-4 sm:max-w-xl sm:p-6">
-        <IssueDialogBody onClose={() => onOpenChange(false)} />
+        <IssueDialogBody presetMemberId={memberId} onClose={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   );

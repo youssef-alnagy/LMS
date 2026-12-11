@@ -93,6 +93,29 @@ function renderDialog() {
   );
 }
 
+function renderForMember(memberId: number) {
+  return renderWithIntl(
+    withQueryClient(
+      <>
+        <ReturnDialog open memberId={memberId} onOpenChange={() => {}} />
+        <ConfirmDialogHost />
+        <Toaster />
+      </>,
+    ),
+  );
+}
+
+const memberDetailsRoute: Route = (url) =>
+  url.pathname === "/api/members/7"
+    ? json({
+        ...MEMBER,
+        activeLoans: 2,
+        unpaidFinesTotal: "0.00",
+        pendingReservations: 0,
+        readyReservations: 0,
+      })
+    : undefined;
+
 async function chooseMember(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("combobox", { name: "Member" }));
   await user.click(await screen.findByRole("option", { name: /Mona Member/ }));
@@ -200,5 +223,27 @@ describe("ReturnDialog", () => {
     await user.click(await screen.findByRole("button", { name: "Return book" }));
     expect(await screen.findByText("This loan has already been returned.")).toBeInTheDocument();
     expect(await screen.findByRole("table")).toBeInTheDocument();
+  });
+
+  describe("member context (member preset)", () => {
+    it("has no member field, lists only that member's loans and returns one", async () => {
+      const fetchMock = stubFetch(memberDetailsRoute, loansRoute([late, onTime]));
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      renderForMember(7);
+
+      expect(screen.queryByRole("combobox", { name: "Member" })).not.toBeInTheDocument();
+      expect(await screen.findByText("Mona Member")).toBeInTheDocument();
+      const table = await screen.findByRole("table", {
+        name: "Books currently borrowed by the member",
+      });
+      expect(await within(table).findByText("Dune")).toBeInTheDocument();
+      expect(callsTo(fetchMock, "GET", "/api/members")).toHaveLength(0);
+
+      await openRowMenu(user, "Dune");
+      await user.click(await screen.findByRole("button", { name: "Return book" }));
+      expect(await screen.findByText("Book returned")).toBeInTheDocument();
+      expect(callsTo(fetchMock, "POST", "/api/loans/101/return")).toHaveLength(1);
+      expect(screen.getByText("Fine created")).toBeInTheDocument();
+    });
   });
 });

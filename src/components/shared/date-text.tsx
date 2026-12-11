@@ -20,15 +20,23 @@ export function DateText({ value, className }: { value: string | null | undefine
   );
 }
 
-/** An instant (ISO timestamp), shown in the library timezone configured for next-intl. */
-export function DateTimeText({ value, className }: { value: string | null | undefined; className?: string }) {
+/** An instant (ISO timestamp), shown in the library timezone configured for next-intl. `dateOnly` drops the time. */
+export function DateTimeText({
+  value,
+  className,
+  dateOnly = false,
+}: {
+  value: string | null | undefined;
+  className?: string;
+  dateOnly?: boolean;
+}) {
   const format = useFormatter();
   const t = useTranslations("format");
   const date = value ? new Date(value) : null;
   if (!date || Number.isNaN(date.getTime())) return <span className={className}>{t("notSet")}</span>;
   return (
     <time dateTime={date.toISOString()} className={className}>
-      {format.dateTime(date, { dateStyle: "medium", timeStyle: "short" })}
+      {format.dateTime(date, { dateStyle: "medium", timeStyle: dateOnly ? undefined : "short" })}
     </time>
   );
 }

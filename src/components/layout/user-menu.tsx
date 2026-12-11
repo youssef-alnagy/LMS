@@ -32,17 +32,17 @@ export function UserMenu({ user }: { user: Pick<ShellUser, "fullName" | "email" 
         <Button variant="ghost" aria-label={t("shell.userMenu")} className="gap-2 px-2">
           <span
             aria-hidden
-            className="flex size-8 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary-soft-foreground"
+            className="bg-primary-soft text-primary-soft-foreground flex size-8 items-center justify-center rounded-full text-xs font-semibold"
           >
             {initialsOf(user.fullName)}
           </span>
           <span className="hidden max-w-40 truncate sm:inline">{user.fullName}</span>
-          <ChevronDown className="size-4 text-muted-foreground" aria-hidden />
+          <ChevronDown className="text-muted-foreground size-4" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-56">
         <DropdownMenuLabel className="flex flex-col gap-0.5 normal-case">
-          <span className="truncate text-sm font-semibold text-foreground">{user.fullName}</span>
+          <span className="text-foreground truncate text-sm font-semibold">{user.fullName}</span>
           <span className="truncate text-xs font-normal" dir="ltr">
             {user.email}
           </span>
@@ -55,7 +55,11 @@ export function UserMenu({ user }: { user: Pick<ShellUser, "fullName" | "email" 
             {t("nav.profile")}
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem destructive disabled={logout.isPending} onSelect={() => logout.mutate({})}>
+        <DropdownMenuItem
+          destructive
+          disabled={logout.isPending}
+          onSelect={() => logout.mutate({})}
+        >
           <LogOut aria-hidden />
           {t("shell.signOut")}
         </DropdownMenuItem>

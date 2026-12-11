@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Pencil } from "lucide-react";
+import { ArrowLeft, BookDown, BookUp, Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { DateTimeText } from "@/components/shared/date-text";
@@ -13,6 +13,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
+import { UserStatus } from "@/enums";
+import { useOptionalCirculationDialogs } from "@/features/loans/components/circulation/circulation-dialogs-provider";
 import { Link } from "@/i18n/navigation";
 import { isApiError, useApiQuery } from "@/lib/api-client";
 import { membersApi } from "../client/members.api";
@@ -56,19 +58,32 @@ function ProfileSkeleton() {
   );
 }
 
-/** Member profile for staff (UC-09): identity, summary counts, status actions and record tabs. */
-export function MemberProfileView({ id }: { id: number }) {
+/**
+ * Member profile for staff (UC-09): identity, summary counts, status actions and record tabs.
+ * Users & Roles reuses it with its own back link and the account (role) actions in `extraActions`.
+ */
+export function MemberProfileView({
+  id,
+  back,
+  extraActions,
+}: {
+  id: number;
+  back?: { href: string; label: string };
+  extraActions?: ReactNode;
+}) {
   const t = useTranslations("members");
   const tLanguages = useTranslations("languages");
   const tc = useTranslations("common");
   const query = useApiQuery(membersApi.get, { params: { id } });
   const { changeStatus, pending } = useMemberStatusChange();
+  // Present in the staff/admin shell; without it (any other host) the circulation buttons are omitted.
+  const circulation = useOptionalCirculationDialogs();
 
   const backLink = (
     <Button asChild variant="ghost" size="sm" className="-ms-3 mb-2">
-      <Link href="/staff/members">
+      <Link href={back?.href ?? "/staff/members"}>
         <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
-        {t("backToList")}
+        {back?.label ?? t("backToList")}
       </Link>
     </Button>
   );
@@ -104,6 +119,35 @@ export function MemberProfileView({ id }: { id: number }) {
         }
         actions={
           <>
+            {circulation ? (
+              <>
+                <Button
+                  disabled={member.status !== UserStatus.ACTIVE}
+                  title={
+                    member.status !== UserStatus.ACTIVE
+                      ? t("profile.actions.issueDisabledNotActive")
+                      : undefined
+                  }
+                  onClick={() => circulation.openIssue({ memberId: member.id })}
+                >
+                  <BookUp aria-hidden="true" className="size-4" />
+                  {t("profile.actions.issue")}
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={member.activeLoans === 0}
+                  title={
+                    member.activeLoans === 0
+                      ? t("profile.actions.returnDisabledNoLoans")
+                      : undefined
+                  }
+                  onClick={() => circulation.openReturn({ memberId: member.id })}
+                >
+                  <BookDown aria-hidden="true" className="size-4" />
+                  {t("profile.actions.return")}
+                </Button>
+              </>
+            ) : null}
             <Button asChild variant="outline">
               <Link href={`/staff/members/${member.id}/edit`}>
                 <Pencil aria-hidden="true" className="size-4" />
@@ -113,13 +157,19 @@ export function MemberProfileView({ id }: { id: number }) {
             {memberStatusActions(member.status).map((action) => (
               <Button
                 key={action.kind}
-                variant={action.destructive ? "danger" : "primary"}
+                variant="outline"
+                className={
+                  action.destructive
+                    ? "border-danger/30 text-danger-foreground hover:bg-danger-soft"
+                    : undefined
+                }
                 disabled={pending}
                 onClick={() => void changeStatus(member, action)}
               >
                 {t(`statusActions.${action.kind}.label`)}
               </Button>
             ))}
+            {extraActions}
           </>
         }
       />

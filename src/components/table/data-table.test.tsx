@@ -72,12 +72,105 @@ describe("DataTable", () => {
         <ConfirmDialogHost />
       </>,
     );
-    await userEvent.click(screen.getAllByRole("button", { name: "Row actions" })[0]!);
-    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+    await userEvent.click(screen.getAllByRole("button", { name: "Delete" })[0]!);
     const dialog = await screen.findByRole("alertdialog");
     expect(onClick).not.toHaveBeenCalled();
     await userEvent.click(within(dialog).getByRole("button", { name: "Confirm" }));
     expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("renders a single action as one inline button without the Row actions menu", () => {
+    renderWithIntl(
+      <DataTable data={data} columns={columns} rowKey={(r) => r.id} rowActions={() => [{ label: "Edit", onClick: vi.fn() }]} />,
+    );
+    expect(screen.getAllByRole("button", { name: "Edit" })).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Row actions" })).not.toBeInTheDocument();
+  });
+
+  it("renders two actions as two inline buttons side by side", async () => {
+    const onEdit = vi.fn();
+    const onView = vi.fn();
+    renderWithIntl(
+      <DataTable
+        data={[data[0]!]}
+        columns={columns}
+        rowKey={(r) => r.id}
+        rowActions={() => [
+          { label: "Edit", onClick: onEdit },
+          { label: "View", onClick: onView },
+        ]}
+      />,
+    );
+    const row = screen.getByText("Dune").closest("tr") as HTMLElement;
+    const edit = within(row).getByRole("button", { name: "Edit" });
+    const view = within(row).getByRole("button", { name: "View" });
+    expect(edit.parentElement).toBe(view.parentElement);
+    expect(screen.queryByRole("button", { name: "Row actions" })).not.toBeInTheDocument();
+    await userEvent.click(view);
+    expect(onView).toHaveBeenCalledOnce();
+    expect(onEdit).not.toHaveBeenCalled();
+  });
+
+  it("renders inline actions as labelled buttons, with the icon when one is given", () => {
+    renderWithIntl(
+      <DataTable
+        data={[data[0]!]}
+        columns={columns}
+        rowKey={(r) => r.id}
+        rowActions={() => [
+          { label: "Edit", icon: <svg data-testid="edit-icon" aria-hidden="true" />, onClick: vi.fn() },
+          { label: "View", onClick: vi.fn() },
+        ]}
+      />,
+    );
+    const row = screen.getByText("Dune").closest("tr") as HTMLElement;
+    const edit = within(row).getByRole("button", { name: "Edit" });
+    expect(within(edit).getByTestId("edit-icon")).toBeInTheDocument();
+    expect(edit).toHaveTextContent("Edit");
+    const view = within(row).getByRole("button", { name: "View" });
+    expect(view).toHaveTextContent("View");
+  });
+
+  it("collapses three or more actions into the Row actions menu", async () => {
+    const onArchive = vi.fn();
+    renderWithIntl(
+      <DataTable
+        data={[data[0]!]}
+        columns={columns}
+        rowKey={(r) => r.id}
+        rowActions={() => [
+          { label: "Edit", onClick: vi.fn() },
+          { label: "View", onClick: vi.fn() },
+          { label: "Archive", onClick: onArchive },
+        ]}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "View" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Archive" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Row actions" }));
+    expect(await screen.findAllByRole("menuitem")).toHaveLength(3);
+    await userEvent.click(screen.getByRole("menuitem", { name: "Archive" }));
+    expect(onArchive).toHaveBeenCalledOnce();
+  });
+
+  it("does not count hidden actions toward the inline limit", () => {
+    renderWithIntl(
+      <DataTable
+        data={[data[0]!]}
+        columns={columns}
+        rowKey={(r) => r.id}
+        rowActions={() => [
+          { label: "Edit", onClick: vi.fn() },
+          { label: "View", onClick: vi.fn() },
+          { label: "Archive", hidden: true, onClick: vi.fn() },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "View" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Archive" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Row actions" })).not.toBeInTheDocument();
   });
 
   it("calls onRowClick", async () => {

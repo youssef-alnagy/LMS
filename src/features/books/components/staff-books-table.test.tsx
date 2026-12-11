@@ -50,16 +50,15 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("StaffBooksTable", () => {
-  it("links the title to the book page and keeps only real operations in the row menu", async () => {
+  it("links the title to the book page and keeps only real operations as row actions", async () => {
     routes();
-    const user = userEvent.setup();
     renderWithIntl(withQueryClient(<StaffBooksTable />));
     expect(await screen.findByRole("link", { name: "Dune" })).toHaveAttribute("href", "/books/7");
 
-    await user.click(screen.getByRole("button", { name: "Row actions" }));
-    expect(await screen.findByRole("menuitem", { name: "Edit" })).toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: "Archive" })).toBeInTheDocument();
-    expect(screen.queryByRole("menuitem", { name: /view/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Archive" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /view/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Row actions" })).not.toBeInTheDocument();
   });
 
   it("offers archived titles as a toggle inside the Filters panel", async () => {

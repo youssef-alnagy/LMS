@@ -163,13 +163,13 @@ export function StaffDashboardView() {
       >
         <QuickAction
           primary
-          onClick={dialogs.openIssue}
+          onClick={() => dialogs.openIssue()}
           icon={BookUp}
           title={t("quickActions.issue")}
           hint={t("quickActions.issueHint")}
         />
         <QuickAction
-          onClick={dialogs.openReturn}
+          onClick={() => dialogs.openReturn()}
           icon={BookDown}
           title={t("quickActions.return")}
           hint={t("quickActions.returnHint")}
