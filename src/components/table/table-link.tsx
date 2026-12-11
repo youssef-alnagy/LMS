@@ -18,6 +18,7 @@ export function TableLink({
   return (
     <Link
       href={href}
+      dir="auto"
       onClick={(event) => event.stopPropagation()}
       className={cn(
         "font-medium text-link underline-offset-4 transition-colors hover:text-link-hover hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",

@@ -39,7 +39,9 @@ function NotificationRow({ notification, onOpen }: { notification: NotificationD
             className={cn("block text-sm", notification.isRead ? "text-muted-foreground" : "text-foreground font-semibold")}
           >
             {notification.isRead ? null : <span className="sr-only">{t("unread")}: </span>}
-            {notification.message}
+            <span dir="auto" className="block">
+              {notification.message}
+            </span>
           </span>
           <span className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-xs">
             <RelativeTime value={notification.createdAt} />

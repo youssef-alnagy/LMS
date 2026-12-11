@@ -52,7 +52,7 @@ const busy: StaffDashboard = {
     { id: 3, action: "LOAN_ISSUED", createdAt: "2026-12-11T09:00:00.000Z", actor: { id: 2, fullName: "Layla Librarian" }, book: { id: 42, title: "Dune" }, member: { id: 7, fullName: "Mona Member" } },
     { id: 2, action: "ROLE_CHANGED", createdAt: "2026-12-10T09:00:00.000Z", actor: { id: 1, fullName: "Ada Admin" }, book: null, member: { id: 2, fullName: "Layla Librarian" } },
   ],
-  library: { titles: 23, copiesTotal: 61, copiesAvailable: 54, activeMembers: 12 },
+  library: { titles: 23, copiesTotal: 61, copiesAvailable: 54, activeMembers: 12, activeLibrarians: 3, activeAdmins: 1 },
 };
 
 function renderView(data: StaffDashboard | Response) {
@@ -140,6 +140,8 @@ describe("StaffDashboardView", () => {
     expect(glance).toHaveTextContent("23");
     expect(glance).toHaveTextContent("54 of 61");
     expect(glance).toHaveTextContent("12");
+    expect(glance).toHaveTextContent("Active librarians3");
+    expect(screen.getByRole("link", { name: /Manage accounts/ })).toHaveAttribute("href", "/admin/users");
   });
 
   it("hides the admin extras for a librarian response", async () => {

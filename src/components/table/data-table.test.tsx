@@ -27,6 +27,11 @@ describe("DataTable", () => {
     expect(screen.getByText("#2")).toBeInTheDocument();
   });
 
+  it("makes plain-text cells their own bidi island so mixed-script data keeps its order", () => {
+    renderWithIntl(<DataTable data={data} columns={columns} rowKey={(r) => r.id} />);
+    expect(screen.getByText("Dune").closest("span")).toHaveAttribute("dir", "auto");
+  });
+
   it("renders the empty state", () => {
     renderWithIntl(<DataTable data={[]} columns={columns} rowKey={(r) => r.id} />);
     expect(screen.getByText("Nothing to show yet")).toBeInTheDocument();

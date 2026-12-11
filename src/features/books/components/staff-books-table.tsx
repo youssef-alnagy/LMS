@@ -1,9 +1,10 @@
 "use client";
 
 import { Archive, ArchiveRestore, Pencil, Plus } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { BookAvailabilityBadge } from "@/components/shared/status-badge";
 import { IdText } from "@/components/shared/id-text";
+import { NameList, UserText } from "@/components/shared/name-list";
 import { FeatureTable } from "@/components/table/feature-table";
 import { TableLink } from "@/components/table/table-link";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,6 @@ import { useBookLanguageLabel, useBookLanguageOptions } from "../hooks/use-book-
 export function StaffBooksTable() {
   const t = useTranslations("books");
   const tc = useTranslations("catalogue");
-  const format = useFormatter();
   const router = useRouter();
   const categories = useCategoryOptions();
   const languages = useBookLanguageOptions();
@@ -75,19 +75,15 @@ export function StaffBooksTable() {
         {
           key: "authors",
           header: t("columns.authors"),
-          cell: (book) =>
-            format.list(
-              book.authors.map((author) => author.name),
-              { type: "unit", style: "narrow" },
-            ),
+          cell: (book) => <NameList names={book.authors.map((author) => author.name)} />,
         },
-        { key: "category", header: t("columns.category"), cell: (book) => book.category.name },
+        { key: "category", header: t("columns.category"), cell: (book) => <UserText>{book.category.name}</UserText> },
         {
           key: "copies",
           header: t("columns.copies"),
           align: "end",
           cell: (book) => (
-            <span className="tabular-nums">
+            <span dir="ltr" className="tabular-nums">
               {t("copiesValue", { available: book.availableCopies, total: book.totalCopies })}
             </span>
           ),

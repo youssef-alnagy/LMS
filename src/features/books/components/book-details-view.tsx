@@ -1,7 +1,7 @@
 "use client";
 
 import { Archive, ArchiveRestore, ChevronRight, CircleCheck, Clock, Pencil } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { IdText } from "@/components/shared/id-text";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +18,7 @@ import type { BookDetails } from "../books.types";
 import { useBookLanguageLabel } from "../hooks/use-book-language-options";
 import { BookCover } from "./book-cover";
 import { RelatedBooks } from "./related-books";
+import { NameList } from "@/components/shared/name-list";
 
 /** Descriptions longer than this are collapsed behind "Read more". */
 const COLLAPSE_AFTER = 480;
@@ -160,7 +161,6 @@ export function BookDetailsView({
   viewerRole?: UserRole | null;
 }) {
   const t = useTranslations("books.details");
-  const format = useFormatter();
   const languageLabel = useBookLanguageLabel();
   const isStaff = viewerRole === UserRole.ADMIN || viewerRole === UserRole.LIBRARIAN;
   const state = book.archived ? "archived" : book.isAvailable ? "available" : "unavailable";
@@ -291,10 +291,7 @@ export function BookDetailsView({
             </h2>
             <dl className={cn("mt-3", !fullDescription && "md:grid md:grid-cols-2 md:gap-x-12")}>
               <Meta label={t("authors")}>
-                {format.list(
-                  book.authors.map((author) => author.name),
-                  { type: "conjunction", style: "long" },
-                )}
+                <NameList names={book.authors.map((author) => author.name)} />
               </Meta>
               {book.publisher ? <Meta label={t("publisher")}>{book.publisher}</Meta> : null}
               {book.publicationYear ? (

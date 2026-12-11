@@ -63,7 +63,10 @@
         "titles": "العناوين",
         "copies": "النسخ المتاحة",
         "copiesValue": "{available} من {total}",
-        "members": "الأعضاء النشطون"
+        "members": "الأعضاء النشطون",
+        "librarians": "أمناء المكتبة النشطون",
+        "admins": "المسؤولون النشطون",
+        "manageAccounts": "إدارة الحسابات"
       }
     },
     "member": {

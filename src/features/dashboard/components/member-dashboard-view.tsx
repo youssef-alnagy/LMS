@@ -27,6 +27,7 @@ import {
   useLibraryToday,
   type Tone,
 } from "./dashboard-parts";
+import { NameList } from "@/components/shared/name-list";
 
 /** A loan due within this many days (and not yet overdue) is "due soon", like the reminder e-mail. */
 const DUE_SOON_DAYS = 2;
@@ -153,7 +154,6 @@ function MyReservations({ reservations }: { reservations: MemberDashboard["reser
 function RecentBooks() {
   const t = useTranslations("dashboard.member.recent");
   const tc = useTranslations("common");
-  const format = useFormatter();
   const query = useApiQuery(booksApi.list, { query: { page: 1, limit: RECENT_BOOKS, sortBy: "createdAt", sortOrder: "DESC" } });
   const books = query.data?.data ?? [];
   return (
@@ -175,7 +175,7 @@ function RecentBooks() {
                     <bdi>{book.title}</bdi>
                   </Link>
                   <p className="text-muted-foreground truncate text-xs">
-                    <bdi>{format.list(book.authors.map((a) => a.name), { type: "conjunction", style: "short" })}</bdi>
+                    <NameList names={book.authors.map((a) => a.name)} />
                   </p>
                 </div>
               </div>

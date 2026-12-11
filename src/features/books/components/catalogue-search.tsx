@@ -2,7 +2,7 @@
 
 import { keepPreviousData } from "@tanstack/react-query";
 import { Search, X } from "lucide-react";
-import { useTranslations, useFormatter } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -11,6 +11,7 @@ import { useApiQuery } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { booksApi } from "../client/books.api";
 import { BookCover } from "./book-cover";
+import { NameList } from "@/components/shared/name-list";
 
 const MIN_CHARS = 2;
 const DEBOUNCE_MS = 250;
@@ -28,7 +29,6 @@ export function CatalogueSearch({
   onSearch: (text: string) => void;
 }) {
   const t = useTranslations("catalogue.search");
-  const format = useFormatter();
   const router = useRouter();
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -178,10 +178,7 @@ export function CatalogueSearch({
                     {book.title}
                   </span>
                   <span dir="auto" className="text-muted-foreground block truncate text-xs">
-                    {format.list(
-                      book.authors.map((author) => author.name),
-                      { type: "unit", style: "narrow" },
-                    )}
+                    <NameList names={book.authors.map((author) => author.name)} type="unit" />
                   </span>
                 </span>
                 <span className="text-subtle-foreground shrink-0 text-xs" dir="auto">

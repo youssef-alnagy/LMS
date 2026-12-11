@@ -11,6 +11,7 @@ import { membersService } from "@/features/members/server/members.service";
 import { notificationsService } from "@/features/notifications/server/notifications.service";
 import { reservationsService } from "@/features/reservations/server/reservations.service";
 import { User } from "@/features/users/server/user.entity";
+import { usersService } from "@/features/users/server/users.service";
 import { libraryToday } from "@/lib/clock";
 import { getDataSource } from "@/lib/database/database";
 import type { ActivityItem, LibrarySummary, MemberDashboard, StaffDashboard } from "../dashboard.types";
@@ -108,8 +109,12 @@ export const dashboardService = {
   },
 
   async librarySummary(): Promise<LibrarySummary> {
-    const [books, activeMembers] = await Promise.all([booksService.totals(), membersService.activeCount()]);
-    return { ...books, activeMembers };
+    const [books, activeMembers, staff] = await Promise.all([
+      booksService.totals(),
+      membersService.activeCount(),
+      usersService.activeStaffCounts(),
+    ]);
+    return { ...books, activeMembers, activeLibrarians: staff.librarians, activeAdmins: staff.admins };
   },
 
   /** A member's own overview. Every query is scoped to `memberId` (the caller). */

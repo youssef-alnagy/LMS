@@ -41,7 +41,7 @@
     },
     "staff": {
       "title": "Loans",
-      "description": "Every loan in the library. Return or renew from the row menu."
+      "description": "Every loan in the library. Return or renew a loan from its row."
     },
     "member": {
       "emptyCurrent": "No books on loan",

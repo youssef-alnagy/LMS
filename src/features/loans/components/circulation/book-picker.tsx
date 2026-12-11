@@ -4,6 +4,7 @@ import { Bookmark } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { IdText } from "@/components/shared/id-text";
+import { NameList } from "@/components/shared/name-list";
 import { Badge } from "@/components/ui/badge";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import { booksApi } from "@/features/books/client/books.api";
@@ -72,7 +73,7 @@ export function BookPicker({
       description: (
         <span className="flex items-center gap-1.5">
           <span className="truncate">
-            {book.authors.map((author) => author.name).join(", ") || t("noAuthors")}
+            <NameList names={book.authors.map((author) => author.name)} empty={t("noAuthors")} />
           </span>
           <span aria-hidden="true">·</span>
           <IdText value={book.isbn} className="shrink-0" />

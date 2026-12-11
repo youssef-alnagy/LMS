@@ -145,7 +145,7 @@
     "emptyTitle": "لا توجد كتب مطابقة لبحثك",
     "emptyDescription": "جرّب كلمات أخرى أو امسح عوامل التصفية.",
     "loadError": "تعذّر تحميل الفهرس",
-    "authorsLabel": "تأليف {authors}",
+    "authorsLabel": "تأليف <names></names>",
     "yearLabel": "نُشر عام {year}",
     "copiesSummary": "متاح {available} من {total} نسخة",
     "viewDetails": "عرض التفاصيل",

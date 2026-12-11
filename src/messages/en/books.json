@@ -145,7 +145,7 @@
     "emptyTitle": "No books match your search",
     "emptyDescription": "Try different words or clear the filters.",
     "loadError": "Could not load the catalogue",
-    "authorsLabel": "By {authors}",
+    "authorsLabel": "By <names></names>",
     "yearLabel": "Published {year}",
     "copiesSummary": "{available} of {total} copies available",
     "viewDetails": "View details",

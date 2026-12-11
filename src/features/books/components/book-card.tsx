@@ -1,12 +1,13 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import type { BookListItem } from "../books.types";
 import { useBookLanguageLabel } from "../hooks/use-book-language-options";
 import { BookAvailability } from "./book-availability";
 import { BookCover } from "./book-cover";
+import { NameList } from "@/components/shared/name-list";
 
 export interface BookCardProps {
   book: BookListItem;
@@ -21,12 +22,8 @@ export interface BookCardProps {
  */
 export function BookCard({ book, variant = "grid", priority = false }: BookCardProps) {
   const t = useTranslations("catalogue");
-  const format = useFormatter();
   const languageLabel = useBookLanguageLabel();
-  const authors = format.list(
-    book.authors.map((author) => author.name),
-    { type: "conjunction", style: "long" },
-  );
+  const authorNames = book.authors.map((author) => author.name);
   const compact = variant === "compact";
 
   return (
@@ -60,7 +57,7 @@ export function BookCard({ book, variant = "grid", priority = false }: BookCardP
           </Link>
         </h3>
         <p className="text-muted-foreground line-clamp-2 text-sm">
-          <bdi>{t("authorsLabel", { authors })}</bdi>
+          {t.rich("authorsLabel", { names: () => <NameList names={authorNames} /> })}
         </p>
         <p className="text-subtle-foreground flex flex-wrap items-center gap-x-1.5 text-xs">
           {book.publicationYear ? (

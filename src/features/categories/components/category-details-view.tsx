@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, Pencil } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { IdText } from "@/components/shared/id-text";
 import { BookAvailabilityBadge } from "@/components/shared/status-badge";
 import { FeatureTable } from "@/components/table/feature-table";
@@ -18,13 +18,13 @@ import { useBookLanguageOptions } from "@/features/books/hooks/use-book-language
 import { Link } from "@/i18n/navigation";
 import { isApiError, useApiQuery } from "@/lib/api-client";
 import { categoriesApi } from "../client/categories.api";
+import { NameList } from "@/components/shared/name-list";
 
 /** Category details page: name, description, book count and the books filed under it. */
 export function CategoryDetailsView({ id }: { id: number }) {
   const t = useTranslations("categories");
   const tb = useTranslations("catalogue");
   const tbooks = useTranslations("books");
-  const format = useFormatter();
   const languages = useBookLanguageOptions();
   const query = useApiQuery(categoriesApi.get, { params: { id } });
 
@@ -135,12 +135,7 @@ export function CategoryDetailsView({ id }: { id: number }) {
                 key: "authors",
                 header: t("details.columns.authors"),
                 cell: (book) => (
-                  <span dir="auto">
-                    {format.list(
-                      book.authors.map((author) => author.name),
-                      { type: "unit", style: "narrow" },
-                    )}
-                  </span>
+                  <NameList names={book.authors.map((author) => author.name)} />
                 ),
               },
               {

@@ -71,6 +71,15 @@ function defaultCell<TRow>(row: TRow, key: string): ReactNode {
   return value === undefined || value === null ? "" : String(value);
 }
 
+/**
+ * Plain-text cells hold user data (names, descriptions) that may be in another script than the UI:
+ * each one is its own bidi island so "Fiction (روايات)." or an English sentence in an Arabic page
+ * keeps its punctuation and word order.
+ */
+function renderCell(content: ReactNode): ReactNode {
+  return typeof content === "string" && content !== "" ? <span dir="auto">{content}</span> : content;
+}
+
 /** Up to this many actions show as buttons in the row; more go into the "⋯" menu. */
 const MAX_INLINE_ACTIONS = 2;
 
@@ -282,7 +291,7 @@ export function DataTable<TRow>({
               column.className,
             )}
           >
-            {column.cell ? column.cell(row, index) : defaultCell(row, column.key)}
+            {renderCell(column.cell ? column.cell(row, index) : defaultCell(row, column.key))}
           </td>
         ))}
         {rowActions ? (
@@ -307,7 +316,11 @@ export function DataTable<TRow>({
       <div className="relative overflow-x-auto">
         {/* Wide tables keep a minimum width so columns are not squeezed on phones; the wrapper scrolls. */}
         <table
-          className={cn("w-full border-collapse text-sm", columnCount >= 5 && "min-w-[44rem]")}
+          className={cn(
+            "w-full border-collapse text-sm",
+            // Empty and error states are centred in the visible width, so they never need the scroll width.
+            columnCount >= 5 && data.length > 0 && "min-w-[44rem]",
+          )}
         >
           {caption ? <caption className="sr-only">{caption}</caption> : null}
           <thead className="bg-surface-muted text-muted-foreground text-xs">

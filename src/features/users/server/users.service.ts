@@ -1,6 +1,6 @@
 import "server-only";
 import type { DeepPartial, EntityManager } from "typeorm";
-import type { Language, UserRole, UserStatus } from "@/enums";
+import { type Language, UserRole, UserStatus } from "@/enums";
 import { hashPassword } from "@/lib/auth/password";
 import { BaseService } from "@/lib/database/base.service";
 import { repo } from "@/lib/database/database";
@@ -33,6 +33,16 @@ export interface NewAccount {
 class UsersService extends BaseService<User> {
   constructor() {
     super(User, "USER_NOT_FOUND");
+  }
+
+  /** Dashboard (Admin): active staff accounts per role. */
+  async activeStaffCounts(): Promise<{ librarians: number; admins: number }> {
+    const users = await repo(User);
+    const [librarians, admins] = await Promise.all([
+      users.countBy({ role: UserRole.LIBRARIAN, status: UserStatus.ACTIVE }),
+      users.countBy({ role: UserRole.ADMIN, status: UserStatus.ACTIVE }),
+    ]);
+    return { librarians, admins };
   }
 
   async getProfile(id: number): Promise<UserProfile> {

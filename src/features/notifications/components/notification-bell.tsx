@@ -92,6 +92,7 @@ export function NotificationBell() {
               <NotificationIcon type={notification.type} />
               <span className="min-w-0 flex-1 space-y-0.5">
                 <span
+                  dir="auto"
                   className={cn(
                     "line-clamp-3 block text-sm",
                     notification.isRead ? "text-muted-foreground" : "text-foreground font-medium",

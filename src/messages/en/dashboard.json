@@ -63,7 +63,10 @@
         "titles": "Titles",
         "copies": "Copies available",
         "copiesValue": "{available} of {total}",
-        "members": "Active members"
+        "members": "Active members",
+        "librarians": "Active librarians",
+        "admins": "Active administrators",
+        "manageAccounts": "Manage accounts"
       }
     },
     "member": {

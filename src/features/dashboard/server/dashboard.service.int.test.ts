@@ -48,7 +48,7 @@ describe("dashboardService.staff", () => {
       recentActivity: [],
     });
     expect(await dashboardService.staff(UserRole.ADMIN)).toMatchObject({
-      library: { titles: 0, copiesTotal: 0, copiesAvailable: 0, activeMembers: 2 },
+      library: { titles: 0, copiesTotal: 0, copiesAvailable: 0, activeMembers: 2, activeLibrarians: 1, activeAdmins: 0 },
     });
   });
 
@@ -191,9 +191,18 @@ describe("dashboardService.staff", () => {
     await booksService.archive(gone.id);
     await issue(alice.id, a.id);
     await createMember({ email: "sus@test.local", status: UserStatus.SUSPENDED });
+    await insertUser({ email: "boss@test.local", role: UserRole.ADMIN });
+    await insertUser({ email: "old-lib@test.local", role: UserRole.LIBRARIAN, status: UserStatus.SUSPENDED });
     expect(b.id).toBeGreaterThan(0);
     const admin = await dashboardService.staff(UserRole.ADMIN);
-    expect(admin.library).toEqual({ titles: 2, copiesTotal: 5, copiesAvailable: 4, activeMembers: 2 });
+    expect(admin.library).toEqual({
+      titles: 2,
+      copiesTotal: 5,
+      copiesAvailable: 4,
+      activeMembers: 2,
+      activeLibrarians: 1,
+      activeAdmins: 1,
+    });
     expect(await dashboardService.staff(UserRole.LIBRARIAN)).not.toHaveProperty("library");
   });
 });

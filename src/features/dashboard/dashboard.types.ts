@@ -15,12 +15,14 @@ export interface ActivityItem {
   member: { id: number; fullName: string } | null;
 }
 
-/** ADMIN only: the size of the library at a glance. */
+/** ADMIN only: the size of the library and its active staff accounts at a glance. */
 export interface LibrarySummary {
   titles: number;
   copiesTotal: number;
   copiesAvailable: number;
   activeMembers: number;
+  activeLibrarians: number;
+  activeAdmins: number;
 }
 
 /** GET /api/dashboard/staff ("today" = library-timezone calendar day). */

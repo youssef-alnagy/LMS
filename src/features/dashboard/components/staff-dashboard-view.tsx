@@ -268,9 +268,11 @@ function LibraryGlance({ library }: { library: LibrarySummary }) {
     [t("titles"), library.titles],
     [t("copies"), t("copiesValue", { available: library.copiesAvailable, total: library.copiesTotal })],
     [t("members"), library.activeMembers],
+    [t("librarians"), library.activeLibrarians],
+    [t("admins"), library.activeAdmins],
   ];
   return (
-    <Panel title={t("title")}>
+    <Panel title={t("title")} viewAll={{ href: "/admin/users", label: t("manageAccounts") }}>
       <dl className="divide-border divide-y">
         {rows.map(([label, value]) => (
           <div key={label} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
