@@ -2,6 +2,8 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useId } from "react";
+import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 export interface PaginationProps {
@@ -43,8 +45,13 @@ function range(from: number, to: number): number[] {
 }
 
 const pageButton =
-  "inline-flex size-9 items-center justify-center rounded-md border text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-md border px-2 text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40";
+const idleButton = "border-border bg-surface text-foreground hover:bg-surface-muted";
 
+/**
+ * Pagination footer: record summary and page size on the start side, page navigation on the end
+ * side (mirrors automatically in RTL). Previous/Next stay visible and are disabled at the edges.
+ */
 export function Pagination({
   page,
   totalPages,
@@ -69,80 +76,78 @@ export function Pagination({
   }
 
   const showPageSize = pageSize !== undefined && onPageSizeChange !== undefined;
+  const pageSizeLabelId = useId();
 
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-3 text-sm text-muted-foreground sm:flex-row sm:justify-between",
+        "flex flex-col gap-3 border-t border-border pt-4 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between",
         className,
       )}
     >
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        {summary ? <p className="tabular-nums">{summary}</p> : null}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        {summary ? <p className="tabular-nums text-foreground">{summary}</p> : null}
         {showPageSize ? (
-          <label className="flex items-center gap-2">
-            <span>{t("pageSize")}</span>
-            <select
-              value={pageSize}
-              onChange={(event) => onPageSizeChange(Number(event.target.value))}
-              className="h-9 rounded-md border border-input bg-surface px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {pageSizeOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="flex items-center gap-2">
+            <span id={pageSizeLabelId}>{t("pageSize")}</span>
+            <Select
+              size="sm"
+              aria-labelledby={pageSizeLabelId}
+              className="w-20"
+              value={String(pageSize)}
+              onValueChange={(value) => onPageSizeChange(Number(value))}
+              options={pageSizeOptions.map((option) => ({ value: String(option), label: String(option) }))}
+            />
+          </div>
         ) : null}
       </div>
 
-      {pages > 1 ? (
-        <nav aria-label={t("label")} className="flex items-center gap-1">
-          <span className="sr-only">{t("page", { page: current, totalPages: pages })}</span>
-          <button
-            type="button"
-            aria-label={t("previous")}
-            disabled={current <= 1}
-            onClick={() => onPageChange(current - 1)}
-            className={cn(pageButton, "border-border bg-surface text-foreground hover:bg-surface-muted")}
-          >
-            <ChevronLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
-          </button>
-          {getPageItems(current, pages).map((item) =>
-            typeof item === "string" ? (
-              <span key={item} aria-hidden="true" className="inline-flex size-9 items-center justify-center">
-                …
-              </span>
-            ) : (
-              <button
-                key={item}
-                type="button"
-                aria-label={t("goToPage", { page: item })}
-                aria-current={item === current ? "page" : undefined}
-                onClick={() => (item === current ? undefined : onPageChange(item))}
-                className={cn(
-                  pageButton,
-                  item === current
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-surface text-foreground hover:bg-surface-muted",
-                )}
-              >
-                {item}
-              </button>
-            ),
-          )}
-          <button
-            type="button"
-            aria-label={t("next")}
-            disabled={current >= pages}
-            onClick={() => onPageChange(current + 1)}
-            className={cn(pageButton, "border-border bg-surface text-foreground hover:bg-surface-muted")}
-          >
-            <ChevronRight aria-hidden="true" className="size-4 rtl:rotate-180" />
-          </button>
-        </nav>
-      ) : null}
+      <nav aria-label={t("label")} className="flex flex-wrap items-center gap-1.5">
+        <span className="me-2 tabular-nums" aria-live="polite">
+          {t("pageOf", { page: current, totalPages: pages })}
+        </span>
+        <button
+          type="button"
+          aria-label={t("previous")}
+          disabled={current <= 1}
+          onClick={() => onPageChange(current - 1)}
+          className={cn(pageButton, idleButton, "pe-3")}
+        >
+          <ChevronLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
+          <span className="hidden sm:inline">{t("previousShort")}</span>
+        </button>
+        {getPageItems(current, pages).map((item) =>
+          typeof item === "string" ? (
+            <span key={item} aria-hidden="true" className="inline-flex size-9 items-center justify-center">
+              …
+            </span>
+          ) : (
+            <button
+              key={item}
+              type="button"
+              aria-label={t("goToPage", { page: item })}
+              aria-current={item === current ? "page" : undefined}
+              onClick={() => (item === current ? undefined : onPageChange(item))}
+              className={cn(
+                pageButton,
+                item === current ? "border-primary bg-primary text-primary-foreground shadow-sm" : idleButton,
+              )}
+            >
+              {item}
+            </button>
+          ),
+        )}
+        <button
+          type="button"
+          aria-label={t("next")}
+          disabled={current >= pages}
+          onClick={() => onPageChange(current + 1)}
+          className={cn(pageButton, idleButton, "ps-3")}
+        >
+          <span className="hidden sm:inline">{t("nextShort")}</span>
+          <ChevronRight aria-hidden="true" className="size-4 rtl:rotate-180" />
+        </button>
+      </nav>
     </div>
   );
 }

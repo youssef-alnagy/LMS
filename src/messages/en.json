@@ -46,7 +46,9 @@
     "loadError": "Could not load the list",
     "summary": "Showing {from}–{to} of {total}",
     "filters": "Filters",
-    "clearFilters": "Clear filters"
+    "clearFilters": "Clear filters",
+    "filtersPanel": "Filter options",
+    "activeFilters": "{count, plural, one {# active filter} other {# active filters}}"
   },
   "pagination": {
     "label": "Pagination",
@@ -54,7 +56,10 @@
     "next": "Next page",
     "page": "Page {page} of {totalPages}",
     "goToPage": "Go to page {page}",
-    "pageSize": "Rows per page"
+    "pageSize": "Rows per page",
+    "previousShort": "Previous",
+    "nextShort": "Next",
+    "pageOf": "Page {page} of {totalPages}"
   },
   "dialog": {
     "confirmTitle": "Are you sure?",
@@ -76,7 +81,8 @@
     "empty": "No matches",
     "clear": "Clear selection",
     "remove": "Remove {label}",
-    "selectedCount": "{count} selected"
+    "selectedCount": "{count} selected",
+    "loading": "Loading…"
   },
   "validation": {
     "required": "This field is required",

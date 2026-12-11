@@ -1,12 +1,11 @@
 "use client";
 
-import * as SelectPrimitive from "@radix-ui/react-select";
-import { Check, ChevronDown, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { Controller, type FieldPath, type FieldValues } from "react-hook-form";
+import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { CONTROL_CLASS } from "./field-styles";
 import { toInputValue, type BaseFieldProps, type FieldOption } from "./field-types";
 import { FormFieldShell, getFieldAria } from "./form-field-shell";
 
@@ -21,7 +20,7 @@ export interface FormSelectProps<
   allowClear?: boolean;
 }
 
-/** Radix Select; values are strings ("" means no selection). */
+/** Form-bound LMS `Select`; values are strings ("" means no selection). */
 export function FormSelect<
   TFieldValues extends FieldValues,
   TName extends FieldPath<TFieldValues>,
@@ -59,56 +58,19 @@ export function FormSelect<
             className={className}
           >
             <div className="relative">
-              <SelectPrimitive.Root
+              <Select
+                id={id}
+                ref={field.ref}
+                name={field.name}
                 value={value}
                 onValueChange={(next) => field.onChange(next)}
+                onBlur={field.onBlur}
+                options={options}
+                placeholder={placeholder}
                 disabled={disabled}
-                name={field.name}
-              >
-                <SelectPrimitive.Trigger
-                  id={id}
-                  ref={field.ref}
-                  onBlur={field.onBlur}
-                  className={cn(
-                    CONTROL_CLASS,
-                    "flex items-center justify-between gap-2 text-start data-[placeholder]:text-subtle-foreground",
-                    showClear && "pe-14",
-                  )}
-                  {...getFieldAria(id, { hasDescription: Boolean(description), hasError: Boolean(error) })}
-                >
-                  <span className="min-w-0 flex-1 truncate">
-                    <SelectPrimitive.Value placeholder={placeholder ?? t("select.placeholder")} />
-                  </span>
-                  <SelectPrimitive.Icon asChild>
-                    <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-                  </SelectPrimitive.Icon>
-                </SelectPrimitive.Trigger>
-                <SelectPrimitive.Portal>
-                  <SelectPrimitive.Content
-                    position="popper"
-                    sideOffset={4}
-                    className="z-50 max-h-[min(20rem,var(--radix-select-content-available-height))] w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border border-border bg-surface text-foreground shadow-popover"
-                  >
-                    <SelectPrimitive.Viewport className="p-1">
-                      {options.map((option) => (
-                        <SelectPrimitive.Item
-                          key={option.value}
-                          value={option.value}
-                          disabled={option.disabled}
-                          className="relative flex cursor-pointer select-none items-center rounded-sm py-2 pe-3 ps-8 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-primary-soft data-[highlighted]:text-primary-soft-foreground"
-                        >
-                          <span className="absolute start-2 flex size-4 items-center justify-center">
-                            <SelectPrimitive.ItemIndicator>
-                              <Check aria-hidden="true" className="size-4" />
-                            </SelectPrimitive.ItemIndicator>
-                          </span>
-                          <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
-                        </SelectPrimitive.Item>
-                      ))}
-                    </SelectPrimitive.Viewport>
-                  </SelectPrimitive.Content>
-                </SelectPrimitive.Portal>
-              </SelectPrimitive.Root>
+                className={cn(showClear && "pe-14")}
+                {...getFieldAria(id, { hasDescription: Boolean(description), hasError: Boolean(error) })}
+              />
               {showClear ? (
                 <button
                   type="button"

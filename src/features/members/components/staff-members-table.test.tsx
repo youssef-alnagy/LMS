@@ -88,6 +88,8 @@ describe("StaffMembersTable", () => {
     stubApi();
     renderTable();
     expect(await screen.findByText("Anna Active")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Status" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Filters/ }));
     expect(screen.getByRole("combobox", { name: "Status" })).toBeInTheDocument();
     expect(screen.getByText("Pending approval", { selector: "span" })).toBeInTheDocument();
   });

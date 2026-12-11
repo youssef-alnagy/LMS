@@ -50,7 +50,9 @@ describe("Pagination", () => {
         onPageSizeChange={onPageSizeChange}
       />,
     );
-    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Rows per page" }), "50");
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("combobox", { name: "Rows per page" }));
+    await user.click(await screen.findByRole("option", { name: "50" }));
     expect(onPageSizeChange).toHaveBeenCalledWith(50);
   });
 });

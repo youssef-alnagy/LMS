@@ -252,7 +252,8 @@ export function DataTable<TRow>({
       )}
       aria-busy={loading || undefined}
     >
-      <div className="overflow-x-auto">
+      {/* `relative` keeps absolutely positioned sr-only text inside the scroll area (no page overflow). */}
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-max border-collapse text-sm">
           {caption ? <caption className="sr-only">{caption}</caption> : null}
           <thead className="bg-surface-muted text-xs text-muted-foreground">

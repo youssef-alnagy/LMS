@@ -46,7 +46,9 @@
     "loadError": "تعذّر تحميل القائمة",
     "summary": "عرض {from}–{to} من {total}",
     "filters": "عوامل التصفية",
-    "clearFilters": "مسح عوامل التصفية"
+    "clearFilters": "مسح عوامل التصفية",
+    "filtersPanel": "خيارات التصفية",
+    "activeFilters": "{count, plural, one {عامل تصفية واحد مفعّل} two {عاملا تصفية مفعّلان} few {# عوامل تصفية مفعّلة} many {# عامل تصفية مفعّل} other {# عامل تصفية مفعّل}}"
   },
   "pagination": {
     "label": "التنقل بين الصفحات",
@@ -54,7 +56,10 @@
     "next": "الصفحة التالية",
     "page": "صفحة {page} من {totalPages}",
     "goToPage": "انتقل إلى الصفحة {page}",
-    "pageSize": "عدد الصفوف في الصفحة"
+    "pageSize": "عدد الصفوف في الصفحة",
+    "previousShort": "السابق",
+    "nextShort": "التالي",
+    "pageOf": "صفحة {page} من {totalPages}"
   },
   "dialog": {
     "confirmTitle": "هل أنت متأكد؟",
@@ -76,7 +81,8 @@
     "empty": "لا توجد نتائج مطابقة",
     "clear": "مسح الاختيار",
     "remove": "إزالة {label}",
-    "selectedCount": "تم اختيار {count}"
+    "selectedCount": "تم اختيار {count}",
+    "loading": "جارٍ التحميل…"
   },
   "validation": {
     "required": "هذا الحقل مطلوب",
