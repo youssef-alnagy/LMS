@@ -243,3 +243,108 @@ describe("search, filters, sorting and paging", () => {
     expect((await list({ limit: 3, page: 9 })).data).toEqual([]);
   });
 });
+
+/** A valid ISBN-13 for sequence number `n` (978 + 9 digits + check digit). */
+function isbnFor(n: number): string {
+  const body = `978${String(n).padStart(9, "0")}`;
+  const sum = [...body].reduce((acc, digit, i) => acc + Number(digit) * (i % 2 === 0 ? 1 : 3), 0);
+  return `${body}${(10 - (sum % 10)) % 10}`;
+}
+
+describe("cover URL and excerpt", () => {
+  it("stores coverUrl on create/update and clears it with an empty string", async () => {
+    const book = await create({ coverUrl: "https://covers.example.org/1984.jpg" });
+    expect(book.coverUrl).toBe("https://covers.example.org/1984.jpg");
+    expect((await update(book.id, { coverUrl: "/covers/1984.jpg" })).coverUrl).toBe("/covers/1984.jpg");
+    expect((await update(book.id, { title: "Renamed" })).coverUrl).toBe("/covers/1984.jpg"); // untouched
+    expect((await update(book.id, { coverUrl: "" })).coverUrl).toBeNull();
+    expect((await create({ isbn: "9780451526342", title: "No cover" })).coverUrl).toBeNull();
+  });
+
+  it("list items carry coverUrl and a server-computed excerpt, details carry the full description", async () => {
+    const long = Array.from({ length: 60 }, (_, i) => `word${i}`).join(" ");
+    const book = await create({ description: long, coverUrl: "/covers/a.jpg" });
+    await create({ isbn: "9780451526342", title: "Short", description: "A teaser." });
+    await create({ isbn: "9780345539434", title: "Bare" });
+
+    const rows = (await list()).data;
+    const byTitle = (t: string) => rows.find((r) => r.title === t)!;
+    const full = byTitle("Nineteen Eighty-Four");
+    expect(full.coverUrl).toBe("/covers/a.jpg");
+    expect(full.excerpt!.endsWith("…")).toBe(true);
+    expect(full.excerpt!.length).toBeLessThanOrEqual(181);
+    expect(long.startsWith(full.excerpt!.slice(0, -1))).toBe(true);
+    expect(byTitle("Short")).toMatchObject({ excerpt: "A teaser.", coverUrl: null });
+    expect(byTitle("Bare").excerpt).toBeNull();
+    expect((await booksService.getById(book.id, null)).description).toBe(long);
+    expect("description" in full).toBe(false); // lists never ship full descriptions
+  });
+});
+
+describe("related books", () => {
+  const add = (n: number, over: Record<string, unknown> = {}) =>
+    create({ isbn: isbnFor(n), title: `Book ${String(n).padStart(2, "0")}`, ...over });
+
+  it("returns byAuthors and sameCategory, excluding the book itself and duplicates", async () => {
+    const source = await add(1, { authorIds: [orwell] });
+    const sameAuthor = await add(2, { authorIds: [orwell, sagan], categoryId: science }); // byAuthors only
+    const both = await add(3, { authorIds: [orwell] }); // same author AND same category -> byAuthors only
+    const sameCat = await add(4, { authorIds: [sagan] }); // same category only
+    await add(5, { authorIds: [sagan], categoryId: science }); // unrelated
+
+    const related = await booksService.getRelated(source.id);
+    expect(related.byAuthors.map((b) => b.id)).toEqual([sameAuthor.id, both.id]);
+    expect(related.sameCategory.map((b) => b.id)).toEqual([sameCat.id]);
+    const all = [...related.byAuthors, ...related.sameCategory].map((b) => b.id);
+    expect(all).not.toContain(source.id);
+    expect(new Set(all).size).toBe(all.length);
+    expect(related.byAuthors[0]).toMatchObject({ coverUrl: null, excerpt: null });
+    expect(related.byAuthors[0]!.authors).toEqual([
+      { id: orwell, name: "George Orwell" },
+      { id: sagan, name: "Carl Sagan" },
+    ]);
+  });
+
+  it("orders by availability first, then title", async () => {
+    const source = await add(1);
+    const a = await add(2, { title: "A unavailable" });
+    const b = await add(3, { title: "B available" });
+    const c = await add(4, { title: "C available" });
+    await setAvailable(a.id, 0);
+
+    const { byAuthors, sameCategory } = await booksService.getRelated(source.id);
+    expect(byAuthors.map((x) => x.id)).toEqual([b.id, c.id, a.id]);
+    expect(sameCategory).toEqual([]); // everything is already in byAuthors
+  });
+
+  it("caps each list at 8", async () => {
+    const source = await add(1);
+    for (let n = 2; n <= 11; n++) await add(n); // 10 by the same author
+    for (let n = 12; n <= 23; n++) await add(n, { authorIds: [sagan] }); // 12 in the same category only
+    const related = await booksService.getRelated(source.id);
+    expect(related.byAuthors).toHaveLength(8);
+    expect(related.sameCategory).toHaveLength(8);
+    // The 2 same-author books that missed the byAuthors cap may appear in sameCategory, never twice overall.
+    const ids = [...related.byAuthors, ...related.sameCategory].map((x) => x.id);
+    expect(new Set(ids).size).toBe(16);
+  });
+
+  it("never includes archived books, and 404s for an archived or unknown source", async () => {
+    const source = await add(1);
+    const archived = await add(2);
+    const live = await add(3, { authorIds: [sagan] });
+    await booksService.archive(archived.id);
+
+    const related = await booksService.getRelated(source.id);
+    expect(related.byAuthors).toEqual([]);
+    expect(related.sameCategory.map((x) => x.id)).toEqual([live.id]);
+
+    await expect(booksService.getRelated(archived.id)).rejects.toMatchObject({ statusCode: 404, code: "BOOK_NOT_FOUND" });
+    await expect(booksService.getRelated(999999)).rejects.toMatchObject({ statusCode: 404, code: "BOOK_NOT_FOUND" });
+  });
+
+  it("returns empty lists for a book with no relatives", async () => {
+    const source = await add(1);
+    expect(await booksService.getRelated(source.id)).toEqual({ byAuthors: [], sameCategory: [] });
+  });
+});

@@ -118,6 +118,7 @@ No delete operation (FR-13 only lists add and edit). Index: trigram GIN on `name
 | `publication_year` | smallint | yes | 1000..current year |
 | `language` | varchar(10) | no | Book's language as an ISO 639-1 code (`ar`, `en`, `fr`…) from a fixed list in `src/constants/book-languages.ts` [Proposal D-22] |
 | `description` | text | yes | [Derived FR-07] — required by FR-07, missing from ERD |
+| `cover_url` | varchar(500) | yes | [Proposal] optional cover image: `https://` URL or site-relative `/covers/…` path (validated in the schema); migration `AddBookCoverUrl` |
 | `category_id` | int FK → categories | no | `ON DELETE RESTRICT` |
 | `total_copies` | int | no | ≥ 1 |
 | `available_copies` | int | no | `CHECK (available_copies >= 0 AND available_copies <= total_copies)` [SRS §4.2] |

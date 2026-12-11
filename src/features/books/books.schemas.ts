@@ -27,6 +27,29 @@ const publicationYearField = () =>
     .refine((value) => value === null || value >= 1000, msg("validation.min", { min: 1000 }))
     .refine((value) => value === null || value <= CURRENT_YEAR, msg("validation.max", { max: CURRENT_YEAR }));
 
+/** Optional cover: `https://` URL or a local `/covers/…` path (max 500). Empty → null. */
+export const coverUrlField = () =>
+  z
+    .string()
+    .trim()
+    .max(500, msg("validation.maxLength", { max: 500 }))
+    .refine((value) => value === "" || isValidCoverUrl(value), "validation.invalid")
+    .optional()
+    .nullable()
+    // Absent stays absent (no change on PATCH); "" / null clear the cover.
+    .transform((value) => (value === undefined ? undefined : value ? value : null));
+
+function isValidCoverUrl(value: string): boolean {
+  if (/\s/.test(value)) return false;
+  if (value.startsWith("/covers/")) return value.length > "/covers/".length && !value.includes("..");
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 export const createBookSchema = z.object({
   title: requiredText(300),
   isbn: isbnField(),
@@ -36,6 +59,7 @@ export const createBookSchema = z.object({
   publicationYear: publicationYearField(),
   language: z.enum(BOOK_LANGUAGES, { error: REQUIRED }),
   description: optionalText(5000),
+  coverUrl: coverUrlField(),
   totalCopies: intField(1, 10000),
 });
 export type CreateBookInput = z.input<typeof createBookSchema>;

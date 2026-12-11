@@ -49,6 +49,10 @@ export class Book {
   @Column({ type: "text", nullable: true })
   description: string | null;
 
+  /** Optional cover image: an `https://` URL or a site-relative `/covers/…` path. */
+  @Column({ type: "varchar", length: 500, nullable: true })
+  coverUrl: string | null;
+
   @ManyToOne(() => Category, { onDelete: "RESTRICT", nullable: false })
   @JoinColumn({ name: "category_id" })
   category: Category;

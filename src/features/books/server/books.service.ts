@@ -11,7 +11,7 @@ import { withTransaction } from "@/lib/database/transaction";
 import { ConflictError, NotFoundError } from "@/lib/http/errors";
 import type { PaginatedResponse } from "@/types/api";
 import type { CreateBookBody, ListBooksParams, UpdateBookBody } from "../books.schemas";
-import type { BookDetails, BookListItem } from "../books.types";
+import type { BookDetails, BookListItem, RelatedBooks } from "../books.types";
 import { normalizeIsbn } from "../isbn";
 import { Book } from "./book.entity";
 import { toBookDetails, toBookListItem, type BookAuthorRef, type BookWithCategory } from "./books.mapper";
@@ -25,6 +25,8 @@ const isStaff = (viewer: Viewer): boolean => viewer !== null && STAFF_ROLES.incl
 async function executor(manager?: EntityManager): Promise<EntityManager> {
   return manager ?? (await getDataSource()).manager;
 }
+
+const RELATED_LIMIT = 8;
 
 class BooksService {
   /** FR-14…16 / UC-03. Archived books are hidden unless a staff viewer asks for them. */
@@ -57,6 +59,51 @@ class BooksService {
     return details;
   }
 
+  /**
+   * Public "more like this": up to 8 books sharing an author, then up to 8 from the same category
+   * (excluding those already listed). Archived books and the book itself are never returned; 404
+   * for an unknown or archived book, like the details endpoint. Ordered by availability, then title.
+   */
+  async getRelated(id: number): Promise<RelatedBooks> {
+    const source = await this.loadDetails({ id });
+    if (source.archived) throw new NotFoundError("BOOK_NOT_FOUND");
+
+    const repo = (await executor()).getRepository(Book);
+    const base = () =>
+      repo
+        .createQueryBuilder("b")
+        .innerJoinAndSelect("b.category", "c")
+        .where("b.archivedAt IS NULL")
+        .andWhere("b.id <> :id", { id })
+        .orderBy("(b.availableCopies > 0)", "DESC")
+        .addOrderBy("b.title", "ASC")
+        .addOrderBy("b.id", "ASC")
+        .limit(RELATED_LIMIT);
+
+    const authorIds = source.authors.map((a) => a.id);
+    const byAuthors =
+      authorIds.length === 0
+        ? []
+        : ((await base()
+            .andWhere(
+              `EXISTS (SELECT 1 FROM book_authors ba WHERE ba.book_id = b.id AND ba.author_id = ANY(:authorIds::int[]))`,
+              { authorIds },
+            )
+            .getMany()) as BookWithCategory[]);
+    const sameCategory = (await base()
+      .andWhere("b.categoryId = :categoryId", { categoryId: source.category.id })
+      .andWhere(
+        byAuthors.length > 0 ? "b.id <> ALL(:taken::int[])" : "TRUE",
+        byAuthors.length > 0 ? { taken: byAuthors.map((b) => b.id) } : {},
+      )
+      .getMany()) as BookWithCategory[];
+
+    // One query for every author across both lists (no N+1).
+    const authors = await this.loadAuthors([...byAuthors, ...sameCategory].map((b) => b.id));
+    const toItem = (b: BookWithCategory) => toBookListItem(b, authors.get(b.id) ?? []);
+    return { byAuthors: byAuthors.map(toItem), sameCategory: sameCategory.map(toItem) };
+  }
+
   /** Staff lookup for the issue/return desk and barcode scanners (includes archived). */
   async getByIsbn(isbn: string): Promise<BookDetails> {
     return this.loadDetails({ isbn: normalizeIsbn(isbn) });
@@ -80,6 +127,7 @@ class BooksService {
             publicationYear: body.publicationYear ?? null,
             language: body.language,
             description: body.description ?? null,
+            coverUrl: body.coverUrl ?? null,
             categoryId: body.categoryId,
             totalCopies: body.totalCopies,
             availableCopies: body.totalCopies,
@@ -110,6 +158,7 @@ class BooksService {
       if (body.publicationYear !== undefined) patch.publicationYear = body.publicationYear;
       if (body.language !== undefined) patch.language = body.language;
       if (body.description !== undefined) patch.description = body.description;
+      if (body.coverUrl !== undefined) patch.coverUrl = body.coverUrl;
 
       if (body.isbn !== undefined && body.isbn !== book.isbn) {
         await this.assertIsbnFree(body.isbn, id, manager);

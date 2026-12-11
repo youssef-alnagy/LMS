@@ -31,6 +31,7 @@ import * as authorRoot from "./authors/route";
 import * as authorOne from "./authors/[id]/route";
 import * as bookRoot from "./books/route";
 import * as bookOne from "./books/[id]/route";
+import * as bookRelated from "./books/[id]/related/route";
 import * as bookArchive from "./books/[id]/archive/route";
 import * as bookUnarchive from "./books/[id]/unarchive/route";
 import * as bookIsbn from "./books/by-isbn/[isbn]/route";
@@ -75,6 +76,7 @@ const ADMIN: Who[] = [UserRole.ADMIN];
 const cases: Case[] = [
   { name: "GET /books", handler: bookRoot.GET, method: "GET", allowed: PUBLIC },
   { name: "GET /books/:id", handler: bookOne.GET, method: "GET", params: ids, allowed: PUBLIC },
+  { name: "GET /books/:id/related", handler: bookRelated.GET, method: "GET", params: ids, allowed: PUBLIC },
   { name: "GET /books/by-isbn/:isbn", handler: bookIsbn.GET, method: "GET", params: { isbn: "9780451524935" }, allowed: STAFF },
   { name: "POST /books", handler: bookRoot.POST, method: "POST", body: validBook, allowed: STAFF },
   { name: "PATCH /books/:id", handler: bookOne.PATCH, method: "PATCH", params: ids, body: { title: "x" }, allowed: STAFF },

@@ -41,6 +41,8 @@ const book: BookDetails = {
   archived: false,
   publisher: null,
   description: null,
+  coverUrl: null,
+  excerpt: null,
   queueLength: 1,
 };
 

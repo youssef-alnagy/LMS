@@ -80,13 +80,16 @@ Validation [Proposal D-33 for exact limits]: email format, lower-cased; password
 |---|---|---|---|---|
 | `GET /api/books` | Public | Query: `search` (title, author name, ISBN, category name — FR-14), `categoryId`, `language`, `availability=available\|unavailable`, `sortBy=title\|publicationYear`, `sortOrder`, `page`, `limit`, `includeArchived` (Staff only) | `200 Paginated<BookListItem>` | `400` |
 | `GET /api/books/:id` | Public (archived → Staff only) | — | `200 BookDetails` | `404` |
+| `GET /api/books/:id/related` | Public (archived or unknown → `404`, as for details) | — | `200 { byAuthors: BookListItem[], sameCategory: BookListItem[] }`: up to 8 each; excludes the book itself and archived books; `sameCategory` omits books already in `byAuthors`; ordered available first, then title | `404` |
 | `GET /api/books/by-isbn/:isbn` | Staff | — | `200 BookDetails` (issue/return lookup, barcode scanner input) | `404` |
-| `POST /api/books` | Staff | `{ title, isbn, authorIds: number[≥1], categoryId, publisher?, publicationYear?, language, description?, totalCopies ≥1 }` | `201 BookDetails` (`availableCopies = totalCopies`) | `400` (ISBN format/checksum, FR-10); `409 ISBN_TAKEN`; `404 CATEGORY_NOT_FOUND` / `AUTHOR_NOT_FOUND` |
+| `POST /api/books` | Staff | `{ title, isbn, authorIds: number[≥1], categoryId, publisher?, publicationYear?, language, description?, coverUrl?, totalCopies ≥1 }` | `201 BookDetails` (`availableCopies = totalCopies`) | `400` (ISBN format/checksum, FR-10); `409 ISBN_TAKEN`; `404 CATEGORY_NOT_FOUND` / `AUTHOR_NOT_FOUND` |
 | `PATCH /api/books/:id` | Staff | Any subset of the create body. Added copies are offered to the reservation queue first (D-13). | `200 BookDetails` | `400`; `409 ISBN_TAKEN`; `409 COPIES_BELOW_IN_USE` (new total < copies on loan + held, D-13) |
 | `POST /api/books/:id/archive` | Staff | — | `200 BookDetails` | `409 BOOK_HAS_ACTIVE_LOANS_OR_RESERVATIONS` (FR-09) |
 | `POST /api/books/:id/unarchive` | Staff | — | `200 BookDetails` | — [Proposal D-24] |
 
 ISBN input is normalised (hyphens and spaces stripped, `x` → `X`) before validation and uniqueness checks.
+
+`coverUrl` is optional: an `https://` URL or a site-relative path under `/covers/` (max 500 chars); an empty string or `null` clears it. `BookListItem` and `BookDetails` both carry `coverUrl: string | null`. `BookListItem` also carries `excerpt: string | null`, a ~180-character teaser of the description cut at a word boundary with "…" (computed on the server; list responses never include the full description, which `BookDetails.description` does).
 
 ### 4.2 Authors (FR-13)
 
