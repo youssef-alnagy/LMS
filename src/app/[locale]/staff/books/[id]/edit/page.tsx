@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { STAFF_ROLES } from "@/enums";
 import { EditBookView } from "@/features/books/components/edit-book-view";
 import { requirePageUser } from "@/lib/auth/page-guard";
+import { IntlScope } from "@/i18n/intl-scope";
 
 export default async function EditBookPage({
   params,
@@ -17,9 +18,11 @@ export default async function EditBookPage({
   const t = await getTranslations("books");
 
   return (
-    <>
-      <PageHeader title={t("editTitle")} description={t("editDescription")} />
-      <EditBookView id={Number(id)} />
-    </>
+    <IntlScope files={["books"]}>
+      <>
+        <PageHeader title={t("editTitle")} description={t("editDescription")} />
+        <EditBookView id={Number(id)} />
+      </>
+    </IntlScope>
   );
 }

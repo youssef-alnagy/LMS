@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { STAFF_ROLES } from "@/enums";
 import { AppShell } from "@/components/layout/app-shell";
 import { requirePageUser } from "@/lib/auth/page-guard";
+import { IntlScope } from "@/i18n/intl-scope";
 
 export default async function StaffLayout({
   children,
@@ -14,5 +15,9 @@ export default async function StaffLayout({
   const { locale } = await params;
   setRequestLocale(locale);
   const user = await requirePageUser(locale, STAFF_ROLES, "/staff");
-  return <AppShell user={user}>{children}</AppShell>;
+  return (
+    <IntlScope files={["circulation", "loans"]}>
+      <AppShell user={user}>{children}</AppShell>
+    </IntlScope>
+  );
 }

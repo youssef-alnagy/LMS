@@ -1,0 +1,43 @@
+{
+  "notifications": {
+    "templates": {
+      "LOAN_ISSUED": "استعرت «{title}». يرجى إرجاعه بحلول {dueDate}.",
+      "LOAN_DUE_SOON": "موعد إرجاع «{title}» هو {dueDate}. جدّد الإعارة أو أرجع الكتاب في الموعد لتجنب الغرامة.",
+      "LOAN_OVERDUE": "كان موعد إرجاع «{title}» في {dueDate} وهو الآن متأخر. يرجى إرجاعه في أقرب وقت.",
+      "RESERVATION_READY": "«{title}» جاهز للاستلام، وهو محجوز لك حتى {expiresAt}.",
+      "FINE_CREATED": "أُضيفت غرامة قدرها {amount} ج.م لإرجاع «{title}» متأخرًا {days} يوم."
+    },
+    "subjects": {
+      "LOAN_ISSUED": "تمت إعارة كتاب",
+      "LOAN_DUE_SOON": "موعد إرجاع كتاب قريب",
+      "LOAN_OVERDUE": "كتاب متأخر",
+      "RESERVATION_READY": "حجزك جاهز",
+      "FINE_CREATED": "غرامة جديدة"
+    },
+    "fineReason": "أُرجع متأخرًا {days} يوم",
+    "viewInApp": "افتح في تطبيق المكتبة"
+  },
+  "notificationsUi": {
+    "title": "الإشعارات",
+    "description": "تذكيرات وتحديثات عن إعاراتك وحجوزاتك وغراماتك.",
+    "markAllRead": "تحديد الكل كمقروء",
+    "markedAllRead": "تم تحديد جميع الإشعارات كمقروءة.",
+    "unreadOnly": "غير المقروءة فقط",
+    "unread": "غير مقروء",
+    "emptyTitle": "لا توجد إشعارات بعد",
+    "emptyDescription": "ستظهر هنا تذكيرات الإعارة وتحديثات الحجوزات.",
+    "emptyUnreadTitle": "لا جديد لديك",
+    "emptyUnreadDescription": "لا توجد إشعارات غير مقروءة.",
+    "loadError": "تعذّر تحميل إشعاراتك",
+    "listLabel": "الإشعارات",
+    "bell": {
+      "label": "الإشعارات",
+      "labelWithCount": "الإشعارات، {count} غير مقروءة",
+      "heading": "أحدث الإشعارات",
+      "empty": "لا توجد إشعارات بعد.",
+      "markAllRead": "تحديد الكل كمقروء",
+      "viewAll": "عرض كل الإشعارات",
+      "loadError": "تعذّر تحميل الإشعارات."
+    }
+  }
+}

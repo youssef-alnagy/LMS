@@ -1,0 +1,81 @@
+{
+  "dashboard": {
+    "staff": {
+      "title": "Dashboard",
+      "welcome": "Welcome, {name}. Here is what is happening at the desk.",
+      "loadError": "Could not load the dashboard",
+      "showing": "Showing {shown} of {total}",
+      "quickActions": {
+        "title": "Quick actions",
+        "issue": "Issue a book",
+        "issueHint": "Choose the member and the book, then confirm",
+        "return": "Return a book",
+        "returnHint": "Pick the member and the book they are returning",
+        "members": "Members",
+        "membersHint": "Search, register and approve members",
+        "catalogue": "Catalogue",
+        "catalogueHint": "Browse the books of the library"
+      },
+      "stats": {
+        "title": "Today at a glance",
+        "issuedToday": "Issued today",
+        "returnedToday": "Returned today",
+        "overdue": "Overdue loans",
+        "pendingApprovals": "Awaiting approval",
+        "readyForPickup": "Ready for pickup"
+      },
+      "overdue": {
+        "title": "Overdue loans",
+        "description": "Oldest due date first.",
+        "emptyTitle": "No overdue loans",
+        "emptyDescription": "Every book on loan is within its due date.",
+        "viewAll": "View all overdue loans",
+        "dueOn": "Due"
+      },
+      "pending": {
+        "title": "Members awaiting approval",
+        "description": "Open a profile to approve or reject the registration.",
+        "emptyTitle": "No pending registrations",
+        "emptyDescription": "New registrations will appear here for approval.",
+        "review": "Review",
+        "viewAll": "View all pending members"
+      }
+    },
+    "member": {
+      "title": "My dashboard",
+      "welcome": "Welcome, {name}. Here is where things stand.",
+      "summary": "Summary",
+      "loadError": "Could not load your dashboard",
+      "stats": {
+        "onLoan": "Books on loan",
+        "reservations": "Open reservations",
+        "unpaidFines": "Unpaid fines",
+        "unreadNotifications": "Unread notifications"
+      },
+      "loans": {
+        "title": "Current loans",
+        "emptyTitle": "You have no books on loan",
+        "emptyDescription": "Borrow a book at the library desk and it will show up here.",
+        "viewAll": "All my loans",
+        "due": "Due",
+        "dueSoon": "Due soon"
+      },
+      "reservations": {
+        "title": "My reservations",
+        "emptyTitle": "You have no reservations",
+        "emptyDescription": "When a book is unavailable you can reserve it from its page.",
+        "viewAll": "All my reservations",
+        "holdUntil": "Held for you until",
+        "queuePosition": "Queue position #{position}"
+      },
+      "fines": {
+        "view": "View my fines"
+      },
+      "browse": {
+        "title": "Find your next book",
+        "description": "Search the catalogue by title, author, ISBN or category.",
+        "action": "Browse the catalogue"
+      }
+    }
+  }
+}

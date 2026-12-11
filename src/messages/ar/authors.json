@@ -1,0 +1,22 @@
+{
+  "authors": {
+    "listDescription": "المؤلفون المرتبطون بكتب الفهرس.",
+    "new": "مؤلف جديد",
+    "newTitle": "إضافة مؤلف",
+    "editTitle": "تعديل المؤلف",
+    "edit": "تعديل",
+    "created": "تمت إضافة المؤلف.",
+    "updated": "تم تحديث المؤلف.",
+    "searchPlaceholder": "ابحث في المؤلفين…",
+    "emptyTitle": "لا يوجد مؤلفون بعد",
+    "emptyDescription": "أضف مؤلفًا لتبدأ بربط الكتب به.",
+    "columns": {
+      "name": "الاسم",
+      "bookCount": "الكتب"
+    },
+    "form": {
+      "name": "الاسم",
+      "biography": "نبذة عن المؤلف"
+    }
+  }
+}

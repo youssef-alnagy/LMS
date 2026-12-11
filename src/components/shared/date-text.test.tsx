@@ -2,7 +2,9 @@ import { render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
 import { renderWithIntl } from "@/components/ui/test-utils";
-import en from "@/messages/en.json";
+import { allMessages } from "@/i18n/messages";
+
+const en = allMessages("en");
 import { DateText, DateTimeText } from "./date-text";
 
 describe("DateText", () => {

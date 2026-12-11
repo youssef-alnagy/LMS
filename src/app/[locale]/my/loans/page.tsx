@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { UserRole } from "@/enums";
 import { MyLoansView } from "@/features/loans/components/my-loans-view";
 import { requirePageUser } from "@/lib/auth/page-guard";
+import { IntlScope } from "@/i18n/intl-scope";
 
 export default async function MyLoansPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -12,11 +13,13 @@ export default async function MyLoansPage({ params }: { params: Promise<{ locale
   const t = await getTranslations("loans.my");
 
   return (
-    <>
-      <PageHeader title={t("title")} description={t("description")} />
-      <Suspense>
-        <MyLoansView />
-      </Suspense>
-    </>
+    <IntlScope files={["loans"]}>
+      <>
+        <PageHeader title={t("title")} description={t("description")} />
+        <Suspense>
+          <MyLoansView />
+        </Suspense>
+      </>
+    </IntlScope>
   );
 }

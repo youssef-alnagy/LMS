@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { STAFF_ROLES } from "@/enums";
 import { BookForm } from "@/features/books/components/book-form";
 import { requirePageUser } from "@/lib/auth/page-guard";
+import { IntlScope } from "@/i18n/intl-scope";
 
 export default async function NewBookPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -11,9 +12,11 @@ export default async function NewBookPage({ params }: { params: Promise<{ locale
   const t = await getTranslations("books");
 
   return (
-    <>
-      <PageHeader title={t("newTitle")} description={t("newDescription")} />
-      <BookForm />
-    </>
+    <IntlScope files={["books"]}>
+      <>
+        <PageHeader title={t("newTitle")} description={t("newDescription")} />
+        <BookForm />
+      </>
+    </IntlScope>
   );
 }

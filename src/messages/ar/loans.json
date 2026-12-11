@@ -1,0 +1,53 @@
+{
+  "loans": {
+    "columns": {
+      "loanNumber": "رقم الإعارة",
+      "book": "الكتاب",
+      "member": "العضو",
+      "issueDate": "تاريخ الإعارة",
+      "dueDate": "تاريخ الاستحقاق",
+      "returnDate": "تاريخ الإرجاع",
+      "status": "الحالة",
+      "renewals": "التجديدات"
+    },
+    "filters": {
+      "status": "الحالة"
+    },
+    "searchPlaceholder": "ابحث بالعنوان أو ISBN أو العضو أو رقم الإعارة",
+    "emptyTitle": "لا توجد إعارات",
+    "emptyDescription": "ستظهر الإعارات هنا بعد إعارة الكتب.",
+    "overdueBy": "{count, plural, =0 {متأخرة} one {متأخرة يومًا واحدًا} two {متأخرة يومين} few {متأخرة # أيام} many {متأخرة # يومًا} other {متأخرة # يوم}}",
+    "return": "إرجاع الكتاب",
+    "returnTitle": "إرجاع هذا الكتاب؟",
+    "returnDescription": "سيتم تسجيل «{title}» المستعار بواسطة {member} على أنه مُرجَع.",
+    "returnConfirm": "إرجاع الكتاب",
+    "returned": "تم إرجاع «{title}».",
+    "returnedWithFine": "تم إرجاع «{title}» متأخرًا وفُرضت غرامة بقيمة {amount}.",
+    "renew": "تجديد",
+    "renewTitle": "تجديد هذه الإعارة؟",
+    "renewDescription": "موعد إرجاع «{title}» هو {dueDate}. سيؤدي التجديد إلى تمديد الموعد بمدة الإعارة المعتادة.",
+    "renewConfirm": "تجديد",
+    "renewed": "تم التجديد. موعد الإرجاع الجديد هو {date}.",
+    "my": {
+      "title": "إعاراتي",
+      "description": "الكتب التي استعرتها. جدّد الكتاب قبل موعد إرجاعه.",
+      "tabsLabel": "قوائم الإعارات",
+      "current": "الإعارات الحالية",
+      "history": "سجل الإعارات",
+      "emptyCurrentTitle": "ليست لديك كتب معارة",
+      "emptyCurrentDescription": "استعر كتابًا من مكتب المكتبة وسيظهر هنا.",
+      "emptyHistoryTitle": "لا يوجد سجل إعارات بعد",
+      "emptyHistoryDescription": "ستظهر هنا الكتب التي أرجعتها."
+    },
+    "staff": {
+      "title": "الإعارات",
+      "description": "جميع إعارات المكتبة. يمكنك الإرجاع أو التجديد من قائمة الصف."
+    },
+    "member": {
+      "emptyCurrent": "لا توجد كتب معارة",
+      "emptyCurrentDescription": "ليس لدى هذا العضو إعارات نشطة.",
+      "emptyHistory": "لا يوجد سجل إعارات",
+      "emptyHistoryDescription": "لم يرجع هذا العضو أي كتب بعد."
+    }
+  }
+}

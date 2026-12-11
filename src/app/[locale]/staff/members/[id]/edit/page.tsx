@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { STAFF_ROLES } from "@/enums";
 import { EditMemberView } from "@/features/members/components/edit-member-view";
 import { requirePageUser } from "@/lib/auth/page-guard";
+import { IntlScope } from "@/i18n/intl-scope";
 
 export default async function EditMemberPage({
   params,
@@ -17,9 +18,11 @@ export default async function EditMemberPage({
   const t = await getTranslations("members");
 
   return (
-    <>
-      <PageHeader title={t("editTitle")} description={t("editDescription")} />
-      <EditMemberView id={Number(id)} />
-    </>
+    <IntlScope files={["members"]}>
+      <>
+        <PageHeader title={t("editTitle")} description={t("editDescription")} />
+        <EditMemberView id={Number(id)} />
+      </>
+    </IntlScope>
   );
 }

@@ -2,7 +2,9 @@ import { cleanup, render, type RenderResult } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactElement } from "react";
 import { afterEach } from "vitest";
-import messages from "@/messages/en.json";
+import { allMessages } from "@/i18n/messages";
+
+const messages = allMessages("en");
 
 // Vitest globals are off, so Testing Library does not auto-clean between tests.
 afterEach(cleanup);

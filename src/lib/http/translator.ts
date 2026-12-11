@@ -1,10 +1,9 @@
 import "server-only";
 import { createTranslator } from "use-intl/core";
+import { allMessages } from "@/i18n/messages";
 import type { AppLocale } from "@/i18n/routing";
-import ar from "@/messages/ar.json";
-import en from "@/messages/en.json";
 
-const catalogs = { ar, en } as const;
+const catalogs = { ar: allMessages("ar"), en: allMessages("en") } as const;
 
 /** Loosely-typed root translator: keys are often dynamic (`errors.<CODE>`, validation keys). */
 export interface ServerTranslator {

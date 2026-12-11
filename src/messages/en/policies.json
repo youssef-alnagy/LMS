@@ -1,0 +1,50 @@
+{
+  "policies": {
+    "pageTitle": "Library policies",
+    "pageDescription": "Set the rules the library applies to loans, renewals, reservations and fines.",
+    "title": "Circulation and fine rules",
+    "description": "All six values are required. They take effect immediately for new operations.",
+    "loading": "Loading the policies",
+    "loadError": "Could not load the policies",
+    "futureOnly": "Changes apply to future loans, renewals, reservations and fines only. Existing due dates and fines are not recalculated.",
+    "lastUpdatedBy": "Last updated by {name} on",
+    "neverUpdated": "These are the original values; they have not been changed yet.",
+    "sections": {
+      "circulation": "Loans and reservations",
+      "fines": "Fines"
+    },
+    "fields": {
+      "loanPeriodDays": {
+        "label": "Loan period (days)",
+        "hint": "How long a member may keep a book. Allowed: 1–365."
+      },
+      "maxActiveLoans": {
+        "label": "Maximum active loans",
+        "hint": "Books a member may borrow at the same time. Allowed: 1–50."
+      },
+      "maxRenewals": {
+        "label": "Maximum renewals per loan",
+        "hint": "Use 0 to disable renewals. Allowed: 0–10."
+      },
+      "reservationHoldDays": {
+        "label": "Reservation hold (days)",
+        "hint": "How long a returned copy is held for the next member. Allowed: 1–30."
+      },
+      "dailyFineRate": {
+        "label": "Daily fine rate (EGP)",
+        "hint": "Charged for each day a book is returned late."
+      },
+      "fineCap": {
+        "label": "Maximum fine per loan (EGP)",
+        "hint": "A fine never exceeds this amount. It must not be lower than the daily rate."
+      }
+    },
+    "save": "Save policies",
+    "saved": "The policies were updated.",
+    "confirm": {
+      "title": "Save the new policies?",
+      "description": "The new values apply to future loans and fines only. The change is recorded in the audit log.",
+      "confirm": "Save policies"
+    }
+  }
+}

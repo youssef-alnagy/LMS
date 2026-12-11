@@ -1,0 +1,9 @@
+{
+  "emails": {
+    "greeting": "Hello {name},",
+    "signature": "— {library}",
+    "passwordResetSubject": "Reset your password",
+    "passwordResetBody": "We received a request to reset your password. Use the link below within 60 minutes. If you did not request this, you can ignore this email.",
+    "passwordResetAction": "Reset password"
+  }
+}

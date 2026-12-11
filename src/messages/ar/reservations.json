@@ -1,0 +1,43 @@
+{
+  "reservations": {
+    "columns": {
+      "book": "الكتاب",
+      "member": "العضو",
+      "reservedAt": "تاريخ الحجز",
+      "status": "الحالة",
+      "queue": "الترتيب في الانتظار",
+      "expiresAt": "ينتهي الحجز"
+    },
+    "queuePosition": "#{position}",
+    "readyPickup": "جاهز — يُستلم قبل {date}",
+    "searchPlaceholder": "ابحث في الحجوزات",
+    "emptyTitle": "لا توجد حجوزات",
+    "emptyDescription": "ستظهر الحجوزات هنا عندما يحجز الأعضاء الكتب.",
+    "staff": {
+      "title": "الحجوزات",
+      "description": "الكتب المحجوزة عند المكتب للأعضاء وقائمة الانتظار.",
+      "tabsLabel": "عروض الحجوزات",
+      "ready": "جاهزة للاستلام",
+      "waiting": "في الانتظار",
+      "all": "الكل",
+      "emptyReadyTitle": "لا توجد كتب بانتظار الاستلام",
+      "emptyReadyDescription": "ستظهر هنا الكتب المحجوزة عند إرجاع نسخة محجوزة."
+    },
+    "my": {
+      "title": "حجوزاتي",
+      "description": "الكتب التي تنتظرها. سنُشعرك عندما تصبح النسخة جاهزة.",
+      "emptyTitle": "ليست لديك حجوزات",
+      "emptyDescription": "عندما يكون الكتاب غير متاح يمكنك حجزه من صفحته.",
+      "filterStatus": "الحالة"
+    },
+    "cancel": "إلغاء الحجز",
+    "cancelTitle": "إلغاء هذا الحجز؟",
+    "cancelDescription": "ستفقد مكانك في قائمة الانتظار لكتاب «{title}».",
+    "cancelConfirm": "إلغاء الحجز",
+    "cancelled": "تم إلغاء الحجز.",
+    "member": {
+      "emptyTitle": "لا توجد حجوزات",
+      "emptyDescription": "ليس لدى هذا العضو أي حجوزات."
+    }
+  }
+}

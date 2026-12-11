@@ -5,8 +5,13 @@ import { ReportsView } from "@/features/reports/components/reports-view";
 import { requirePageUser } from "@/lib/auth/page-guard";
 import { env } from "@/lib/config/env";
 import { calendarDateIn } from "@/lib/dates";
+import { IntlScope } from "@/i18n/intl-scope";
 
-export default async function AdminReportsPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function AdminReportsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
   const { locale } = await params;
   setRequestLocale(locale);
   await requirePageUser(locale, [UserRole.ADMIN], "/admin/reports");
@@ -17,9 +22,11 @@ export default async function AdminReportsPage({ params }: { params: Promise<{ l
   const defaultRange = { from: `${today.slice(0, 8)}01`, to: today };
 
   return (
-    <>
-      <PageHeader title={t("title")} description={t("description")} />
-      <ReportsView defaultRange={defaultRange} />
-    </>
+    <IntlScope files={["reports"]}>
+      <>
+        <PageHeader title={t("title")} description={t("description")} />
+        <ReportsView defaultRange={defaultRange} />
+      </>
+    </IntlScope>
   );
 }

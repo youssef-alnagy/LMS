@@ -1,0 +1,200 @@
+{
+  "app": {
+    "name": "نظام إدارة المكتبة",
+    "shortName": "المكتبة",
+    "tagline": "الفهرس والإعارة والحجوزات والغرامات لمكتبة عامة ذات فرع واحد."
+  },
+  "common": {
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "close": "إغلاق",
+    "create": "إنشاء",
+    "update": "حفظ التغييرات",
+    "reset": "إعادة تعيين",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "view": "عرض",
+    "actions": "الإجراءات",
+    "loading": "جارٍ التحميل…",
+    "search": "بحث",
+    "searchPlaceholder": "ابحث…",
+    "yes": "نعم",
+    "no": "لا",
+    "back": "رجوع",
+    "retry": "حاول مرة أخرى",
+    "optional": "اختياري",
+    "all": "الكل",
+    "noResults": "لا توجد نتائج",
+    "somethingWentWrong": "حدث خطأ ما",
+    "networkError": "تعذّر الاتصال بالخادم. تحقّق من اتصالك وحاول مرة أخرى.",
+    "saved": "تم الحفظ بنجاح",
+    "clear": "مسح"
+  },
+  "form": {
+    "requiredMark": "مطلوب",
+    "unsavedChanges": "لديك تغييرات غير محفوظة.",
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور"
+  },
+  "table": {
+    "empty": "لا يوجد شيء لعرضه بعد",
+    "emptyDescription": "جرّب تغيير البحث أو عوامل التصفية.",
+    "rowActions": "إجراءات الصف",
+    "sortAscending": "ترتيب تصاعدي",
+    "sortDescending": "ترتيب تنازلي",
+    "loadError": "تعذّر تحميل القائمة",
+    "summary": "عرض {from}–{to} من {total}",
+    "filters": "عوامل التصفية",
+    "clearFilters": "مسح عوامل التصفية",
+    "filtersPanel": "خيارات التصفية",
+    "activeFilters": "{count, plural, one {عامل تصفية واحد مفعّل} two {عاملا تصفية مفعّلان} few {# عوامل تصفية مفعّلة} many {# عامل تصفية مفعّل} other {# عامل تصفية مفعّل}}",
+    "dueBefore": "موعد الإرجاع قبل",
+    "searchByBook": "ابحث بعنوان الكتاب أو الرقم الدولي (ISBN)",
+    "actions": "الإجراءات"
+  },
+  "pagination": {
+    "label": "التنقل بين الصفحات",
+    "previous": "الصفحة السابقة",
+    "next": "الصفحة التالية",
+    "page": "صفحة {page} من {totalPages}",
+    "goToPage": "انتقل إلى الصفحة {page}",
+    "pageSize": "عدد الصفوف في الصفحة",
+    "previousShort": "السابق",
+    "nextShort": "التالي",
+    "pageOf": "صفحة {page} من {totalPages}"
+  },
+  "dialog": {
+    "confirmTitle": "هل أنت متأكد؟",
+    "confirmDescription": "لا يمكن التراجع عن هذا الإجراء بسهولة.",
+    "confirm": "تأكيد",
+    "cancel": "إلغاء",
+    "close": "إغلاق"
+  },
+  "toast": {
+    "dismiss": "إغلاق الإشعار",
+    "region": "الإشعارات"
+  },
+  "select": {
+    "placeholder": "اختر خيارًا"
+  },
+  "combobox": {
+    "placeholder": "اختر…",
+    "searchPlaceholder": "اكتب للبحث…",
+    "empty": "لا توجد نتائج مطابقة",
+    "clear": "مسح الاختيار",
+    "remove": "إزالة {label}",
+    "selectedCount": "تم اختيار {count}",
+    "loading": "جارٍ التحميل…"
+  },
+  "validation": {
+    "required": "هذا الحقل مطلوب",
+    "invalid": "هذه القيمة غير صالحة",
+    "invalidEmail": "أدخل بريدًا إلكترونيًا صالحًا",
+    "minLength": "يجب ألا يقل عن {min} أحرف",
+    "maxLength": "يجب ألا يزيد عن {max} حرفًا",
+    "min": "يجب ألا تقل القيمة عن {min}",
+    "max": "يجب ألا تزيد القيمة عن {max}",
+    "integer": "يجب أن يكون عددًا صحيحًا",
+    "number": "يجب أن يكون رقمًا",
+    "isbn": "أدخل رقم ISBN صالحًا (10 أو 13 خانة)",
+    "passwordPolicy": "استخدم من 8 إلى 72 حرفًا تتضمن حرفًا واحدًا ورقمًا واحدًا على الأقل",
+    "passwordMismatch": "كلمتا المرور غير متطابقتين",
+    "invalidDate": "أدخل تاريخًا صالحًا",
+    "dateRange": "يجب أن يكون تاريخ البداية قبل تاريخ النهاية",
+    "invalidPhone": "أدخل رقم هاتف صالحًا",
+    "selectAtLeastOne": "اختر خيارًا واحدًا على الأقل",
+    "moneyFormat": "أدخل مبلغًا بحد أقصى منزلتين عشريتين",
+    "fineCapBelowRate": "يجب ألا يقل الحد الأقصى للغرامة عن قيمة الغرامة اليومية"
+  },
+  "roles": {
+    "ADMIN": "مدير النظام",
+    "LIBRARIAN": "أمين المكتبة",
+    "MEMBER": "عضو"
+  },
+  "status": {
+    "user": {
+      "PENDING": "بانتظار الموافقة",
+      "ACTIVE": "نشط",
+      "SUSPENDED": "موقوف",
+      "DEACTIVATED": "معطّل"
+    },
+    "loan": {
+      "ACTIVE": "معار",
+      "OVERDUE": "متأخر",
+      "RETURNED": "مُعاد"
+    },
+    "reservation": {
+      "PENDING": "في الانتظار",
+      "READY": "جاهز للاستلام",
+      "FULFILLED": "تم التسليم",
+      "CANCELLED": "ملغى",
+      "EXPIRED": "منتهي"
+    },
+    "fine": {
+      "UNPAID": "غير مدفوعة",
+      "PAID": "مدفوعة",
+      "WAIVED": "معفاة"
+    },
+    "book": {
+      "available": "متاح",
+      "unavailable": "غير متاح",
+      "archived": "مؤرشف"
+    }
+  },
+  "format": {
+    "currency": "ج.م",
+    "notSet": "—"
+  },
+  "languages": {
+    "ar": "العربية",
+    "en": "الإنجليزية"
+  },
+  "shell": {
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "mainNavigation": "التنقل الرئيسي",
+    "skipToContent": "انتقل إلى المحتوى",
+    "language": "اللغة",
+    "switchLanguage": "تغيير اللغة",
+    "languageName": {
+      "ar": "العربية",
+      "en": "English"
+    },
+    "userMenu": "قائمة الحساب",
+    "signIn": "تسجيل الدخول",
+    "register": "إنشاء حساب",
+    "signOut": "تسجيل الخروج",
+    "comingSoon": "ستتوفر هذه الصفحة قريبًا."
+  },
+  "nav": {
+    "sections": {
+      "main": "الرئيسية",
+      "circulation": "الإعارة",
+      "catalogue": "الفهرس",
+      "people": "الأشخاص",
+      "administration": "الإدارة",
+      "account": "حسابي"
+    },
+    "catalogue": "الفهرس",
+    "myDashboard": "لوحتي",
+    "myLoans": "إعاراتي",
+    "myReservations": "حجوزاتي",
+    "myFines": "غراماتي",
+    "notifications": "الإشعارات",
+    "staffDashboard": "لوحة التحكم",
+    "loans": "الإعارات",
+    "reservations": "الحجوزات",
+    "fines": "الغرامات",
+    "books": "الكتب",
+    "authors": "المؤلفون",
+    "members": "الأعضاء",
+    "users": "المستخدمون والأدوار",
+    "categories": "التصنيفات",
+    "policies": "سياسات المكتبة",
+    "reports": "التقارير",
+    "auditLog": "سجل التدقيق",
+    "profile": "الملف الشخصي",
+    "footerNavigation": "روابط إضافية"
+  }
+}

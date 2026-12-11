@@ -5,6 +5,7 @@ import { AuthCard } from "@/features/auth/components/auth-card";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { redirect } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { IntlScope } from "@/i18n/intl-scope";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -28,8 +29,10 @@ export default async function LoginPage({ params, searchParams }: Props) {
 
   const t = await getTranslations("auth.login");
   return (
-    <AuthCard title={t("title")} description={t("subtitle")}>
-      <LoginForm next={nextPath} />
-    </AuthCard>
+    <IntlScope files={["auth"]}>
+      <AuthCard title={t("title")} description={t("subtitle")}>
+        <LoginForm next={nextPath} />
+      </AuthCard>
+    </IntlScope>
   );
 }

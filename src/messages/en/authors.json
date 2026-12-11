@@ -1,0 +1,22 @@
+{
+  "authors": {
+    "listDescription": "Authors linked to books in the catalogue.",
+    "new": "New author",
+    "newTitle": "Add an author",
+    "editTitle": "Edit author",
+    "edit": "Edit",
+    "created": "The author was added.",
+    "updated": "The author was updated.",
+    "searchPlaceholder": "Search authors…",
+    "emptyTitle": "No authors yet",
+    "emptyDescription": "Add an author to start linking books.",
+    "columns": {
+      "name": "Name",
+      "bookCount": "Books"
+    },
+    "form": {
+      "name": "Name",
+      "biography": "Biography"
+    }
+  }
+}

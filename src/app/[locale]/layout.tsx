@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
+import { CLIENT_BASE_FILES, pickMessages } from "@/i18n/messages";
 import { directionOf, routing } from "@/i18n/routing";
 import { AppProviders } from "@/components/providers/app-providers";
 import "../globals.css";
@@ -20,10 +21,17 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "app" });
-  return { title: { default: t("name"), template: `%s · ${t("name")}` }, description: t("tagline") };
+  return {
+    title: { default: t("name"), template: `%s · ${t("name")}` },
+    description: t("tagline"),
+  };
 }
 
 export default async function LocaleLayout({
@@ -41,7 +49,8 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} dir={dir} className={`${inter.variable} ${plexArabic.variable}`}>
       <body className="min-h-dvh">
-        <NextIntlClientProvider>
+        {/* Client Components get only the shared files here; layouts/pages add theirs with <IntlScope>. */}
+        <NextIntlClientProvider messages={pickMessages(locale, CLIENT_BASE_FILES)}>
           <AppProviders dir={dir}>{children}</AppProviders>
         </NextIntlClientProvider>
       </body>

@@ -1,0 +1,27 @@
+{
+  "categories": {
+    "listDescription": "صنّف الكتب في مجموعات لتسهيل التصفح والتصفية.",
+    "new": "تصنيف جديد",
+    "newTitle": "إضافة تصنيف",
+    "editTitle": "تعديل التصنيف",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "deleteTitle": "حذف هذا التصنيف؟",
+    "deleteDescription": "سيُحذف «{name}» نهائيًا. لا يمكن حذف تصنيف ما زالت فيه كتب.",
+    "created": "تمت إضافة التصنيف.",
+    "updated": "تم تحديث التصنيف.",
+    "deleted": "تم حذف التصنيف.",
+    "searchPlaceholder": "ابحث في التصنيفات…",
+    "emptyTitle": "لا توجد تصنيفات بعد",
+    "emptyDescription": "أضف تصنيفًا لتنظيم الفهرس.",
+    "columns": {
+      "name": "الاسم",
+      "description": "الوصف",
+      "bookCount": "الكتب"
+    },
+    "form": {
+      "name": "الاسم",
+      "description": "الوصف"
+    }
+  }
+}

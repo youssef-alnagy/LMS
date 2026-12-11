@@ -1,0 +1,68 @@
+{
+  "fines": {
+    "staff": {
+      "title": "Fines",
+      "description": "Record cash payments for late-return fines. Administrators can also waive a fine with a reason.",
+      "tabsLabel": "Fine views",
+      "views": {
+        "unpaid": "Unpaid",
+        "paid": "Paid",
+        "waived": "Waived",
+        "all": "All"
+      },
+      "searchPlaceholder": "Search by member, book or fine number…",
+      "emptyTitle": "No fines found",
+      "emptyDescription": "Fines appear here when a book is returned late.",
+      "emptyUnpaidTitle": "No unpaid fines",
+      "emptyUnpaidDescription": "Every fine has been paid or waived."
+    },
+    "columns": {
+      "fineNumber": "Fine no.",
+      "member": "Member",
+      "book": "Book",
+      "amount": "Amount",
+      "reason": "Reason",
+      "status": "Status",
+      "createdAt": "Issued",
+      "paidAt": "Paid on",
+      "waivedReason": "Waived: {reason}"
+    },
+    "pay": {
+      "action": "Record payment",
+      "title": "Record cash payment?",
+      "description": "Confirm that {member} paid {amount} in cash for “{book}”. The full amount is collected at once.",
+      "confirm": "Record payment",
+      "done": "Payment of {amount} recorded."
+    },
+    "waive": {
+      "action": "Waive fine",
+      "title": "Waive this fine",
+      "description": "Waive the {amount} fine for {member}. The reason is kept in the audit log.",
+      "reason": "Reason",
+      "reasonPlaceholder": "Why is this fine being waived?",
+      "submit": "Waive fine",
+      "confirmTitle": "Waive this fine?",
+      "confirmDescription": "The {amount} fine for {member} will be written off. This cannot be undone.",
+      "confirm": "Waive fine",
+      "done": "The fine was waived."
+    },
+    "my": {
+      "title": "My fines",
+      "description": "Fines for books returned late. Fines are paid in cash at the library desk.",
+      "unpaidTotal": "Unpaid total",
+      "unpaidWarning": "You have unpaid fines. Until they are paid or waived you cannot borrow or reserve books.",
+      "noUnpaid": "You have no unpaid fines.",
+      "payAtDesk": "To pay, visit the library desk.",
+      "tabsLabel": "Fine views",
+      "emptyTitle": "No fines",
+      "emptyDescription": "You have no fines in this view."
+    },
+    "member": {
+      "emptyTitle": "No fines",
+      "emptyDescription": "This member has no fines."
+    },
+    "filters": {
+      "status": "Status"
+    }
+  }
+}

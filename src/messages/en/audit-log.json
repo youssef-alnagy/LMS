@@ -1,0 +1,48 @@
+{
+  "auditLog": {
+    "title": "Audit log",
+    "description": "A record of loans, returns, waived fines, role changes and policy changes. Newest first.",
+    "emptyTitle": "No audit entries found",
+    "emptyDescription": "Entries appear here as staff issue books, waive fines and change roles or policies. Try changing the filters.",
+    "filters": {
+      "action": "Action",
+      "actor": "Performed by",
+      "from": "From",
+      "to": "To",
+      "clear": "Clear actor and dates"
+    },
+    "columns": {
+      "time": "Time",
+      "actor": "Performed by",
+      "action": "Action",
+      "target": "Target",
+      "details": "Details"
+    },
+    "actions": {
+      "LOAN_ISSUED": "Book issued",
+      "LOAN_RETURNED": "Book returned",
+      "FINE_WAIVED": "Fine waived",
+      "ROLE_CHANGED": "Role changed",
+      "POLICY_CHANGED": "Policies changed"
+    },
+    "entityTypes": {
+      "loan": "Loan",
+      "fine": "Fine",
+      "user": "User",
+      "policy": "Policies"
+    },
+    "details": {
+      "none": "—",
+      "changed": "{field}: {before} → {after}",
+      "waivedAmount": "Waived {amount}",
+      "reason": "Reason: {reason}",
+      "roleChanged": "{from} → {to}",
+      "member": "Member",
+      "book": "Book",
+      "dueOn": "Due",
+      "fromReservation": "Issued from a reservation",
+      "daysLate": "{count, plural, one {# day late} other {# days late}}",
+      "fineCharged": "Fine charged: {amount}"
+    }
+  }
+}

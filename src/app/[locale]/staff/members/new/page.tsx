@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { STAFF_ROLES } from "@/enums";
 import { MemberForm } from "@/features/members/components/member-form";
 import { requirePageUser } from "@/lib/auth/page-guard";
+import { IntlScope } from "@/i18n/intl-scope";
 
 export default async function NewMemberPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -11,9 +12,11 @@ export default async function NewMemberPage({ params }: { params: Promise<{ loca
   const t = await getTranslations("members");
 
   return (
-    <>
-      <PageHeader title={t("newTitle")} description={t("newDescription")} />
-      <MemberForm />
-    </>
+    <IntlScope files={["members"]}>
+      <>
+        <PageHeader title={t("newTitle")} description={t("newDescription")} />
+        <MemberForm />
+      </>
+    </IntlScope>
   );
 }

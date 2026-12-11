@@ -1,8 +1,8 @@
 // @vitest-environment node
 import ExcelJS from "exceljs";
 import { describe, expect, it } from "vitest";
-import ar from "@/messages/ar.json";
-import en from "@/messages/en.json";
+import ar from "@/messages/ar/reports.json";
+import en from "@/messages/en/reports.json";
 import type { FineDto } from "@/features/fines/fines.types";
 import type { LoanDto } from "@/features/loans/loans.types";
 import type { UserProfile } from "@/features/users/users.types";

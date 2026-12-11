@@ -1,0 +1,83 @@
+{
+  "reports": {
+    "title": "التقارير",
+    "description": "الكتب الأكثر استعارة، والإعارات النشطة والمتأخرة، والغرامات المحصّلة، والأعضاء الجدد خلال فترة زمنية.",
+    "tabsLabel": "نوع التقرير",
+    "tabs": {
+      "most-borrowed": "الأكثر استعارة",
+      "loans": "الإعارات النشطة والمتأخرة",
+      "fines-collected": "الغرامات المحصّلة",
+      "new-members": "الأعضاء الجدد"
+    },
+    "titles": {
+      "most-borrowed": "الكتب الأكثر استعارة",
+      "loans": "الإعارات النشطة والمتأخرة",
+      "fines-collected": "الغرامات المحصّلة",
+      "new-members": "الأعضاء الجدد"
+    },
+    "sheets": {
+      "most-borrowed": "الأكثر استعارة",
+      "loans": "الإعارات",
+      "fines-collected": "الغرامات المحصّلة",
+      "new-members": "الأعضاء الجدد"
+    },
+    "filters": {
+      "label": "فترة التقرير",
+      "from": "من",
+      "to": "إلى"
+    },
+    "range": "الفترة: من {from} إلى {to}",
+    "actions": {
+      "exportExcel": "تصدير إلى Excel",
+      "print": "طباعة / حفظ بصيغة PDF"
+    },
+    "summary": {
+      "most-borrowed": "{count, plural, zero {لا توجد كتب} one {كتاب واحد} two {كتابان} few {# كتب} many {# كتابًا} other {# كتاب}} في القائمة",
+      "loans": "{active} قيد الإعارة، {overdue} متأخرة",
+      "fines-collected": "{count, plural, zero {لا توجد غرامات} one {غرامة واحدة} two {غرامتان} few {# غرامات} many {# غرامة} other {# غرامة}} محصّلة، بإجمالي {amount}",
+      "new-members": "{count, plural, zero {لا يوجد أعضاء جدد} one {عضو جديد واحد} two {عضوان جديدان} few {# أعضاء جدد} many {# عضوًا جديدًا} other {# عضو جديد}}"
+    },
+    "sections": {
+      "active": "قيد الإعارة",
+      "overdue": "متأخرة"
+    },
+    "columns": {
+      "rank": "#",
+      "book": "الكتاب",
+      "isbn": "رقم ISBN",
+      "loanCount": "عدد مرات الاستعارة",
+      "loanNumber": "رقم الإعارة",
+      "member": "العضو",
+      "issueDate": "تاريخ الإعارة",
+      "dueDate": "تاريخ الاستحقاق",
+      "status": "الحالة",
+      "fineNumber": "رقم الغرامة",
+      "amount": "المبلغ",
+      "reason": "السبب",
+      "paidAt": "تاريخ السداد",
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "phone": "الهاتف",
+      "registeredAt": "تاريخ التسجيل"
+    },
+    "totals": {
+      "label": "الإجماليات",
+      "active": "قيد الإعارة",
+      "overdue": "متأخرة",
+      "collected": "إجمالي المحصّل",
+      "newMembers": "الأعضاء الجدد"
+    },
+    "empty": {
+      "title": "لا توجد نتائج لهذه الفترة",
+      "description": "جرّب فترة زمنية مختلفة."
+    },
+    "print": {
+      "generatedAt": "تاريخ الإنشاء: {date}",
+      "button": "طباعة / حفظ بصيغة PDF",
+      "hint": "في نافذة الطباعة اختر «حفظ بصيغة PDF» كوجهة لتنزيل ملف PDF.",
+      "invalidTitle": "تعذّر إنشاء هذا التقرير",
+      "invalidDescription": "نوع التقرير أو الفترة الزمنية في هذا الرابط غير صالحة.",
+      "back": "العودة إلى التقارير"
+    }
+  }
+}

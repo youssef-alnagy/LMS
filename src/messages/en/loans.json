@@ -1,0 +1,53 @@
+{
+  "loans": {
+    "columns": {
+      "loanNumber": "Loan no.",
+      "book": "Book",
+      "member": "Member",
+      "issueDate": "Issued",
+      "dueDate": "Due",
+      "returnDate": "Returned",
+      "status": "Status",
+      "renewals": "Renewals"
+    },
+    "filters": {
+      "status": "Status"
+    },
+    "searchPlaceholder": "Search by title, ISBN, member or loan number",
+    "emptyTitle": "No loans found",
+    "emptyDescription": "Loans will appear here once books are issued.",
+    "overdueBy": "{count, plural, one {# day overdue} other {# days overdue}}",
+    "return": "Return book",
+    "returnTitle": "Return this book?",
+    "returnDescription": "“{title}” borrowed by {member} will be marked as returned.",
+    "returnConfirm": "Return book",
+    "returned": "“{title}” was returned.",
+    "returnedWithFine": "“{title}” was returned late. A fine of {amount} was charged.",
+    "renew": "Renew",
+    "renewTitle": "Renew this loan?",
+    "renewDescription": "“{title}” is due on {dueDate}. Renewing extends the due date by the standard loan period.",
+    "renewConfirm": "Renew",
+    "renewed": "Renewed. The new due date is {date}.",
+    "my": {
+      "title": "My loans",
+      "description": "Books you have borrowed. Renew a book before its due date.",
+      "tabsLabel": "Loan lists",
+      "current": "Current loans",
+      "history": "Loan history",
+      "emptyCurrentTitle": "You have no books on loan",
+      "emptyCurrentDescription": "Borrow a book at the library desk and it will show up here.",
+      "emptyHistoryTitle": "No loan history yet",
+      "emptyHistoryDescription": "Books you have returned will be listed here."
+    },
+    "staff": {
+      "title": "Loans",
+      "description": "Every loan in the library. Return or renew from the row menu."
+    },
+    "member": {
+      "emptyCurrent": "No books on loan",
+      "emptyCurrentDescription": "This member has no active loans.",
+      "emptyHistory": "No loan history",
+      "emptyHistoryDescription": "This member has not returned any books yet."
+    }
+  }
+}

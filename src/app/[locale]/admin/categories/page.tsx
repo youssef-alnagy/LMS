@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { UserRole } from "@/enums";
 import { CategoriesManager } from "@/features/categories/components/categories-manager";
 import { requirePageUser } from "@/lib/auth/page-guard";
+import { IntlScope } from "@/i18n/intl-scope";
 
 export default async function AdminCategoriesPage({
   params,
@@ -16,11 +17,13 @@ export default async function AdminCategoriesPage({
   const [tn, t] = await Promise.all([getTranslations("nav"), getTranslations("categories")]);
 
   return (
-    <>
-      <PageHeader title={tn("categories")} description={t("listDescription")} />
-      <Suspense>
-        <CategoriesManager />
-      </Suspense>
-    </>
+    <IntlScope files={["categories"]}>
+      <>
+        <PageHeader title={tn("categories")} description={t("listDescription")} />
+        <Suspense>
+          <CategoriesManager />
+        </Suspense>
+      </>
+    </IntlScope>
   );
 }

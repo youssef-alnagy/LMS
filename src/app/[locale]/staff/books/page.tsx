@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { STAFF_ROLES } from "@/enums";
 import { StaffBooksTable } from "@/features/books/components/staff-books-table";
 import { requirePageUser } from "@/lib/auth/page-guard";
+import { IntlScope } from "@/i18n/intl-scope";
 
 export default async function StaffBooksPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -12,11 +13,13 @@ export default async function StaffBooksPage({ params }: { params: Promise<{ loc
   const [tn, t] = await Promise.all([getTranslations("nav"), getTranslations("books")]);
 
   return (
-    <>
-      <PageHeader title={tn("books")} description={t("listDescription")} />
-      <Suspense>
-        <StaffBooksTable />
-      </Suspense>
-    </>
+    <IntlScope files={["books"]}>
+      <>
+        <PageHeader title={tn("books")} description={t("listDescription")} />
+        <Suspense>
+          <StaffBooksTable />
+        </Suspense>
+      </>
+    </IntlScope>
   );
 }

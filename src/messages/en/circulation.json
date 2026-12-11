@@ -1,0 +1,106 @@
+{
+  "circulation": {
+    "picker": {
+      "memberNo": "No.",
+      "memberPlaceholder": "Search by name, email or member no.",
+      "memberSearch": "Type a name, email or member no.",
+      "memberEmpty": "No member matches your search",
+      "bookPlaceholder": "Search by title, author or ISBN",
+      "bookSearch": "Type a title, author or ISBN",
+      "bookEmpty": "No available book matches your search",
+      "noAuthors": "No author listed",
+      "copies": "{available} of {total} available",
+      "heldForMember": "Held for member",
+      "readyHold": "Ready for pickup"
+    },
+    "issueDialog": {
+      "title": "Issue a book",
+      "description": "Choose the member, then the book. The due date is set by the library policy.",
+      "memberLabel": "Member",
+      "bookLabel": "Book",
+      "bookNeedsMember": "Choose a member first.",
+      "bookHint": "Only books with an available copy are listed, plus books held for this member.",
+      "lookupError": "Could not check this member",
+      "copies": "{available} of {total} available",
+      "heldNote": "Held for this member",
+      "cancel": "Cancel",
+      "submit": "Issue book",
+      "eligibility": {
+        "title": "Member eligibility",
+        "memberNo": "Member no.",
+        "activeLoans": "Active loans",
+        "activeLoansValue": "{count} of {max}",
+        "unpaidFines": "Unpaid fines",
+        "holds": "Ready holds"
+      },
+      "blocked": {
+        "notActive": "Only active members can borrow books.",
+        "limit": "This member already has {count} of {max} active loans. The limit has been reached.",
+        "fines": "This member has unpaid fines of {amount}. They must be paid before borrowing."
+      },
+      "noCopy": {
+        "title": "No copy is available",
+        "description": "All copies of this book are on loan. You can reserve it for this member instead.",
+        "reserve": "Reserve for this member",
+        "reserved": "Reserved for the member. Queue position: {position}."
+      },
+      "receipt": {
+        "title": "Book issued",
+        "description": "The loan for {member} has been recorded.",
+        "dueDate": "Due date",
+        "book": "Book",
+        "member": "Member",
+        "loanNumber": "Loan number",
+        "issueDate": "Issue date",
+        "another": "Issue another",
+        "close": "Close"
+      },
+      "descriptionForMember": "Choose the book to lend to this member. The due date is set by the library policy."
+    },
+    "returnDialog": {
+      "title": "Return a book",
+      "description": "Find the member, then return one of the books they have borrowed.",
+      "memberLabel": "Member",
+      "tableCaption": "Books currently borrowed by the member",
+      "emptyTitle": "No books on loan",
+      "emptyDescription": "This member has no active or overdue loans.",
+      "returnAction": "Return book",
+      "close": "Close",
+      "columns": {
+        "book": "Book",
+        "borrowed": "Borrowed",
+        "due": "Due",
+        "status": "Status"
+      },
+      "confirm": {
+        "title": "Return this book?",
+        "description": "Check the loan details before confirming.",
+        "book": "Book",
+        "member": "Member",
+        "borrowed": "Borrowed",
+        "due": "Due",
+        "loanNumber": "Loan number",
+        "overdue": "{count, plural, one {Overdue by # day} other {Overdue by # days}}",
+        "fineNotice": "A fine will be calculated by the library policy when you confirm the return.",
+        "onTime": "Returned on time: no fine will be charged.",
+        "back": "Back",
+        "submit": "Return book"
+      },
+      "result": {
+        "title": "Book returned",
+        "description": "“{title}” was returned by {member}.",
+        "returnedOn": "Returned on",
+        "lateness": "Timing",
+        "latenessValue": "{count, plural, =0 {Returned on time} one {Returned # day late} other {Returned # days late}}",
+        "fine": "Fine created",
+        "noFine": "No fine was charged.",
+        "held": "Held for reservation: {member} until {date}.",
+        "shelf": "The copy is back on the shelf.",
+        "close": "Close",
+        "another": "Return another"
+      },
+      "descriptionForMember": "Choose which of this member's borrowed books is being returned.",
+      "memberNo": "Member no."
+    }
+  }
+}

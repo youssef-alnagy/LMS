@@ -2,8 +2,10 @@ import { cleanup, render, type RenderResult } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactElement } from "react";
 import { afterEach } from "vitest";
-import ar from "@/messages/ar.json";
-import en from "@/messages/en.json";
+import { allMessages } from "@/i18n/messages";
+
+const ar = allMessages("ar");
+const en = allMessages("en");
 
 // Vitest globals are off, so Testing Library cannot auto-register cleanup.
 afterEach(cleanup);

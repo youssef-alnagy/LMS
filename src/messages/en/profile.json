@@ -1,0 +1,27 @@
+{
+  "profile": {
+    "title": "My profile",
+    "description": "Your account details and preferences.",
+    "accountSection": "Account",
+    "preferencesSection": "Contact and preferences",
+    "passwordSection": "Change password",
+    "passwordHint": "Use 8–72 characters with at least one letter and one digit.",
+    "fullName": "Full name",
+    "email": "Email",
+    "memberId": "Member ID",
+    "role": "Role",
+    "status": "Status",
+    "memberSince": "Member since",
+    "phone": "Phone",
+    "preferredLanguage": "Preferred language",
+    "preferredLanguageHint": "Used for the interface, notifications and emails.",
+    "readOnlyHint": "To change your name or email, please contact the library staff.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "saveProfile": "Save changes",
+    "changePassword": "Change password",
+    "profileSaved": "Your profile has been updated.",
+    "passwordChanged": "Your password has been changed."
+  }
+}

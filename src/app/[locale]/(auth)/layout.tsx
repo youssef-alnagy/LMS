@@ -17,17 +17,17 @@ export default async function AuthLayout({
   const tl = await getTranslations("auth.layout");
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-background px-4 py-10">
+    <main className="bg-background flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-10">
       <div className="flex w-full max-w-md items-center justify-between">
         <Link
           href="/"
           aria-label={tl("home")}
-          className="inline-flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="focus-visible:ring-ring inline-flex items-center gap-3 rounded-md focus-visible:ring-2 focus-visible:outline-none"
         >
-          <span className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <span className="bg-primary text-primary-foreground flex size-10 items-center justify-center rounded-lg">
             <BookOpen className="size-5" aria-hidden />
           </span>
-          <span className="text-base font-semibold text-foreground">{t("name")}</span>
+          <span className="text-foreground text-base font-semibold">{t("name")}</span>
         </Link>
         <LanguageSwitcher />
       </div>

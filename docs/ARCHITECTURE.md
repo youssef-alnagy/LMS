@@ -49,8 +49,8 @@ LMS/
         (staff)/staff/…         librarian dashboard, issue, return, books, authors, members, loans, reservations, fines
         (admin)/admin/…         users, categories, policies, reports, audit-log, jobs
       api/…/route.ts            REST endpoints (no locale segment)
-    i18n/                       next-intl routing.ts, request.ts, navigation.ts
-    messages/                   ar.json, en.json (namespaced by feature: "books.form.title", "validation.required"…)
+    i18n/                       next-intl routing.ts, request.ts, navigation.ts, messages.ts (pickMessages), intl-scope.tsx
+    messages/                   {ar,en}/<feature>.json (common, errors, auth, books, members, loans…) + catalog.ts
     features/
       auth/  users/  members/  books/  authors/  categories/
       loans/  reservations/  fines/  notifications/  policies/
@@ -254,7 +254,7 @@ Pages are Server Components that check the role (`requireUser`) and render featu
 
 ## 10. Localization (FR-43…45)
 
-- **next-intl** with `[locale]` routing (`ar`, `en`; default `ar` [Proposal D-19]). This matches the user's existing `nutrition-client` convention. Messages live in `src/messages/{ar,en}.json`, namespaced per feature.
+- **next-intl** with `[locale]` routing (`ar`, `en`; default `ar` [Proposal D-19]). This matches the user's existing `nutrition-client` convention. Messages live in feature files `src/messages/{ar,en}/<feature>.json`; each file's root holds whole namespaces (`books.json` → `books`, `bookLanguages`, `catalogue`), so code keeps `useTranslations("books")`. Shared UI strings (form, table, pagination, status, nav…) are in `common.json`; API errors in the server-only `errors.json`. Server code (request config, API/email translator, exports) sees every file. Client Components receive only what their route declares: the root layout provides `common`, and each layout/page wraps its tree in `<IntlScope files={[…]}>` (nested next-intl providers replace rather than merge messages, so a page lists every file its client tree needs). `src/messages/messages.test.ts` enforces identical files and keys per locale and one owner per namespace.
 - `[locale]/layout.tsx` sets `<html lang dir>` (`ar` → `rtl`), mounts `DirectionProvider`, the React Query provider, the confirm-dialog host and the toaster.
 - Styling uses Tailwind logical utilities only (`ms-/me-/ps-/pe-/start-/end-/text-start`). Physical `left/right` utilities are banned in LMS code, except for icons that must mirror (`rtl:rotate-180`).
 - **Language switch (FR-44)**: the switcher changes the URL locale. For a logged-in user it also calls `PATCH /api/me/profile { preferredLanguage }`. At login the user is redirected to their `preferredLanguage`.

@@ -1,0 +1,43 @@
+{
+  "reservations": {
+    "columns": {
+      "book": "Book",
+      "member": "Member",
+      "reservedAt": "Reserved on",
+      "status": "Status",
+      "queue": "Queue position",
+      "expiresAt": "Hold expires"
+    },
+    "queuePosition": "#{position}",
+    "readyPickup": "Ready — pick up by {date}",
+    "searchPlaceholder": "Search reservations",
+    "emptyTitle": "No reservations found",
+    "emptyDescription": "Reservations will appear here once members reserve books.",
+    "staff": {
+      "title": "Reservations",
+      "description": "Books held at the desk for members, and the waiting queue.",
+      "tabsLabel": "Reservation views",
+      "ready": "Ready for pickup",
+      "waiting": "Waiting",
+      "all": "All",
+      "emptyReadyTitle": "Nothing is waiting at the desk",
+      "emptyReadyDescription": "Held books will be listed here when a returned copy is reserved."
+    },
+    "my": {
+      "title": "My reservations",
+      "description": "Books you are waiting for. We will notify you when a copy is ready.",
+      "emptyTitle": "You have no reservations",
+      "emptyDescription": "When a book is unavailable you can reserve it from its page.",
+      "filterStatus": "Status"
+    },
+    "cancel": "Cancel reservation",
+    "cancelTitle": "Cancel this reservation?",
+    "cancelDescription": "You will lose your place in the queue for “{title}”.",
+    "cancelConfirm": "Cancel reservation",
+    "cancelled": "The reservation was cancelled.",
+    "member": {
+      "emptyTitle": "No reservations",
+      "emptyDescription": "This member has no reservations."
+    }
+  }
+}

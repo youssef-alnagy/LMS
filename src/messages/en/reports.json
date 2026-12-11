@@ -1,0 +1,83 @@
+{
+  "reports": {
+    "title": "Reports",
+    "description": "Most borrowed books, active and overdue loans, fines collected and new members for a date range.",
+    "tabsLabel": "Report type",
+    "tabs": {
+      "most-borrowed": "Most borrowed",
+      "loans": "Active & overdue loans",
+      "fines-collected": "Fines collected",
+      "new-members": "New members"
+    },
+    "titles": {
+      "most-borrowed": "Most borrowed books",
+      "loans": "Active and overdue loans",
+      "fines-collected": "Fines collected",
+      "new-members": "New members"
+    },
+    "sheets": {
+      "most-borrowed": "Most borrowed",
+      "loans": "Loans",
+      "fines-collected": "Fines collected",
+      "new-members": "New members"
+    },
+    "filters": {
+      "label": "Report period",
+      "from": "From",
+      "to": "To"
+    },
+    "range": "Period: {from} to {to}",
+    "actions": {
+      "exportExcel": "Export to Excel",
+      "print": "Print / Save as PDF"
+    },
+    "summary": {
+      "most-borrowed": "{count, plural, one {# book} other {# books}} in the list",
+      "loans": "{active} on loan, {overdue} overdue",
+      "fines-collected": "{count, plural, one {# fine} other {# fines}} collected, total {amount}",
+      "new-members": "{count, plural, one {# new member} other {# new members}}"
+    },
+    "sections": {
+      "active": "On loan",
+      "overdue": "Overdue"
+    },
+    "columns": {
+      "rank": "#",
+      "book": "Book",
+      "isbn": "ISBN",
+      "loanCount": "Times borrowed",
+      "loanNumber": "Loan no.",
+      "member": "Member",
+      "issueDate": "Issued",
+      "dueDate": "Due",
+      "status": "Status",
+      "fineNumber": "Fine no.",
+      "amount": "Amount",
+      "reason": "Reason",
+      "paidAt": "Paid at",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "registeredAt": "Registered"
+    },
+    "totals": {
+      "label": "Totals",
+      "active": "On loan",
+      "overdue": "Overdue",
+      "collected": "Total collected",
+      "newMembers": "New members"
+    },
+    "empty": {
+      "title": "No results for this period",
+      "description": "Try a different date range."
+    },
+    "print": {
+      "generatedAt": "Generated {date}",
+      "button": "Print / Save as PDF",
+      "hint": "In the print dialog, choose “Save as PDF” as the destination to download a PDF.",
+      "invalidTitle": "This report cannot be generated",
+      "invalidDescription": "The report type or the date range in this link is not valid.",
+      "back": "Back to reports"
+    }
+  }
+}

@@ -3,6 +3,7 @@ import { setRequestLocale } from "next-intl/server";
 import { STAFF_ROLES } from "@/enums";
 import { MemberProfileView } from "@/features/members/components/member-profile-view";
 import { requirePageUser } from "@/lib/auth/page-guard";
+import { IntlScope } from "@/i18n/intl-scope";
 
 export default async function MemberProfilePage({
   params,
@@ -14,5 +15,9 @@ export default async function MemberProfilePage({
   await requirePageUser(locale, STAFF_ROLES, `/staff/members/${id}`);
   if (!/^[1-9]\d{0,9}$/.test(id)) notFound();
 
-  return <MemberProfileView id={Number(id)} />;
+  return (
+    <IntlScope files={["members", "loans", "circulation", "reservations", "fines"]}>
+      <MemberProfileView id={Number(id)} />
+    </IntlScope>
+  );
 }

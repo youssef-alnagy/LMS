@@ -1,0 +1,200 @@
+{
+  "app": {
+    "name": "Library Management System",
+    "shortName": "LMS",
+    "tagline": "Catalogue, loans, reservations and fines for a single-branch public library."
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "create": "Create",
+    "update": "Save changes",
+    "reset": "Reset",
+    "delete": "Delete",
+    "edit": "Edit",
+    "view": "View",
+    "actions": "Actions",
+    "loading": "Loading…",
+    "search": "Search",
+    "searchPlaceholder": "Search…",
+    "yes": "Yes",
+    "no": "No",
+    "back": "Back",
+    "retry": "Try again",
+    "optional": "Optional",
+    "all": "All",
+    "noResults": "No results found",
+    "somethingWentWrong": "Something went wrong",
+    "networkError": "Could not reach the server. Check your connection and try again.",
+    "saved": "Saved successfully",
+    "clear": "Clear"
+  },
+  "form": {
+    "requiredMark": "required",
+    "unsavedChanges": "You have unsaved changes.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "table": {
+    "empty": "Nothing to show yet",
+    "emptyDescription": "Try changing the search or filters.",
+    "rowActions": "Row actions",
+    "sortAscending": "Sort ascending",
+    "sortDescending": "Sort descending",
+    "loadError": "Could not load the list",
+    "summary": "Showing {from}–{to} of {total}",
+    "filters": "Filters",
+    "clearFilters": "Clear filters",
+    "filtersPanel": "Filter options",
+    "activeFilters": "{count, plural, one {# active filter} other {# active filters}}",
+    "dueBefore": "Due before",
+    "searchByBook": "Search by book title or ISBN",
+    "actions": "Actions"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {page} of {totalPages}",
+    "goToPage": "Go to page {page}",
+    "pageSize": "Rows per page",
+    "previousShort": "Previous",
+    "nextShort": "Next",
+    "pageOf": "Page {page} of {totalPages}"
+  },
+  "dialog": {
+    "confirmTitle": "Are you sure?",
+    "confirmDescription": "This action cannot be undone easily.",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "toast": {
+    "dismiss": "Dismiss notification",
+    "region": "Notifications"
+  },
+  "select": {
+    "placeholder": "Select an option"
+  },
+  "combobox": {
+    "placeholder": "Select…",
+    "searchPlaceholder": "Type to search…",
+    "empty": "No matches",
+    "clear": "Clear selection",
+    "remove": "Remove {label}",
+    "selectedCount": "{count} selected",
+    "loading": "Loading…"
+  },
+  "validation": {
+    "required": "This field is required",
+    "invalid": "This value is not valid",
+    "invalidEmail": "Enter a valid email address",
+    "minLength": "Must be at least {min} characters",
+    "maxLength": "Must be at most {max} characters",
+    "min": "Must be at least {min}",
+    "max": "Must be at most {max}",
+    "integer": "Must be a whole number",
+    "number": "Must be a number",
+    "isbn": "Enter a valid ISBN-10 or ISBN-13",
+    "passwordPolicy": "Use 8–72 characters with at least one letter and one digit",
+    "passwordMismatch": "Passwords do not match",
+    "invalidDate": "Enter a valid date",
+    "dateRange": "The start date must be before the end date",
+    "invalidPhone": "Enter a valid phone number",
+    "selectAtLeastOne": "Select at least one option",
+    "moneyFormat": "Enter an amount with up to 2 decimals",
+    "fineCapBelowRate": "The fine cap must be at least the daily fine rate"
+  },
+  "roles": {
+    "ADMIN": "Administrator",
+    "LIBRARIAN": "Librarian",
+    "MEMBER": "Member"
+  },
+  "status": {
+    "user": {
+      "PENDING": "Pending approval",
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "DEACTIVATED": "Deactivated"
+    },
+    "loan": {
+      "ACTIVE": "On loan",
+      "OVERDUE": "Overdue",
+      "RETURNED": "Returned"
+    },
+    "reservation": {
+      "PENDING": "Waiting",
+      "READY": "Ready for pickup",
+      "FULFILLED": "Fulfilled",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Expired"
+    },
+    "fine": {
+      "UNPAID": "Unpaid",
+      "PAID": "Paid",
+      "WAIVED": "Waived"
+    },
+    "book": {
+      "available": "Available",
+      "unavailable": "Not available",
+      "archived": "Archived"
+    }
+  },
+  "format": {
+    "currency": "EGP",
+    "notSet": "—"
+  },
+  "languages": {
+    "ar": "Arabic",
+    "en": "English"
+  },
+  "shell": {
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "mainNavigation": "Main navigation",
+    "skipToContent": "Skip to content",
+    "language": "Language",
+    "switchLanguage": "Switch language",
+    "languageName": {
+      "ar": "العربية",
+      "en": "English"
+    },
+    "userMenu": "Account menu",
+    "signIn": "Sign in",
+    "register": "Create account",
+    "signOut": "Sign out",
+    "comingSoon": "This page will be available soon."
+  },
+  "nav": {
+    "sections": {
+      "main": "Main",
+      "circulation": "Circulation",
+      "catalogue": "Catalogue",
+      "people": "People",
+      "administration": "Administration",
+      "account": "My account"
+    },
+    "catalogue": "Catalogue",
+    "myDashboard": "My dashboard",
+    "myLoans": "My loans",
+    "myReservations": "My reservations",
+    "myFines": "My fines",
+    "notifications": "Notifications",
+    "staffDashboard": "Dashboard",
+    "loans": "Loans",
+    "reservations": "Reservations",
+    "fines": "Fines",
+    "books": "Books",
+    "authors": "Authors",
+    "members": "Members",
+    "users": "Users & roles",
+    "categories": "Categories",
+    "policies": "Library policies",
+    "reports": "Reports",
+    "auditLog": "Audit log",
+    "profile": "Profile",
+    "footerNavigation": "Secondary navigation"
+  }
+}

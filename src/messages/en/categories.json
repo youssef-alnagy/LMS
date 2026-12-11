@@ -1,0 +1,27 @@
+{
+  "categories": {
+    "listDescription": "Group books into categories for browsing and filtering.",
+    "new": "New category",
+    "newTitle": "Add a category",
+    "editTitle": "Edit category",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteTitle": "Delete this category?",
+    "deleteDescription": "“{name}” will be permanently removed. A category that still has books cannot be deleted.",
+    "created": "The category was added.",
+    "updated": "The category was updated.",
+    "deleted": "The category was deleted.",
+    "searchPlaceholder": "Search categories…",
+    "emptyTitle": "No categories yet",
+    "emptyDescription": "Add a category to organise the catalogue.",
+    "columns": {
+      "name": "Name",
+      "description": "Description",
+      "bookCount": "Books"
+    },
+    "form": {
+      "name": "Name",
+      "description": "Description"
+    }
+  }
+}

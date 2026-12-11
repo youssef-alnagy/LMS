@@ -1,0 +1,48 @@
+{
+  "auditLog": {
+    "title": "سجل التدقيق",
+    "description": "سجل بالإعارات والإرجاع والغرامات المُعفاة وتغييرات الأدوار والسياسات، من الأحدث إلى الأقدم.",
+    "emptyTitle": "لا توجد سجلات",
+    "emptyDescription": "تظهر السجلات هنا عندما يعير الموظفون الكتب أو يعفون من الغرامات أو يغيّرون الأدوار والسياسات. جرّب تغيير عوامل التصفية.",
+    "filters": {
+      "action": "الإجراء",
+      "actor": "المنفِّذ",
+      "from": "من",
+      "to": "إلى",
+      "clear": "مسح المنفِّذ والتواريخ"
+    },
+    "columns": {
+      "time": "الوقت",
+      "actor": "المنفِّذ",
+      "action": "الإجراء",
+      "target": "الهدف",
+      "details": "التفاصيل"
+    },
+    "actions": {
+      "LOAN_ISSUED": "إعارة كتاب",
+      "LOAN_RETURNED": "إرجاع كتاب",
+      "FINE_WAIVED": "إعفاء من غرامة",
+      "ROLE_CHANGED": "تغيير دور",
+      "POLICY_CHANGED": "تغيير السياسات"
+    },
+    "entityTypes": {
+      "loan": "إعارة",
+      "fine": "غرامة",
+      "user": "مستخدم",
+      "policy": "السياسات"
+    },
+    "details": {
+      "none": "—",
+      "changed": "{field}: {before} ← {after}",
+      "waivedAmount": "أُعفي من {amount}",
+      "reason": "السبب: {reason}",
+      "roleChanged": "{from} ← {to}",
+      "member": "العضو",
+      "book": "الكتاب",
+      "dueOn": "موعد الإرجاع",
+      "fromReservation": "أُعيرت من حجز",
+      "daysLate": "{count, plural, one {متأخرة يومًا واحدًا} two {متأخرة يومين} few {متأخرة # أيام} many {متأخرة # يومًا} other {متأخرة # يوم}}",
+      "fineCharged": "الغرامة المفروضة: {amount}"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "maintenance": {
+    "title": "Scheduled maintenance",
+    "description": "Marks overdue loans, sends due-date reminders and expires reservation holds. This also runs automatically; run it now to catch up or to demonstrate it.",
+    "run": "Run maintenance now",
+    "confirmTitle": "Run maintenance now?",
+    "confirmDescription": "Overdue loans will be marked, reminders sent and expired holds released. Running it twice is safe.",
+    "confirm": "Run now",
+    "notRan": "Another maintenance run is already in progress, so nothing was changed. Try again in a moment.",
+    "resultTitle": "Maintenance finished",
+    "finishedAt": "Finished {time}",
+    "counts": {
+      "overdueMarked": "Loans marked overdue",
+      "overdueNotified": "Overdue notices sent",
+      "dueRemindersSent": "Due-date reminders sent",
+      "holdsExpired": "Reservation holds expired"
+    }
+  }
+}

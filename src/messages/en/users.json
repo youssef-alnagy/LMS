@@ -1,0 +1,77 @@
+{
+  "staffAccounts": {
+    "listDescription": "Manage all user accounts: create staff accounts, change roles and activate or deactivate accounts.",
+    "new": "New staff account",
+    "newTitle": "Add a staff account",
+    "newDescription": "The account is active immediately and can sign in with the initial password.",
+    "searchPlaceholder": "Search by name or email…",
+    "emptyTitle": "No accounts found",
+    "emptyDescription": "Add a staff account or change the search and filters.",
+    "created": "The account was created.",
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "created": "Created"
+    },
+    "filters": {
+      "role": "Role",
+      "status": "Status"
+    },
+    "form": {
+      "fullName": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "preferredLanguage": "Preferred language",
+      "role": "Role",
+      "rolePlaceholder": "Select a role",
+      "password": "Initial password",
+      "passwordHint": "Use 8–72 characters with at least one letter and one digit."
+    },
+    "changeRole": "Change role",
+    "changeRoleTitle": "Change role",
+    "changeRoleDescription": "Choose the new role for {name}.",
+    "changeRoleSubmit": "Continue",
+    "changeRoleConfirmTitle": "Change this account's role?",
+    "changeRoleConfirmDescription": "{name} will change from {from} to {to}. Their permissions apply from the next request.",
+    "changeRoleConfirm": "Change role",
+    "roleChanged": "The role was changed.",
+    "activate": "Activate",
+    "activateTitle": "Activate this account?",
+    "activateDescription": "{name} will be able to sign in again.",
+    "activateConfirm": "Activate",
+    "activated": "The account was activated.",
+    "deactivate": "Deactivate",
+    "deactivateTitle": "Deactivate this account?",
+    "deactivateDescription": "{name} will no longer be able to sign in. You can activate the account again later.",
+    "deactivateConfirm": "Deactivate",
+    "deactivated": "The account was deactivated.",
+    "details": {
+      "backToList": "Back to users & roles",
+      "notFoundTitle": "Account not found",
+      "notFoundDescription": "This account does not exist or was removed.",
+      "loadError": "Could not load this account",
+      "accountTitle": "Account",
+      "accountStrip": "Account",
+      "thisIsYou": "This is your account",
+      "fields": {
+        "email": "Email",
+        "phone": "Phone",
+        "language": "Preferred language",
+        "role": "Role",
+        "status": "Status",
+        "created": "Account created",
+        "updated": "Last updated",
+        "id": "User ID"
+      },
+      "activityTitle": "Activity history",
+      "activityHint": "Shows the operations the system records in the audit log for this account: books issued and returned, fines waived, role changes and policy changes. Other actions are not logged and do not appear here.",
+      "summary": {
+        "total": "Recorded actions",
+        "loansIssued": "Books issued",
+        "loansReturned": "Books returned"
+      }
+    }
+  }
+}

@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { STAFF_ROLES } from "@/enums";
 import { StaffReservationsTable } from "@/features/reservations/components/staff-reservations-table";
 import { requirePageUser } from "@/lib/auth/page-guard";
+import { IntlScope } from "@/i18n/intl-scope";
 
 export default async function StaffReservationsPage({
   params,
@@ -16,11 +17,13 @@ export default async function StaffReservationsPage({
   const t = await getTranslations("reservations.staff");
 
   return (
-    <>
-      <PageHeader title={t("title")} description={t("description")} />
-      <Suspense>
-        <StaffReservationsTable />
-      </Suspense>
-    </>
+    <IntlScope files={["reservations"]}>
+      <>
+        <PageHeader title={t("title")} description={t("description")} />
+        <Suspense>
+          <StaffReservationsTable />
+        </Suspense>
+      </>
+    </IntlScope>
   );
 }

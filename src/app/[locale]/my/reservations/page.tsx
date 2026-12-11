@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { UserRole } from "@/enums";
 import { MyReservationsView } from "@/features/reservations/components/my-reservations-view";
 import { requirePageUser } from "@/lib/auth/page-guard";
+import { IntlScope } from "@/i18n/intl-scope";
 
 export default async function MyReservationsPage({
   params,
@@ -16,11 +17,13 @@ export default async function MyReservationsPage({
   const t = await getTranslations("reservations.my");
 
   return (
-    <>
-      <PageHeader title={t("title")} description={t("description")} />
-      <Suspense>
-        <MyReservationsView />
-      </Suspense>
-    </>
+    <IntlScope files={["reservations"]}>
+      <>
+        <PageHeader title={t("title")} description={t("description")} />
+        <Suspense>
+          <MyReservationsView />
+        </Suspense>
+      </>
+    </IntlScope>
   );
 }

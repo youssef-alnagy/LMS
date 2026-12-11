@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { STAFF_ROLES } from "@/enums";
 import { StaffLoansTable } from "@/features/loans/components/staff-loans-table";
 import { requirePageUser } from "@/lib/auth/page-guard";
+import { IntlScope } from "@/i18n/intl-scope";
 
 export default async function StaffLoansPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -12,11 +13,13 @@ export default async function StaffLoansPage({ params }: { params: Promise<{ loc
   const t = await getTranslations("loans.staff");
 
   return (
-    <>
-      <PageHeader title={t("title")} description={t("description")} />
-      <Suspense>
-        <StaffLoansTable />
-      </Suspense>
-    </>
+    <IntlScope files={["loans"]}>
+      <>
+        <PageHeader title={t("title")} description={t("description")} />
+        <Suspense>
+          <StaffLoansTable />
+        </Suspense>
+      </>
+    </IntlScope>
   );
 }

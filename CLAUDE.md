@@ -37,7 +37,7 @@ No NestJS, separate backend, microservices, MongoDB, dynamic RBAC/permission tab
 ## UI rules
 - Use the LMS UI system before building anything: `components/forms/fields/*`, `components/forms/custom-form.tsx` (takes a Zod `schema`), `components/table/{data-table,feature-table,pagination}`, `components/ui/*` (`useConfirm`, toast…). Don't create a second input/select/form/table. Add a shadcn-style component only for a real gap, in `components/ui/`, using the LMS tokens.
 - Design tokens live in `src/app/globals.css` (`@theme`); use them, don't hard-code colours.
-- No hard-coded user-facing strings: everything goes in `src/messages/{ar,en}.json` (both files, same keys). Use logical Tailwind utilities (`ms/me/ps/pe/start/end`), never `left/right/ml/mr/pl/pr`.
+- No hard-coded user-facing strings: everything goes in the feature message files `src/messages/{ar,en}/<feature>.json` (shared strings in `common.json`; both locales, same keys; a new file is added to `src/messages/catalog.ts`). Client Components get messages through `<IntlScope files={[…]}>` on their layout/page. Use logical Tailwind utilities (`ms/me/ps/pe/start/end`), never `left/right/ml/mr/pl/pr`.
 - Confirm every destructive action. Identifiers (ISBN, member ID, loan no.) display with Latin digits.
 - File names are kebab-case.
 

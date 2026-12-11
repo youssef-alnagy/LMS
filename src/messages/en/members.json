@@ -1,0 +1,109 @@
+{
+  "members": {
+    "listDescription": "Register, approve and manage library members.",
+    "new": "New member",
+    "newTitle": "Add a member",
+    "newDescription": "Register a member at the desk. The account is active immediately.",
+    "editTitle": "Edit member",
+    "editDescription": "Update this member's contact details.",
+    "view": "View profile",
+    "edit": "Edit",
+    "created": "The member was added.",
+    "updated": "The member was updated.",
+    "searchPlaceholder": "Search by name, email or member ID…",
+    "emptyTitle": "No members found",
+    "emptyDescription": "Add a member or change the search and filters.",
+    "loadError": "Could not load this member",
+    "notFoundTitle": "Member not found",
+    "notFoundDescription": "This member does not exist or was removed.",
+    "backToList": "Back to members",
+    "filters": {
+      "status": "Status"
+    },
+    "columns": {
+      "id": "Member ID",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "status": "Status",
+      "activeLoans": "Active loans",
+      "unpaidFines": "Unpaid fines",
+      "joined": "Joined"
+    },
+    "form": {
+      "fullName": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "preferredLanguage": "Preferred language",
+      "preferredLanguageHint": "Used for the interface, notifications and emails.",
+      "password": "Initial password",
+      "passwordHint": "Use 8–72 characters with at least one letter and one digit. Share it with the member in person."
+    },
+    "statusActions": {
+      "approve": {
+        "label": "Approve",
+        "title": "Approve this member?",
+        "description": "{name} will be able to sign in, borrow and reserve books.",
+        "confirm": "Approve",
+        "success": "The member was approved."
+      },
+      "reject": {
+        "label": "Reject",
+        "title": "Reject this registration?",
+        "description": "{name}'s registration will be rejected and the account deactivated. You can reactivate it later.",
+        "confirm": "Reject",
+        "success": "The registration was rejected."
+      },
+      "suspend": {
+        "label": "Suspend",
+        "title": "Suspend this member?",
+        "description": "{name} will not be able to sign in or borrow books, and all open reservations will be cancelled.",
+        "confirm": "Suspend",
+        "success": "The member was suspended."
+      },
+      "reactivate": {
+        "label": "Reactivate",
+        "title": "Reactivate this member?",
+        "description": "{name} will be able to sign in and borrow books again.",
+        "confirm": "Reactivate",
+        "success": "The member was reactivated."
+      },
+      "deactivate": {
+        "label": "Deactivate",
+        "title": "Deactivate this member?",
+        "description": "{name}'s account will be closed and all open reservations will be cancelled. You can reactivate it later.",
+        "confirm": "Deactivate",
+        "success": "The member was deactivated."
+      }
+    },
+    "profile": {
+      "contact": "Contact details",
+      "memberId": "Member ID",
+      "email": "Email",
+      "phone": "Phone",
+      "language": "Preferred language",
+      "joined": "Member since",
+      "summary": {
+        "activeLoans": "Active loans",
+        "unpaidFines": "Unpaid fines",
+        "reservations": "Reservations",
+        "reservationsValue": "{pending} waiting · {ready} ready"
+      },
+      "tabs": {
+        "label": "Member records",
+        "currentLoans": "Current loans",
+        "loanHistory": "Loan history",
+        "reservations": "Reservations",
+        "fines": "Fines",
+        "comingSoonTitle": "Not available yet",
+        "comingSoonDescription": "This list will appear here once loans, reservations and fines are enabled."
+      },
+      "actions": {
+        "issue": "Issue book",
+        "return": "Return book",
+        "issueDisabledNotActive": "Only active members can borrow books.",
+        "returnDisabledNoLoans": "This member has no books on loan."
+      }
+    }
+  }
+}

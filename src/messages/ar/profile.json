@@ -1,0 +1,27 @@
+{
+  "profile": {
+    "title": "ملفي الشخصي",
+    "description": "بيانات حسابك وتفضيلاتك.",
+    "accountSection": "الحساب",
+    "preferencesSection": "التواصل والتفضيلات",
+    "passwordSection": "تغيير كلمة المرور",
+    "passwordHint": "استخدم من 8 إلى 72 حرفًا تتضمن حرفًا ورقمًا على الأقل.",
+    "fullName": "الاسم الكامل",
+    "email": "البريد الإلكتروني",
+    "memberId": "رقم العضوية",
+    "role": "الدور",
+    "status": "الحالة",
+    "memberSince": "عضو منذ",
+    "phone": "الهاتف",
+    "preferredLanguage": "اللغة المفضلة",
+    "preferredLanguageHint": "تُستخدم للواجهة والإشعارات ورسائل البريد.",
+    "readOnlyHint": "لتغيير اسمك أو بريدك الإلكتروني يرجى التواصل مع موظفي المكتبة.",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة",
+    "confirmPassword": "تأكيد كلمة المرور الجديدة",
+    "saveProfile": "حفظ التغييرات",
+    "changePassword": "تغيير كلمة المرور",
+    "profileSaved": "تم تحديث ملفك الشخصي.",
+    "passwordChanged": "تم تغيير كلمة المرور."
+  }
+}

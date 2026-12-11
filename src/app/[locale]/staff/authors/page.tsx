@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { STAFF_ROLES } from "@/enums";
 import { AuthorsManager } from "@/features/authors/components/authors-manager";
 import { requirePageUser } from "@/lib/auth/page-guard";
+import { IntlScope } from "@/i18n/intl-scope";
 
 export default async function StaffAuthorsPage({
   params,
@@ -16,11 +17,13 @@ export default async function StaffAuthorsPage({
   const [tn, t] = await Promise.all([getTranslations("nav"), getTranslations("authors")]);
 
   return (
-    <>
-      <PageHeader title={tn("authors")} description={t("listDescription")} />
-      <Suspense>
-        <AuthorsManager />
-      </Suspense>
-    </>
+    <IntlScope files={["authors"]}>
+      <>
+        <PageHeader title={tn("authors")} description={t("listDescription")} />
+        <Suspense>
+          <AuthorsManager />
+        </Suspense>
+      </>
+    </IntlScope>
   );
 }

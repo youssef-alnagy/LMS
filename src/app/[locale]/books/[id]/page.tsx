@@ -8,6 +8,7 @@ import type { BookDetails } from "@/features/books/books.types";
 import { booksService } from "@/features/books/server/books.service";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { NotFoundError } from "@/lib/http/errors";
+import { IntlScope } from "@/i18n/intl-scope";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
 
@@ -43,11 +44,13 @@ export default async function BookDetailsPage({ params }: Props) {
   const { book, user } = await loadBook(id);
 
   return (
-    <div className="bg-background min-h-dvh">
-      <PublicHeader user={user} />
-      <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        <BookDetailsView book={book} viewerRole={user?.role ?? null} />
-      </main>
-    </div>
+    <IntlScope files={["books"]}>
+      <div className="bg-background min-h-dvh">
+        <PublicHeader user={user} />
+        <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+          <BookDetailsView book={book} viewerRole={user?.role ?? null} />
+        </main>
+      </div>
+    </IntlScope>
   );
 }

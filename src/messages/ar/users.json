@@ -1,0 +1,77 @@
+{
+  "staffAccounts": {
+    "listDescription": "إدارة جميع حسابات المستخدمين: إنشاء حسابات الموظفين وتغيير الأدوار وتفعيل الحسابات أو تعطيلها.",
+    "new": "حساب موظف جديد",
+    "newTitle": "إضافة حساب موظف",
+    "newDescription": "يكون الحساب فعّالًا فورًا ويمكن تسجيل الدخول به بكلمة المرور المبدئية.",
+    "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني…",
+    "emptyTitle": "لا توجد حسابات",
+    "emptyDescription": "أضف حساب موظف أو غيّر البحث والتصفية.",
+    "created": "تم إنشاء الحساب.",
+    "columns": {
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "role": "الدور",
+      "status": "الحالة",
+      "created": "تاريخ الإنشاء"
+    },
+    "filters": {
+      "role": "الدور",
+      "status": "الحالة"
+    },
+    "form": {
+      "fullName": "الاسم الكامل",
+      "email": "البريد الإلكتروني",
+      "phone": "الهاتف",
+      "preferredLanguage": "اللغة المفضلة",
+      "role": "الدور",
+      "rolePlaceholder": "اختر الدور",
+      "password": "كلمة المرور المبدئية",
+      "passwordHint": "استخدم من 8 إلى 72 حرفًا تشمل حرفًا ورقمًا على الأقل."
+    },
+    "changeRole": "تغيير الدور",
+    "changeRoleTitle": "تغيير الدور",
+    "changeRoleDescription": "اختر الدور الجديد لـ {name}.",
+    "changeRoleSubmit": "متابعة",
+    "changeRoleConfirmTitle": "تغيير دور هذا الحساب؟",
+    "changeRoleConfirmDescription": "سيتغير دور {name} من {from} إلى {to}. تسري الصلاحيات الجديدة من الطلب التالي.",
+    "changeRoleConfirm": "تغيير الدور",
+    "roleChanged": "تم تغيير الدور.",
+    "activate": "تفعيل",
+    "activateTitle": "تفعيل هذا الحساب؟",
+    "activateDescription": "سيتمكن {name} من تسجيل الدخول مرة أخرى.",
+    "activateConfirm": "تفعيل",
+    "activated": "تم تفعيل الحساب.",
+    "deactivate": "تعطيل",
+    "deactivateTitle": "تعطيل هذا الحساب؟",
+    "deactivateDescription": "لن يتمكن {name} من تسجيل الدخول. يمكنك إعادة تفعيل الحساب لاحقًا.",
+    "deactivateConfirm": "تعطيل",
+    "deactivated": "تم تعطيل الحساب.",
+    "details": {
+      "backToList": "العودة إلى المستخدمين والأدوار",
+      "notFoundTitle": "الحساب غير موجود",
+      "notFoundDescription": "هذا الحساب غير موجود أو تمت إزالته.",
+      "loadError": "تعذّر تحميل هذا الحساب",
+      "accountTitle": "الحساب",
+      "accountStrip": "الحساب",
+      "thisIsYou": "هذا حسابك",
+      "fields": {
+        "email": "البريد الإلكتروني",
+        "phone": "الهاتف",
+        "language": "اللغة المفضلة",
+        "role": "الدور",
+        "status": "الحالة",
+        "created": "تاريخ إنشاء الحساب",
+        "updated": "آخر تحديث",
+        "id": "رقم المستخدم"
+      },
+      "activityTitle": "سجل النشاط",
+      "activityHint": "يعرض العمليات التي يسجّلها النظام في سجل التدقيق لهذا الحساب: إعارة الكتب وإرجاعها والإعفاء من الغرامات وتغيير الأدوار والسياسات. الإجراءات الأخرى لا تُسجَّل ولا تظهر هنا.",
+      "summary": {
+        "total": "الإجراءات المسجَّلة",
+        "loansIssued": "كتب مُعارة",
+        "loansReturned": "كتب مُرجَعة"
+      }
+    }
+  }
+}
