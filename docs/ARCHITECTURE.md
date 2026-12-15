@@ -192,7 +192,7 @@ Errors are thrown from services as typed `AppError` subclasses (`NotFoundError`,
 - `synchronize: false` everywhere. Schema changes go through **TypeORM migrations** in `src/lib/database/migrations/`, run with the TypeORM CLI via `tsx` against `src/lib/database/data-source.ts`.
 - npm scripts: `db:migration:generate`, `db:migrate`, `db:revert`, `db:seed`.
 - `db:seed` is idempotent. It creates the singleton `policy_settings` row with SRS defaults, one Admin from `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD`, and (with `--demo`) sample categories, authors, books, a librarian and members for the university demo.
-- Local Postgres runs from `docker-compose.yml`. Tests use a separate `lms_test` database.
+- Local Postgres: any PostgreSQL 16 server (the `staging` branch adds a `docker-compose.yml` on port 5433). The tests on `staging` use a separate `lms_test` database (`DATABASE_URL_TEST`).
 - Backups (NFR-12) are operational: the README documents a `pg_dump` / `pg_restore` script. Scheduling a daily backup belongs to the future hosting environment.
 
 ## 8. Scheduled maintenance (FR-26, FR-30, FR-36)
@@ -212,7 +212,7 @@ Three idempotent job functions, owned by their features:
    - several app instances cannot run the same day twice (lock + primary key on `run_date`);
    - if the server was down at midnight, the first check after it comes back runs that day's jobs once;
    - a failed run is not recorded and is retried on the next check.
-2. **On demand**: `POST /api/admin/jobs/run`, callable by an Admin (the button on the admin dashboard) or by an external cron with `Authorization: Bearer $CRON_SECRET`. A manual run uses the same lock but does **not** record the daily run, so it never skips or replaces the midnight run. The jobs are idempotent, so a manual run followed by the nightly run creates no duplicates.
+2. **On demand**: `POST /api/admin/jobs/run`, callable by an Admin (the "Run maintenance" card on `/admin/policies`) or by an external cron with `Authorization: Bearer $CRON_SECRET`. A manual run uses the same lock but does **not** record the daily run, so it never skips or replaces the midnight run. The jobs are idempotent, so a manual run followed by the nightly run creates no duplicates.
 
 Correctness never depends on the job having run: the issue/renew/return rules compare against `due_date` directly, so a loan past its due date is treated as overdue even if the job has not marked it yet.
 
@@ -295,8 +295,8 @@ Every phase finishes with lint, typecheck, tests and `next build`.
 
 ## 14. Configuration (`.env.example`, placeholders only)
 
-Every variable is documented in `.env.example` (copy it to `.env`; `.env` is git-ignored). Next.js reads `.env`, and the `db:*` scripts load it with `tsx --env-file-if-exists=.env`; real environment variables win. In development `src/lib/config/env.ts` falls back to local defaults; in production `JWT_SECRET` (32+ characters) and `DATABASE_URL` are required. Variables: `DATABASE_URL`, `DATABASE_URL_TEST`, `JWT_SECRET`, `APP_URL`, `LIBRARY_TIMEZONE=Africa/Cairo`, `JOBS_ENABLED`, `CRON_SECRET`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`. Optional and not in `.env.example`: `DB_LOGGING` (default `false`; `true` logs every SQL query).
-Installation needs only the public npm registry: `git clone` → `npm install` → `docker compose up -d` → `cp .env.example .env` → `npm run db:migrate && npm run db:seed -- --demo` → `npm run dev` (C-09). The README is the step-by-step guide.
+Every variable is documented in `.env.example` (copy it to `.env`; `.env` is git-ignored). Next.js reads `.env`, and the `db:*` scripts load it with `tsx --env-file-if-exists=.env`; real environment variables win. In development `src/lib/config/env.ts` falls back to local defaults; in production `JWT_SECRET` (32+ characters) and `DATABASE_URL` are required. Variables: `DATABASE_URL`, `DATABASE_URL_TEST` (tests on `staging` only; commented out in `.env.example`), `JWT_SECRET`, `APP_URL` (CSRF origin check; Secure cookies in production when `https://`), `LIBRARY_TIMEZONE=Africa/Cairo`, `JOBS_ENABLED`, `CRON_SECRET`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`. Optional and not in `.env.example`: `DB_LOGGING` (default `false`; `true` logs every SQL query).
+Installation needs only the public npm registry: `git clone` → `npm install` → create the PostgreSQL database → `cp .env.example .env` (set `DATABASE_URL`) → `npm run db:migrate && npm run db:seed -- --demo` → `npm run dev` (C-09). The README is the step-by-step guide.
 
 ## 15. Explicitly out of scope (SRS §1.2 + brief §11)
 

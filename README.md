@@ -191,13 +191,13 @@ All variables are documented in [`.env.example`](.env.example). Copy it to `.env
 
 | Variable | Default (dev) | Purpose |
 |---|---|---|
-| `APP_URL` | `http://localhost:3000` | Public URL of the app (secure-cookie and CSRF origin checks) |
+| `APP_URL` | `http://localhost:3000` | Public URL of the app: CSRF origin check, and in production the session cookies are `Secure` only when it starts with `https://`. **Set it in production** |
 | `JWT_SECRET` | dev placeholder | Signs the session cookie. **Required in production, at least 32 characters** |
-| `LIBRARY_TIMEZONE` | `Africa/Cairo` | "Today", due dates and overdue checks use this time zone |
+| `LIBRARY_TIMEZONE` | `Africa/Cairo` | "Today", due dates, overdue checks, reports and the daily 00:00 maintenance run use this time zone |
 | `DATABASE_URL` | `postgres://lms:lms@localhost:5433/lms` | Main database. **Required in production** |
-| `DATABASE_URL_TEST` | `postgres://lms:lms@localhost:5433/lms_test` | Only used by the integration tests on `staging` |
-| `JOBS_ENABLED` | `true` | Run the daily maintenance jobs inside the server (once a day at 00:00 `LIBRARY_TIMEZONE`) |
-| `CRON_SECRET` | empty | Optional: allows an external scheduler to call `POST /api/admin/jobs/run` |
+| `DATABASE_URL_TEST` | `postgres://lms:lms@localhost:5433/lms_test` | Only used by the integration tests on `staging`; commented out in `.env.example` |
+| `JOBS_ENABLED` | `true` | Run the daily maintenance jobs inside the server: once a day at 00:00 `LIBRARY_TIMEZONE` (`Africa/Cairo`), not at startup; a missed midnight runs once when the server is back |
+| `CRON_SECRET` | empty | Optional: allows an external scheduler to call `POST /api/admin/jobs/run` with `Authorization: Bearer <CRON_SECRET>`; empty disables that path |
 | `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` | `admin@library.local` / `Admin12345` | The first admin created by `npm run db:seed` |
 
 Optional, not in `.env.example`: `DB_LOGGING` (default `false`; set `true` to print every SQL query).
