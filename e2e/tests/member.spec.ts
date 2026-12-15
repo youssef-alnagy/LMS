@@ -5,8 +5,9 @@ import { expectToast, rowWith, uiLogin } from "../helpers/ui";
 
 /** The member's own area: profile and password (UC-07), notifications (UC-06), language switch, navigation. */
 test.describe("member area", () => {
-  test("UC-07 a member updates their phone number on the profile", async ({ pageFor, apiAs, t, url }) => {
-    const member = await createMember(await apiAs("librarian"));
+  test("UC-07 a member updates their phone number on the profile", async ({ pageFor, apiAs, t, url, lng }) => {
+    // Saving the profile applies the preferred language, so it must match the language under test.
+    const member = await createMember(await apiAs("librarian"), { preferredLanguage: lng });
     const page = await pageFor(member);
     await page.goto(url("/profile"));
     await page.getByLabel(new RegExp(`^${esc(t("profile.phone"))}`)).fill("01098765432");

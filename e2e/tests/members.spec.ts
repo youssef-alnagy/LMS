@@ -138,12 +138,19 @@ test.describe("members", () => {
     await expect(page.getByRole("heading", { level: 1, name: member.fullName })).toBeVisible();
   });
 
-  test("table pattern: sorting by name reverses the order", async ({ pageAs, url }) => {
+  test("table pattern: sorting by name reverses the order", async ({ pageAs, apiAs, url }) => {
+    // Other tests create members in parallel, so compare each page with the server's order instead of
+    // assuming every member fits on one page.
+    const staff = await apiAs("librarian");
+    const firstBy = async (order: "ASC" | "DESC") =>
+      (await staff.ok(staff.get<{ data: { fullName: string }[] }>(`/api/members?sortBy=fullName&sortOrder=${order}&limit=1`)))
+        .data[0]!.fullName;
     const page = await pageAs("librarian");
-    await page.goto(url("/staff/members?sortBy=fullName&sortOrder=ASC"));
     const names = async () => page.getByRole("row").filter({ has: page.getByRole("link") }).getByRole("link").allInnerTexts();
-    const ascending = await names();
     await page.goto(url("/staff/members?sortBy=fullName&sortOrder=DESC"));
-    await expect.poll(async () => (await names())[0]).toBe(ascending.at(-1));
+    await expect.poll(async () => (await names())[0]).toBe(await firstBy("DESC"));
+    await page.goto(url("/staff/members?sortBy=fullName&sortOrder=ASC"));
+    await expect.poll(async () => (await names()).length).toBeGreaterThan(1);
+    expect((await names())[0]).not.toBe(await firstBy("DESC"));
   });
 });

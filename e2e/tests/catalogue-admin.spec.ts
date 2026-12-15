@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { createBook, createMember, issueLoan, randomIsbn, uid } from "../helpers/data";
+import { createBook, createMember, issueLoan, randomIsbn, seededRef, uid } from "../helpers/data";
 import { esc } from "../helpers/i18n";
 import { chooseSelect, confirmDialog, expectToast, pickCombobox, rowAction, rowWith, searchTable } from "../helpers/ui";
 
@@ -7,8 +7,8 @@ import { chooseSelect, confirmDialog, expectToast, pickCombobox, rowAction, rowW
 test.describe("catalogue management", () => {
   test("UC-08 staff add a book through the form and it appears in the catalogue", async ({ pageAs, apiAs, t, url }) => {
     const staff = await apiAs("librarian");
-    const author = (await staff.ok(staff.get<{ data: { name: string }[] }>("/api/authors?limit=1"))).data[0]!;
-    const category = (await staff.ok(staff.get<{ data: { name: string }[] }>("/api/categories?limit=1"))).data[0]!;
+    const author = await seededRef<{ id: number; bookCount: number; name: string }>(staff, "/api/authors");
+    const category = await seededRef<{ id: number; bookCount: number; name: string }>(staff, "/api/categories");
     const title = `Form Book ${uid()}`;
     const isbn = randomIsbn();
     const page = await pageAs("librarian");
@@ -143,7 +143,7 @@ test.describe("catalogue management", () => {
     await expectToast(page, t("categories.deleted"));
 
     const admin = await apiAs("admin");
-    const used = (await admin.ok(admin.get<{ data: { id: number }[] }>("/api/categories?limit=1"))).data[0]!;
+    const used = await seededRef(admin, "/api/categories");
     const refused = await admin.delete<{ error: string }>(`/api/categories/${used.id}`);
     expect(refused.status).toBe(409);
     expect(refused.body.error).toBe("CATEGORY_IN_USE");

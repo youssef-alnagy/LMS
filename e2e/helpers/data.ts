@@ -55,13 +55,23 @@ export async function createMember(
   return { id: member.id, fullName: body.fullName, email: body.email, password: PASSWORD };
 }
 
+/**
+ * A seeded author/category: the first one that already has books. Tests running in parallel create
+ * their own authors and categories (and delete them), so "the first in the list" is not stable.
+ */
+export async function seededRef<T extends { id: number; bookCount: number }>(staff: Api, path: "/api/authors" | "/api/categories") {
+  const list = await staff.ok(staff.get<Paged<T>>(`${path}?limit=100`));
+  const ref = list.data.find((item) => item.bookCount > 0);
+  if (!ref) throw new Error(`No seeded entry with books in ${path}`);
+  return ref;
+}
+
 let refs: { authorId: number; categoryId: number } | undefined;
-/** Any existing author and category: tests must not depend on their names. */
+/** Any seeded author and category: tests must not depend on their names. */
 async function catalogueRefs(staff: Api) {
   if (refs) return refs;
-  const authors = await staff.ok(staff.get<Paged<{ id: number }>>("/api/authors?limit=1"));
-  const categories = await staff.ok(staff.get<Paged<{ id: number }>>("/api/categories?limit=1"));
-  refs = { authorId: authors.data[0]!.id, categoryId: categories.data[0]!.id };
+  const [author, category] = await Promise.all([seededRef(staff, "/api/authors"), seededRef(staff, "/api/categories")]);
+  refs = { authorId: author.id, categoryId: category.id };
   return refs;
 }
 
