@@ -37,7 +37,7 @@ export async function markOverdueLoans(): Promise<OverdueResult> {
   const result: OverdueResult = { marked: 0, notified: 0 };
   let lastId = 0;
   for (;;) {
-    const batch = await withTransaction(async ({ manager, afterCommit }) => {
+    const batch = await withTransaction(async ({ manager }) => {
       const rows: LoanRow[] = await manager.query(
         `SELECT l.id, l.member_id, b.title, to_char(l.due_date, 'YYYY-MM-DD') AS due_date, l.status, l.overdue_notified_at
            FROM loans l JOIN books b ON b.id = l.book_id
@@ -56,7 +56,7 @@ export async function markOverdueLoans(): Promise<OverdueResult> {
           marked += 1;
         }
         if (row.overdue_notified_at === null) {
-          await notify(manager, afterCommit, {
+          await notify(manager, {
             userId: row.member_id,
             type: "LOAN_OVERDUE",
             params: { title: row.title, dueDate: row.due_date },
@@ -88,7 +88,7 @@ export async function sendDueReminders(): Promise<number> {
   let sent = 0;
   let lastId = 0;
   for (;;) {
-    const batch = await withTransaction(async ({ manager, afterCommit }) => {
+    const batch = await withTransaction(async ({ manager }) => {
       const rows: LoanRow[] = await manager.query(
         `SELECT l.id, l.member_id, b.title, to_char(l.due_date, 'YYYY-MM-DD') AS due_date, l.status, l.overdue_notified_at
            FROM loans l JOIN books b ON b.id = l.book_id
@@ -100,7 +100,7 @@ export async function sendDueReminders(): Promise<number> {
         [lastId, today, windowEnd, BATCH_SIZE],
       );
       for (const row of rows) {
-        await notify(manager, afterCommit, {
+        await notify(manager, {
           userId: row.member_id,
           type: "LOAN_DUE_SOON",
           params: { title: row.title, dueDate: row.due_date },

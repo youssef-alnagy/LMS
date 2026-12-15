@@ -6,7 +6,7 @@
 
 ## 1. System shape
 
-One Next.js (App Router) application, TypeScript, running on the Node.js runtime. It contains the UI, the REST API (Route Handlers) and the scheduled maintenance jobs. Its only external dependencies are PostgreSQL and an SMTP server (SRS §2.1).
+One Next.js (App Router) application, TypeScript, running on the Node.js runtime. It contains the UI, the REST API (Route Handlers) and the scheduled maintenance jobs. Its only external dependency is PostgreSQL. It sends no e-mail: every notification is in-app (D-48).
 
 ```text
 Browser (React, ar/RTL + en/LTR)
@@ -19,9 +19,9 @@ Next.js app ──────────────────────�
  │ src/features/*/server  services (= SRS "Service") + TypeORM entities    │
  │ src/lib/database    one shared TypeORM DataSource                       │
  │ src/instrumentation.ts  in-process maintenance scheduler                │
- └──────────────┬─────────────────────────────────────┬─────────────────────┘
-                ▼                                     ▼
-          PostgreSQL                             SMTP (Mailpit locally)
+ └──────────────────────────────────┬────────────────────────────────────────┘
+                                    ▼
+                               PostgreSQL
 ```
 
 The SRS asks for a layered architecture (§2.5, NFR-13): **presentation** (pages and components) → **business logic** (feature services) → **data access** (TypeORM entities and repositories). The SRS sequence diagrams (Fig. 4/5) map one-to-one: *Web UI* → feature client API helper, *Controller* → Route Handler, *Service* → feature service, *Database* → TypeORM/PostgreSQL.
@@ -64,7 +64,6 @@ LMS/
                                 transaction.ts, base.service.ts, migrations/, seeds/
       http/                     api-handler.ts, errors.ts, validation.ts, pagination.ts, csrf.ts
       auth/                     jwt.ts, session.ts, password.ts, current-user.ts, roles.ts
-      email/                    mailer.ts (nodemailer; no-op logger when SMTP is not configured)
       jobs/                     scheduler.ts, run-maintenance.ts (calls feature job functions)
       api-client/               Endpoint type, requester (fetch + CSRF + error parsing), React Query hooks
       money.ts  utils.ts        decimal.js money helpers; `cn()`
@@ -95,7 +94,7 @@ The brief says to keep feature schemas "with that feature's server-side validati
 
 ### 2.2 Import rules (enforced by review + ESLint `no-restricted-imports`)
 
-1. `features/*/server/**` and `lib/{database,auth,http,email,jobs}/**` start with `import 'server-only'`.
+1. `features/*/server/**` and `lib/{database,auth,http,jobs}/**` start with `import 'server-only'`.
 2. Client Components may import only `components/`, `features/*/{components,hooks,client}`, `*.schemas.ts`, `*.types.ts`, `enums/`, `constants/`, `types/`, `lib/api-client`, `lib/utils`, `lib/money`.
 6. **No `@kira-joo/*` or other private package anywhere** (C-09); a test/lint check greps for it.
 3. **No barrel `index.ts` files that re-export server code.** A feature may have no `index.ts` at all; import by explicit path.
@@ -115,7 +114,6 @@ IssueBookForm (client)                        features/loans/components/issue-bo
           withTransaction: lock book row → eligibility rules → create loan → decrement copies
                            → consume READY reservation if any → audit LOAN_ISSUED
                            → notificationService.notify(LOAN_ISSUED)  (in-app row, same transaction)
-          after commit: send the queued email
       ← 201 { loan receipt }
   ← CustomForm onSuccess → show receipt with due date (UC-10 step 7)
 ```
@@ -155,7 +153,7 @@ Errors are thrown from services as typed `AppError` subclasses (`NotFoundError`,
 | Per-request check | `apiHandler` verifies the JWT and then loads the user row (one PK lookup). It rejects users who are not `ACTIVE`, and it uses the **DB role**, not the token claim. Deactivation and role changes therefore take effect on the next request. |
 | Lockout (FR-06) | The 5th consecutive failure sets `locked_until = now + 15 min`, **resets the counter to 0** and returns `423 ACCOUNT_LOCKED`. While locked, every attempt (even with the right password) returns `423` without checking the password. After the lock expires the user gets a fresh 5 attempts. A successful login resets the counter. A completed password reset also clears the lock [Proposal D-31]. |
 | Pending/suspended (UC-01 3b) | Login returns `403` with code `ACCOUNT_PENDING`, `ACCOUNT_SUSPENDED` or `ACCOUNT_DEACTIVATED`, so the UI can show the reason. |
-| Password reset (FR-04) | Random token, emailed link `/{locale}/reset-password?token=…`, SHA-256 stored, 60 min, single use. `forgot-password` always returns 202 so it cannot be used to discover which emails exist. |
+| Password reset (FR-04) | No e-mail (D-48). A librarian (for members) or an admin (for any account) issues a one-time link from the user's detail page: `POST /api/users/:id/password-reset-link` returns `/{locale}/reset-password?token=…` in the user's preferred language. Random 32-byte token, only its SHA-256 is stored, 60 min, single use; issuing a new link invalidates earlier unused ones. Only `ACTIVE` accounts. The staff member hands the link to the user at the desk; the forgot-password page explains this. |
 | CSRF (NFR-06) | Double-submit token: at login the server sets a non-HttpOnly `lms_csrf` cookie, and `lib/api-client` sends it back as `X-CSRF-Token`. `apiHandler` requires the two to match on POST/PATCH/PUT/DELETE for authenticated requests. Anonymous mutating endpoints (login, register, forgot/reset) require a same-origin `Origin` header. |
 | XSS / SQLi (NFR-06) | React output encoding, no `dangerouslySetInnerHTML`, TypeORM parameterised queries only (raw SQL only with parameters), Zod validation on every input. |
 | Page protection | `proxy.ts` redirects unauthenticated visitors away from `/my`, `/staff`, `/admin`, `/profile`, verifying the JWT signature only. Each protected layout also calls `requireUser([roles])` on the server. The **API remains the real enforcement point** (NFR-05). |
@@ -187,14 +185,14 @@ Errors are thrown from services as typed `AppError` subclasses (`NotFoundError`,
 
   There is no generic `delete`: deletion is a business decision (only categories have one, FR-12).
 - **Transactions** (NFR-11): `withTransaction(fn)` wraps `dataSource.transaction`. Issue, return, renew, reservation create/cancel/expire, fine payment/waiver, role change and policy change run inside one. Rows that guard capacity are locked with `pessimistic_write` (the `books` row on issue, return, renew, reservation create/cancel/expire and copy edits), so two librarians can never hand out the last copy twice.
-- **Side effects after commit**: emails are sent only after the transaction commits. In-app notification rows are written inside the transaction.
+- **Notifications**: in-app notification rows are written inside the same transaction as the business change, so they commit or roll back together. There is no post-commit side effect (no e-mail).
 
 ## 7. Schema and migration workflow
 
 - `synchronize: false` everywhere. Schema changes go through **TypeORM migrations** in `src/lib/database/migrations/`, run with the TypeORM CLI via `tsx` against `src/lib/database/data-source.ts`.
 - npm scripts: `db:migration:generate`, `db:migrate`, `db:revert`, `db:seed`.
 - `db:seed` is idempotent. It creates the singleton `policy_settings` row with SRS defaults, one Admin from `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD`, and (with `--demo`) sample categories, authors, books, a librarian and members for the university demo.
-- Local Postgres and Mailpit run from `docker-compose.yml`. Tests use a separate `lms_test` database.
+- Local Postgres runs from `docker-compose.yml`. Tests use a separate `lms_test` database.
 - Backups (NFR-12) are operational: the README documents a `pg_dump` / `pg_restore` script. Scheduling a daily backup belongs to the future hosting environment.
 
 ## 8. Scheduled maintenance (FR-26, FR-30, FR-36)
@@ -207,10 +205,14 @@ Three idempotent job functions, owned by their features:
 | `sendDueReminders` | loans | `ACTIVE` loans with `today ≤ due_date ≤ today + DUE_REMINDER_DAYS` (2, BR-11) and `due_reminder_sent_at IS NULL` → `LOAN_DUE_SOON` once. The range catches up after a missed run, and renewal resets the flag. |
 | `expireReservationHolds` | reservations | `READY` reservations with `expires_at < now` → `EXPIRED`; promote the next in queue or release the copy |
 
-`lib/jobs/run-maintenance.ts` runs all three under a PostgreSQL advisory lock, so that two processes never run them concurrently. It is triggered:
+`lib/jobs/run-maintenance.ts` runs all three, in that order, under a PostgreSQL advisory lock, so that two processes never run them concurrently. Reminders and overdue notices are in-app notifications only. The jobs are triggered:
 
-1. In process: `instrumentation.ts` registers a `setInterval` (default every 15 min, `JOBS_INTERVAL_MINUTES`) when `JOBS_ENABLED=true` and the runtime is Node. It also runs once at startup.
-2. On demand: `POST /api/admin/jobs/run`, callable by an Admin (demo button) or by an external cron with `Authorization: Bearer $CRON_SECRET`. This keeps a future serverless deployment possible.
+1. **Once a day, at 00:00 library time** (`LIBRARY_TIMEZONE`, `Africa/Cairo`) [D-49]. When `JOBS_ENABLED=true` and the runtime is Node, `instrumentation.ts` starts `lib/jobs/scheduler.ts`. It does **not** run at startup; it checks once a minute whether the current library date has had its run. `runDailyMaintenance(date)` takes the advisory lock, looks for the date in `maintenance_daily_runs`, runs the jobs and then inserts the date. So:
+   - a restart during the day finds the date already recorded and does nothing;
+   - several app instances cannot run the same day twice (lock + primary key on `run_date`);
+   - if the server was down at midnight, the first check after it comes back runs that day's jobs once;
+   - a failed run is not recorded and is retried on the next check.
+2. **On demand**: `POST /api/admin/jobs/run`, callable by an Admin (the button on the admin dashboard) or by an external cron with `Authorization: Bearer $CRON_SECRET`. A manual run uses the same lock but does **not** record the daily run, so it never skips or replaces the midnight run. The jobs are idempotent, so a manual run followed by the nightly run creates no duplicates.
 
 Correctness never depends on the job having run: the issue/renew/return rules compare against `due_date` directly, so a loan past its due date is treated as overdue even if the job has not marked it yet.
 
@@ -260,18 +262,18 @@ Each entity has a single form component for create and edit (`BookForm`, `Author
 
 ## 10. Localization (FR-43…45)
 
-- **next-intl** with `[locale]` routing (`ar`, `en`; default `ar` [Proposal D-19]). This matches the user's existing `nutrition-client` convention. Messages live in feature files `src/messages/{ar,en}/<feature>.json`; each file's root holds whole namespaces (`books.json` → `books`, `bookLanguages`, `catalogue`), so code keeps `useTranslations("books")`. Shared UI strings (form, table, pagination, status, nav…) are in `common.json`; API errors in the server-only `errors.json`. Server code (request config, API/email translator, exports) sees every file. Client Components receive only what their route declares: the root layout provides `common`, and each layout/page wraps its tree in `<IntlScope files={[…]}>` (nested next-intl providers replace rather than merge messages, so a page lists every file its client tree needs). `src/messages/messages.test.ts` enforces identical files and keys per locale and one owner per namespace.
+- **next-intl** with `[locale]` routing (`ar`, `en`; default `ar` [Proposal D-19]). This matches the user's existing `nutrition-client` convention. Messages live in feature files `src/messages/{ar,en}/<feature>.json`; each file's root holds whole namespaces (`books.json` → `books`, `bookLanguages`, `catalogue`), so code keeps `useTranslations("books")`. Shared UI strings (form, table, pagination, status, nav…) are in `common.json`; API errors in the server-only `errors.json`. Server code (request config, API translator, exports) sees every file. Client Components receive only what their route declares: the root layout provides `common`, and each layout/page wraps its tree in `<IntlScope files={[…]}>` (nested next-intl providers replace rather than merge messages, so a page lists every file its client tree needs). `src/messages/messages.test.ts` enforces identical files and keys per locale and one owner per namespace.
 - Unknown pages render the translated `[locale]/not-found.tsx` (a `[...rest]` catch-all routes them there); runtime errors render `[locale]/error.tsx` or `app/global-error.tsx`; unknown `/api/*` URLs return the standard JSON 404. Security headers (CSP, `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy, Permissions-Policy, HSTS in production) are set in `next.config.ts`.
 - `[locale]/layout.tsx` sets `<html lang dir>` (`ar` → `rtl`), mounts `DirectionProvider`, the React Query provider, the confirm-dialog host and the toaster.
 - Styling uses Tailwind logical utilities only (`ms-/me-/ps-/pe-/start-/end-/text-start`). Physical `left/right` utilities are banned in LMS code, except for icons that must mirror (`rtl:rotate-180`).
 - **Language switch (FR-44)**: the switcher changes the URL locale. For a logged-in user it also calls `PATCH /api/me/profile { preferredLanguage }`. At login the user is redirected to their `preferredLanguage`.
 - **Formats (FR-45)**: dates and numbers use next-intl `useFormatter` with the `ar` / `en` locale (Arabic month and day names with Latin digits in `ar`) and timezone `LIBRARY_TIMEZONE`, through the shared `DateText` / `DateTimeText` / `MoneyText` / `IdText` components. Identifiers (ISBN, member ID, loan number) are always shown with Latin digits so they match scanners and typed input [Proposal D-23].
-- **Server-generated text**: API error messages use the request locale (the `NEXT_LOCALE` cookie, falling back to `Accept-Language`). Notifications and emails use the **recipient's** `preferred_language` (D-17).
+- **Server-generated text**: API error messages use the request locale (the `NEXT_LOCALE` cookie, falling back to `Accept-Language`). Notifications use the **recipient's** `preferred_language` (D-17).
 - Every string in the LMS components (including aria-labels) comes from the message files (C-12).
 
-## 11. Email and notifications (FR-36, FR-37)
+## 11. Notifications (FR-36, FR-37)
 
-`notificationService.notify(userId, type, params, manager?)` renders the message in the recipient's language and inserts the `notifications` row. After commit it sends the same content through `lib/email/mailer.ts` (nodemailer, SMTP with TLS in production, Mailpit locally) and stamps `email_sent_at`. An SMTP failure is logged and never rolls back the business operation.
+Notifications are **in-app only**; the app has no e-mail code, SMTP settings or mail dependency (D-48). `notificationsService.notify(manager, { userId, type, params, link })` renders the message in the recipient's language and inserts the `notifications` row inside the caller's transaction. Types: `LOAN_ISSUED`, `LOAN_DUE_SOON`, `LOAN_OVERDUE`, `FINE_CREATED`, `RESERVATION_READY`. Users see them on their notifications page with an unread badge in the header.
 
 ## 12. Reports and export (FR-39, FR-40)
 
@@ -293,7 +295,7 @@ Every phase finishes with lint, typecheck, tests and `next build`.
 
 ## 14. Configuration (`.env.example`, placeholders only)
 
-Every variable is documented in `.env.example` (copy it to `.env`; `.env` is git-ignored). Next.js reads `.env`, and the `db:*` scripts load it with `tsx --env-file-if-exists=.env`; real environment variables win. In development `src/lib/config/env.ts` falls back to local defaults; in production `JWT_SECRET` (32+ characters) and `DATABASE_URL` are required. Variables: `DATABASE_URL`, `DATABASE_URL_TEST`, `DB_LOGGING`, `JWT_SECRET`, `APP_URL`, `LIBRARY_TIMEZONE=Africa/Cairo`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_SECURE`, `JOBS_ENABLED`, `JOBS_INTERVAL_MINUTES`, `CRON_SECRET`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`.
+Every variable is documented in `.env.example` (copy it to `.env`; `.env` is git-ignored). Next.js reads `.env`, and the `db:*` scripts load it with `tsx --env-file-if-exists=.env`; real environment variables win. In development `src/lib/config/env.ts` falls back to local defaults; in production `JWT_SECRET` (32+ characters) and `DATABASE_URL` are required. Variables: `DATABASE_URL`, `DATABASE_URL_TEST`, `JWT_SECRET`, `APP_URL`, `LIBRARY_TIMEZONE=Africa/Cairo`, `JOBS_ENABLED`, `CRON_SECRET`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`. Optional and not in `.env.example`: `DB_LOGGING` (default `false`; `true` logs every SQL query).
 Installation needs only the public npm registry: `git clone` → `npm install` → `docker compose up -d` → `cp .env.example .env` → `npm run db:migrate && npm run db:seed -- --demo` → `npm run dev` (C-09). The README is the step-by-step guide.
 
 ## 15. Explicitly out of scope (SRS §1.2 + brief §11)

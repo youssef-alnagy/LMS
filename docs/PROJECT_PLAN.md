@@ -2,6 +2,7 @@
 
 > Status: **Approved 2026-12-10**. Phases run back-to-back; each phase is committed and pushed when its gate passes.
 > Design: `ARCHITECTURE.md`, `DATABASE_DESIGN.md`, `API_DESIGN.md`.
+> Later change (2026-12-15): e-mail was removed and notifications are in-app only, with a staff-issued password reset link (D-48); maintenance runs once a day at midnight library time (D-49). Phase rows below describe the plan as it was executed.
 
 ## 1. Goal
 
@@ -18,7 +19,7 @@ Deliver the SRS scope (FR-01…FR-45, NFR-01…NFR-15, BR-01…BR-11) as one cle
 | Borrowing & Returns | `loans` | FR-21…26 | UC-05, UC-10, UC-11 |
 | Reservations | `reservations` | FR-27…31 | UC-04 |
 | Fines | `fines` | FR-32…35 | UC-12, UC-06 |
-| Notifications | `notifications` (+ `lib/email`, `lib/jobs`) | FR-36, FR-37 | — |
+| Notifications | `notifications` (+ `lib/jobs`), in-app only (D-48) | FR-36, FR-37 | — |
 | Reports & Administration | `reports`, `policies`, `audit-log`, `users`, `dashboard` | FR-38…42 | UC-13, UC-15, UC-16 |
 | Localization | `i18n/`, `messages/`, `components/layout` | FR-43…45 | all |
 
@@ -53,7 +54,7 @@ Each phase ends with: lint ✓, typecheck ✓, tests ✓, `next build` ✓, and 
 | FR-01 | auth | `POST /api/auth/login` | 3 |
 | FR-02 | auth | `POST /api/auth/register`; activation via `POST /api/members/:id/status` | 3, 6 |
 | FR-03 | auth | `POST /api/auth/logout`; sliding 20-min JWT | 3 |
-| FR-04 | auth | `change-password`, `forgot-password`, `reset-password` | 3 |
+| FR-04 | auth | `change-password`, `reset-password`, staff-issued `users/:id/password-reset-link` (D-48) | 3 |
 | FR-05 | lib/http, lib/auth | `apiHandler({ roles })` on every route; role matrix tests | 3+ |
 | FR-06 | auth | `failed_login_attempts`, `locked_until`, `423` | 3 |
 | FR-07, FR-08, FR-10 | books | `POST/PATCH /api/books` | 5 |

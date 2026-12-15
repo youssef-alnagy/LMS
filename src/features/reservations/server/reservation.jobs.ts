@@ -35,7 +35,7 @@ export async function expireReservationHolds(): Promise<number> {
       .getMany();
 
     for (const { id, bookId } of candidates) {
-      const done = await withTransaction(async ({ manager, afterCommit }) => {
+      const done = await withTransaction(async ({ manager }) => {
         await lockBookRow(manager, bookId);
         const repository = manager.getRepository(Reservation);
         const current = await repository.findOneBy({ id });
@@ -43,7 +43,7 @@ export async function expireReservationHolds(): Promise<number> {
           return false;
         }
         await repository.update({ id }, { status: ReservationStatus.EXPIRED });
-        await reservationsService.releaseCopies(manager, afterCommit, bookId, 1);
+        await reservationsService.releaseCopies(manager, bookId, 1);
         return true;
       });
       if (done) expired += 1;

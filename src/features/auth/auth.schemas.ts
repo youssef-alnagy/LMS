@@ -39,9 +39,6 @@ export const changePasswordFormSchema = changePasswordSchema
     path: ["confirmPassword"],
   });
 
-export const forgotPasswordSchema = z.object({ email: emailField() });
-export type ForgotPasswordBody = z.output<typeof forgotPasswordSchema>;
-
 export const resetPasswordSchema = z.object({
   token: z.string({ error: REQUIRED }).trim().min(1, REQUIRED).max(200),
   newPassword: passwordField(),

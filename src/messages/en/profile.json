@@ -14,7 +14,7 @@
     "memberSince": "Member since",
     "phone": "Phone",
     "preferredLanguage": "Preferred language",
-    "preferredLanguageHint": "Used for the interface, notifications and emails.",
+    "preferredLanguageHint": "Used for the interface and notifications.",
     "readOnlyHint": "To change your name or email, please contact the library staff.",
     "currentPassword": "Current password",
     "newPassword": "New password",

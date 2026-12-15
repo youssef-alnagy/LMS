@@ -7,15 +7,7 @@
       "RESERVATION_READY": "«{title}» جاهز للاستلام، وهو محجوز لك حتى {expiresAt}.",
       "FINE_CREATED": "أُضيفت غرامة قدرها {amount} ج.م لإرجاع «{title}» متأخرًا {days} يوم."
     },
-    "subjects": {
-      "LOAN_ISSUED": "تمت إعارة كتاب",
-      "LOAN_DUE_SOON": "موعد إرجاع كتاب قريب",
-      "LOAN_OVERDUE": "كتاب متأخر",
-      "RESERVATION_READY": "حجزك جاهز",
-      "FINE_CREATED": "غرامة جديدة"
-    },
-    "fineReason": "أُرجع متأخرًا {days} يوم",
-    "viewInApp": "افتح في تطبيق المكتبة"
+    "fineReason": "أُرجع متأخرًا {days} يوم"
   },
   "notificationsUi": {
     "title": "الإشعارات",

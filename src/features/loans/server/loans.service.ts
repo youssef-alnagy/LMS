@@ -50,7 +50,7 @@ async function executor(manager?: EntityManager): Promise<EntityManager> {
 class LoansService {
   /** UC-10 / API_DESIGN §7 issue rules, in order, in one transaction with the book row locked. */
   async issue(staffId: number, body: IssueLoanBody): Promise<LoanDto> {
-    return withTransaction(async ({ manager, afterCommit }) => {
+    return withTransaction(async ({ manager }) => {
       const member = await manager.getRepository(User).findOneBy({ id: body.memberId, role: UserRole.MEMBER });
       if (!member) throw new NotFoundError("MEMBER_NOT_FOUND");
 
@@ -131,7 +131,7 @@ class LoansService {
         entityId: loan.id,
         details: { memberId: member.id, bookId: book.id, dueDate: loan.dueDate, fromReservation: hold?.id ?? null },
       });
-      await notify(manager, afterCommit, {
+      await notify(manager, {
         userId: member.id,
         type: "LOAN_ISSUED",
         params: { title: book.title, dueDate: loan.dueDate },
@@ -144,7 +144,7 @@ class LoansService {
   /** UC-11 / API_DESIGN §7 return rules. */
   async returnLoan(id: number, staffId: number): Promise<ReturnResult> {
     const bookId = await this.bookIdOf(id);
-    return withTransaction(async ({ manager, afterCommit }) => {
+    return withTransaction(async ({ manager }) => {
       const book = await lockBookRow(manager, bookId);
       const loans = manager.getRepository(Loan);
       const loan = await loans.findOneBy({ id });
@@ -158,7 +158,7 @@ class LoansService {
       const daysLate = overdueDays(loan.dueDate, today);
       const amount = fineAmount(daysLate, policy.dailyFineRate, policy.fineCap);
       const fine = isChargeable(amount)
-        ? await finesService.createForReturn(manager, afterCommit, {
+        ? await finesService.createForReturn(manager, {
             loanId: id,
             memberId: loan.memberId,
             bookId: book.id,
@@ -168,7 +168,7 @@ class LoansService {
           })
         : null;
 
-      const [held] = await reservationsService.releaseCopies(manager, afterCommit, book.id, 1);
+      const [held] = await reservationsService.releaseCopies(manager, book.id, 1);
       await auditLogService.record(manager, {
         action: AuditAction.LOAN_RETURNED,
         actorId: staffId,

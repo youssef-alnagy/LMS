@@ -30,9 +30,6 @@ export class Notification {
   @Column({ type: "boolean", default: false })
   isRead: boolean;
 
-  @Column({ type: "timestamptz", nullable: true })
-  emailSentAt: Date | null;
-
   @CreatedAtColumn()
   createdAt: Date;
 }

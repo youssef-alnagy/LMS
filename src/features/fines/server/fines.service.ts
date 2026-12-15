@@ -16,7 +16,6 @@ import { Fine } from "./fine.entity";
 import type { ListFinesParams, MyFinesParams } from "../fines.schemas";
 import type { FineDto, MyFinesResponse } from "../fines.types";
 
-type AfterCommit = (task: () => Promise<void> | void) => void;
 type SortColumn = "createdAt" | "amount" | "paidAt";
 /** Digits-only terms up to 9 chars fit an int4 id (loan numbers). */
 const ID_TERM = /^\d{1,9}$/;
@@ -44,7 +43,6 @@ class FinesService {
    */
   async createForReturn(
     manager: EntityManager,
-    afterCommit: AfterCommit,
     input: { loanId: number; memberId: number; bookId: number; bookTitle: string; amount: string; daysLate: number },
   ): Promise<FineDto> {
     const member = await manager.getRepository(User).findOneByOrFail({ id: input.memberId });
@@ -59,7 +57,7 @@ class FinesService {
         status: FineStatus.UNPAID,
       }),
     );
-    await notify(manager, afterCommit, {
+    await notify(manager, {
       userId: input.memberId,
       type: "FINE_CREATED",
       params: { title: input.bookTitle, amount: input.amount, days: input.daysLate },

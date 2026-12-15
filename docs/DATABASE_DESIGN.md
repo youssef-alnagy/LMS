@@ -33,6 +33,7 @@ users 1───* loans *───1 books *───1 categories
   ├───* password_reset_tokens   [Derived FR-04]
   └───* audit_logs (actor)      [Derived FR-42]
 policy_settings (single row)    [Derived FR-41]
+maintenance_daily_runs (one row per completed daily run)  [Derived D-49]
 loans.issued_by ──* users (librarian/admin)
 ```
 
@@ -50,6 +51,7 @@ loans.issued_by ──* users (librarian/admin)
 | PolicySettings | `policy_settings` | `policies` | [Derived] FR-41, Appendix A |
 | AuditLog | `audit_logs` | `audit-log` | [Derived] FR-42 |
 | PasswordResetToken | `password_reset_tokens` | `auth` | [Derived] FR-04 |
+| MaintenanceDailyRun | `maintenance_daily_runs` | `maintenance` | [Derived] D-49 |
 
 ## 3. Enums
 
@@ -206,14 +208,13 @@ Indexes: unique(`loan_id`); (`member_id`, `status`); (`paid_at`) for reports.
 |---|---|---|---|
 | `id` | int identity PK | no | |
 | `user_id` | int FK → users | no | |
-| `type` | `notification_type` | no | [Derived] drives icon/link and email template |
+| `type` | `notification_type` | no | [Derived] drives icon, link and message template |
 | `message` | varchar(500) | no | [SRS]; rendered in the recipient's `preferred_language` at creation (D-17) |
 | `link` | varchar(300) | yes | [Proposal] in-app path, e.g. `/my/loans` |
 | `is_read` | boolean | no | Default false |
-| `email_sent_at` | timestamptz | yes | [Derived FR-37] delivery tracking; null if SMTP failed/disabled |
 | `created_at` | timestamptz | no | [SRS] |
 
-Index: (`user_id`, `is_read`, `created_at DESC`).
+Index: (`user_id`, `is_read`, `created_at DESC`). Notifications are in-app only; the former `email_sent_at` column was dropped with e-mail (D-48).
 
 ### 4.10 `policy_settings` — [Derived] FR-41 / Appendix A
 
@@ -252,10 +253,19 @@ Append-only (no update/delete in code). Index: (`created_at DESC`), (`action`).
 |---|---|---|---|
 | `id` | int identity PK | no | |
 | `user_id` | int FK → users | no | `ON DELETE CASCADE` |
-| `token_hash` | char(64) | no | SHA-256 of a random 32-byte token; the raw token only exists in the emailed link |
+| `token_hash` | char(64) | no | SHA-256 of a random 32-byte token; the raw token only exists in the one-time link a staff member issues (D-48) |
 | `expires_at` | timestamptz | no | now + 60 min [Proposal D-08] |
 | `used_at` | timestamptz | yes | single use |
 | `created_at` | timestamptz | no | |
+
+### 4.13 `maintenance_daily_runs` — [Derived] D-49
+
+One row per library calendar day whose automatic maintenance run (overdue → reminders → hold expiry) has completed. The scheduler checks this table under the maintenance advisory lock, so a restart or a second instance never runs the same day twice. Manual runs (`POST /api/admin/jobs/run`) do not write here.
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `run_date` | date PK | no | Library-timezone date (`LIBRARY_TIMEZONE`) |
+| `completed_at` | timestamptz | no | Default `now()` |
 
 ## 5. State machines
 

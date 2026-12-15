@@ -148,7 +148,7 @@ class BooksService {
    * `availableCopies` by the same delta and is refused below the in-use count (loans + holds).
    */
   async updateBook(id: number, body: UpdateBookBody): Promise<BookDetails> {
-    return withTransaction(async ({ manager, afterCommit }) => {
+    return withTransaction(async ({ manager }) => {
       const book = await this.lockBook(id, manager);
       const patch: Partial<Book> = {};
       let copiesAdded = 0;
@@ -191,7 +191,7 @@ class BooksService {
         if (isUniqueViolation(error)) throw new ConflictError("ISBN_TAKEN");
         throw error;
       }
-      if (copiesAdded > 0) await reservationsService.releaseCopies(manager, afterCommit, id, copiesAdded);
+      if (copiesAdded > 0) await reservationsService.releaseCopies(manager, id, copiesAdded);
       return this.loadDetails({ id }, manager);
     });
   }

@@ -164,7 +164,7 @@ class StaffService {
     if (targetId === actorId && body.status === UserStatus.DEACTIVATED) {
       throw new ConflictError("CANNOT_DEACTIVATE_SELF");
     }
-    return withTransaction(async ({ manager, afterCommit }) => {
+    return withTransaction(async ({ manager }) => {
       const activeAdmins = await lockActiveAdminIds(manager);
       const target = await lockUser(targetId, manager);
       if (target.status === body.status) return toUserProfile(target);
@@ -180,7 +180,7 @@ class StaffService {
       target.status = body.status;
       const saved = await manager.getRepository(User).save(target);
       if (target.role === UserRole.MEMBER && body.status === UserStatus.DEACTIVATED) {
-        await cancelOpenReservations(targetId, manager, afterCommit);
+        await cancelOpenReservations(targetId, manager);
       }
       return toUserProfile(saved);
     });

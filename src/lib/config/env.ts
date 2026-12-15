@@ -4,7 +4,7 @@ import "server-only";
  * Typed server configuration read from environment variables.
  *
  * Local development works with zero configuration: every value falls back to the
- * docker-compose defaults (Postgres on 5433, Mailpit on 1025). In production
+ * local defaults (Postgres on 5433). In production
  * (`NODE_ENV=production`) the secrets marked "required in production" must be set,
  * otherwise the server refuses to start. See README "Configuration".
  */
@@ -24,12 +24,6 @@ function read(name: string, devDefault: string, requiredInProduction = false): s
   return devDefault;
 }
 
-function readInt(name: string, fallback: number): number {
-  const raw = process.env[name];
-  const parsed = raw ? Number.parseInt(raw, 10) : Number.NaN;
-  return Number.isFinite(parsed) ? parsed : fallback;
-}
-
 const DEV_JWT_SECRET = "lms-local-development-secret-do-not-use-in-production";
 
 export const env = {
@@ -41,17 +35,8 @@ export const env = {
   databaseUrl: isTest
     ? read("DATABASE_URL_TEST", "postgres://lms:lms@localhost:5433/lms_test")
     : read("DATABASE_URL", "postgres://lms:lms@localhost:5433/lms", true),
-  smtp: {
-    host: read("SMTP_HOST", isProduction ? "" : "localhost"),
-    port: readInt("SMTP_PORT", 1025),
-    secure: read("SMTP_SECURE", "false") === "true",
-    user: read("SMTP_USER", ""),
-    password: read("SMTP_PASSWORD", ""),
-    from: read("SMTP_FROM", "Library <library@example.com>"),
-  },
   jobs: {
     enabled: read("JOBS_ENABLED", "true") === "true",
-    intervalMinutes: readInt("JOBS_INTERVAL_MINUTES", 15),
     cronSecret: read("CRON_SECRET", ""),
   },
   seed: {

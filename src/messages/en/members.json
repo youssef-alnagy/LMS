@@ -33,7 +33,7 @@
       "email": "Email",
       "phone": "Phone",
       "preferredLanguage": "Preferred language",
-      "preferredLanguageHint": "Used for the interface, notifications and emails.",
+      "preferredLanguageHint": "Used for the interface and notifications.",
       "password": "Initial password",
       "passwordHint": "Use 8–72 characters with at least one letter and one digit. Share it with the member in person."
     },

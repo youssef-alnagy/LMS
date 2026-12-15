@@ -23,7 +23,6 @@ import { lockBookRow } from "./book-lock";
 import { Reservation } from "./reservation.entity";
 import { dtosFor, loadReservationDtos, reservationQuery } from "./reservations.mapper";
 
-type AfterCommit = (task: () => Promise<void> | void) => void;
 const HOLD_LINK = "/my/reservations";
 const OPEN_STATUSES: ReservationStatus[] = [ReservationStatus.PENDING, ReservationStatus.READY];
 const HOUR_MS = 60 * 60 * 1000;
@@ -47,12 +46,7 @@ class ReservationsService {
    * `available_copies` (a returned loan, a cancelled/expired hold, newly added copies).
    * Returns the reservations that became READY.
    */
-  async releaseCopies(
-    manager: EntityManager,
-    afterCommit: AfterCommit,
-    bookId: number,
-    count: number,
-  ): Promise<Reservation[]> {
+  async releaseCopies(manager: EntityManager, bookId: number, count: number): Promise<Reservation[]> {
     if (count <= 0) return [];
     const waiting: { id: number }[] = await manager.query(
       `SELECT r.id FROM reservations r
@@ -72,7 +66,7 @@ class ReservationsService {
       for (const { id } of waiting) {
         await repository.update({ id }, { status: ReservationStatus.READY, expiresAt });
         const reservation = await repository.findOneByOrFail({ id });
-        await notify(manager, afterCommit, {
+        await notify(manager, {
           userId: reservation.memberId,
           type: "RESERVATION_READY",
           params: { title: book.title, expiresAt },
@@ -158,7 +152,7 @@ class ReservationsService {
     const preview = await (await executor()).getRepository(Reservation).findOneBy({ id });
     if (!preview || preview.memberId !== actor.id) throw new NotFoundError("RESERVATION_NOT_FOUND");
 
-    return withTransaction(async ({ manager, afterCommit }) => {
+    return withTransaction(async ({ manager }) => {
       await lockBookRow(manager, preview.bookId);
       const repository = manager.getRepository(Reservation);
       const reservation = await repository.findOneBy({ id });
@@ -166,7 +160,7 @@ class ReservationsService {
       if (!OPEN_STATUSES.includes(reservation.status)) throw new ConflictError("RESERVATION_NOT_CANCELLABLE");
       const wasReady = reservation.status === ReservationStatus.READY;
       await repository.update({ id }, { status: ReservationStatus.CANCELLED });
-      if (wasReady) await this.releaseCopies(manager, afterCommit, reservation.bookId, 1);
+      if (wasReady) await this.releaseCopies(manager, reservation.bookId, 1);
       const [dto] = await loadReservationDtos(manager, [id]);
       return dto as ReservationDto;
     });
@@ -177,7 +171,7 @@ class ReservationsService {
    * each held copy on. Runs inside the caller's transaction with the user row already locked;
    * books are locked in ascending id order and each reservation is re-read after its book lock.
    */
-  async cancelOpenForMember(memberId: number, manager: EntityManager, afterCommit: AfterCommit): Promise<void> {
+  async cancelOpenForMember(memberId: number, manager: EntityManager): Promise<void> {
     const repository = manager.getRepository(Reservation);
     const open = await repository
       .createQueryBuilder("r")
@@ -192,7 +186,7 @@ class ReservationsService {
       if (!current || !OPEN_STATUSES.includes(current.status)) continue;
       const wasReady = current.status === ReservationStatus.READY;
       await repository.update({ id }, { status: ReservationStatus.CANCELLED });
-      if (wasReady) await this.releaseCopies(manager, afterCommit, bookId, 1);
+      if (wasReady) await this.releaseCopies(manager, bookId, 1);
     }
   }
 

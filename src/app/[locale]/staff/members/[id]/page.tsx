@@ -16,7 +16,7 @@ export default async function MemberProfilePage({
   if (!/^[1-9]\d{0,9}$/.test(id)) notFound();
 
   return (
-    <IntlScope files={["members", "loans", "circulation", "reservations", "fines"]}>
+    <IntlScope files={["members", "auth", "loans", "circulation", "reservations", "fines"]}>
       <MemberProfileView id={Number(id)} />
     </IntlScope>
   );

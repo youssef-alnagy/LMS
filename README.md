@@ -6,7 +6,7 @@ project from the requirements in [`LMS_SRS.pdf`](LMS_SRS.pdf) and is meant to be
 extend.
 
 > **About this branch:** `master` contains the application and its documentation only. The automated tests
-> (unit, integration, Playwright end-to-end), the Docker setup for PostgreSQL and Mailpit, and the development tools
+> (unit, integration, Playwright end-to-end), the Docker setup for PostgreSQL, and the development tools
 > (ESLint, Prettier, migration generator) live on the **`staging`** branch.
 
 > **New to the project?** Read sections 1–6, follow [Getting started](#5-getting-started-step-by-step) once, and log in
@@ -41,14 +41,14 @@ extend.
 | Area | What you can do |
 |---|---|
 | **Catalogue** (public) | Browse and search books by title, author, category or ISBN; filter and sort; open a book's details page with its cover, availability, description and related books. |
-| **Members** | Register, wait for approval, sign in, edit the profile, change the password, reset a forgotten password by e-mail. |
+| **Members** | Register, wait for approval, sign in, edit the profile, change the password. A forgotten password is reset with a one-time link that a librarian or admin issues at the desk (the app sends no e-mail). |
 | **Borrowing** | Staff issue and return books from the dashboard or a member's page; members and staff renew loans. The rules (loan limits, unpaid fines, suspended members, waiting reservations) are enforced on the server. |
 | **Reservations** | Members reserve books that are out; when a copy comes back the first member in the queue gets a "ready for pickup" hold for a limited time. |
 | **Fines** | Overdue loans accrue a daily fine; staff record cash payments; admins can waive a fine with a reason. |
-| **Notifications** | In-app notifications and e-mails for due-date reminders, overdue loans, ready reservations, account approval and more. |
+| **Notifications** | In-app notifications (no e-mail) for issued loans, due-date reminders, overdue loans, new fines and ready reservations, in each member's preferred language. |
 | **Dashboards** | A staff dashboard (today's numbers, what needs attention, recent activity, quick Issue / Return buttons) and a member dashboard (my loans, reservations and fines). |
 | **Administration** | Users and roles, staff accounts, categories, authors, library policies (loan period, limits, fine rate…), reports with Excel export and print view, and an audit log. |
-| **Background jobs** | Mark overdue loans, add fines, send reminders and expire uncollected reservations, every few minutes. |
+| **Background jobs** | Once a day at midnight (library time): mark overdue loans, send due-date reminders and expire uncollected reservations. Admins can also run them on demand. |
 
 The whole interface is available in **Arabic (right-to-left)** and **English (left-to-right)**: `/ar/...` and `/en/...`.
 
@@ -79,7 +79,6 @@ is never what protects an action.
 | Data fetching | TanStack Query through a small typed client (`src/lib/api-client`) |
 | i18n | **next-intl** (`/ar`, `/en`), per-feature message files |
 | Auth | JWT (jose) in an HttpOnly cookie + CSRF double-submit token; passwords hashed with bcryptjs |
-| E-mail | nodemailer (any SMTP server; Mailpit is handy locally) |
 | Money / dates | decimal.js for money (`numeric(10,2)`), library time zone for calendar dates |
 | Reports | exceljs (Excel export) |
 | Tests | **Vitest** (unit + integration) and **Playwright** (end-to-end), on the `staging` branch |
@@ -104,7 +103,7 @@ LMS/
 │   ├── components/            Shared UI: ui/ (buttons, dialogs…), forms/ (CustomForm + fields),
 │   │                          table/ (DataTable, FeatureTable, pagination), layout/ (app shell, nav)
 │   ├── lib/                   Infrastructure: database/, http/ (apiHandler, errors, CSRF), auth/,
-│   │                          api-client/, email/, jobs/, config/env.ts, money.ts, dates.ts
+│   │                          api-client/, jobs/, config/env.ts, money.ts, dates.ts
 │   ├── messages/{ar,en}/      Translation files, one per feature (+ common.json)
 │   ├── i18n/                  next-intl setup, <IntlScope>, locale-aware navigation
 │   ├── enums/                 Roles, statuses, audit actions
@@ -141,9 +140,7 @@ Rules worth knowing before you change anything:
 | **PostgreSQL** | 16 (14 or newer should work) | `psql --version` |
 | **Git** | any recent version | `git --version` |
 
-Optional: an SMTP server for e-mails (password reset, notifications). Locally, [Mailpit](https://mailpit.axllent.org)
-on port 1025 catches every e-mail and shows it at http://localhost:8025. Without one, the app still works and logs
-that the e-mail could not be sent.
+No e-mail server is needed: notifications are in-app only.
 
 ### 5.2 Install and run
 
@@ -194,17 +191,16 @@ All variables are documented in [`.env.example`](.env.example). Copy it to `.env
 
 | Variable | Default (dev) | Purpose |
 |---|---|---|
-| `APP_URL` | `http://localhost:3000` | Public URL, used in links inside e-mails |
+| `APP_URL` | `http://localhost:3000` | Public URL of the app (secure-cookie and CSRF origin checks) |
 | `JWT_SECRET` | dev placeholder | Signs the session cookie. **Required in production, at least 32 characters** |
 | `LIBRARY_TIMEZONE` | `Africa/Cairo` | "Today", due dates and overdue checks use this time zone |
 | `DATABASE_URL` | `postgres://lms:lms@localhost:5433/lms` | Main database. **Required in production** |
 | `DATABASE_URL_TEST` | `postgres://lms:lms@localhost:5433/lms_test` | Only used by the integration tests on `staging` |
-| `DB_LOGGING` | `false` | `true` prints every SQL query |
-| `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | `localhost:1025` (Mailpit) | Outgoing e-mail |
-| `JOBS_ENABLED` | `true` | Run the background jobs inside the server |
-| `JOBS_INTERVAL_MINUTES` | `15` | How often the jobs run |
+| `JOBS_ENABLED` | `true` | Run the daily maintenance jobs inside the server (once a day at 00:00 `LIBRARY_TIMEZONE`) |
 | `CRON_SECRET` | empty | Optional: allows an external scheduler to call `POST /api/admin/jobs/run` |
 | `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` | `admin@library.local` / `Admin12345` | The first admin created by `npm run db:seed` |
+
+Optional, not in `.env.example`: `DB_LOGGING` (default `false`; set `true` to print every SQL query).
 
 Generate a strong secret with:
 
@@ -277,7 +273,7 @@ The test suites and development tools are kept on the **`staging`** branch so th
 - **Integration tests** for every service against a real PostgreSQL database.
 - **End-to-end tests** (Playwright) for every use case UC-01…UC-16, as guest, member, librarian and admin, in Arabic
   and English, in Chromium, Firefox, WebKit (Safari) and Google Chrome.
-- ESLint, Prettier, TypeScript type checking, the migration generator, Docker Compose for PostgreSQL + Mailpit, and a
+- ESLint, Prettier, TypeScript type checking, the migration generator, Docker Compose for PostgreSQL, and a
   50,000-book performance seed.
 
 To run them, check out `staging` and follow its README.
@@ -296,17 +292,19 @@ npm run start                      # add  -- -p 8080  to choose the port
   `Missing required environment variable …` and serves no pages until you restart it with the variable set.
 - Run `npm run db:migrate` against the production database before starting a new version.
 - Run `npm run db:seed` (without `--demo`) once to create the first admin and default policies.
-- Configure real SMTP settings so e-mails are delivered.
 - Security headers (CSP, frame, content-type, referrer and permissions policies; HSTS in production) are set in
   `next.config.ts`.
-- If you run more than one server instance, set `JOBS_ENABLED=false` on all but one, or disable them everywhere and call
-  `POST /api/admin/jobs/run` with `Authorization: Bearer $CRON_SECRET` from an external scheduler.
+- The maintenance jobs run once a day at 00:00 library time, not at startup. Each completed day is recorded in the
+  `maintenance_daily_runs` table under a PostgreSQL lock, so restarts and several server instances never run a day
+  twice, and a midnight missed while the server was down is run once when it comes back. You can also set
+  `JOBS_ENABLED=false` everywhere and call `POST /api/admin/jobs/run` with `Authorization: Bearer $CRON_SECRET` from an
+  external scheduler (manual and external runs do not count as the daily run).
 
 ## 11. Arabic / English and RTL / LTR
 
 - Every page lives under a locale: `/ar/...` (default, right-to-left) or `/en/...` (left-to-right). The language button
   in the header switches between them and remembers the choice; signed-in users also have a preferred language used
-  for their e-mails.
+  for their notifications.
 - `<html lang dir>` is set per locale, and the layout uses **logical** Tailwind utilities (`ms-*`, `me-*`, `ps-*`,
   `pe-*`, `start-*`, `end-*`, `text-start`) so it mirrors automatically. Never use `ml-`, `mr-`, `pl-`, `pr-`, `left-`,
   `right-`; a unit test checks this.
@@ -334,7 +332,7 @@ Errors look like `{ statusCode, message, error, validationErrors? }` with a tran
 
 | Group | Endpoints (selection) | Who |
 |---|---|---|
-| Auth | `POST /api/auth/{register,login,logout,forgot-password,reset-password,change-password}`, `GET /api/auth/me` | public / signed in |
+| Auth | `POST /api/auth/{register,login,logout,reset-password,change-password}`, `GET /api/auth/me`; staff: `POST /api/users/:id/password-reset-link` | public / signed in / staff |
 | Catalogue | `GET /api/books`, `/api/books/:id`, `/api/books/:id/related`, `/api/categories`, `/api/authors` | public |
 | Books | `POST/PATCH /api/books…`, `/api/books/:id/archive`, `/api/books/by-isbn/:isbn` | staff |
 | Members | `/api/members`, `/api/members/:id`, `/api/members/:id/status`, `/api/members/lookup` | staff |
@@ -447,6 +445,10 @@ generic "form for everything". Create, edit and details are normal pages (not di
 - Single library branch, cash fines only, no online payments, no barcode scanner integration (out of scope in the SRS).
 - Category names are stored in one language (the SRS entity has a single `name`); the demo data uses English names.
 - Background jobs run inside the web server process by default; see section 10 for multi-instance setups.
+- No e-mail: all notifications are in-app, and a user who forgets their password must ask a librarian or admin for a
+  one-time reset link (valid 60 minutes). There is no self-service reset from the login page.
+- The maintenance jobs run once a day, so a loan becomes `OVERDUE` in the database just after midnight. Borrowing rules
+  and the dashboards already treat a past-due loan as overdue before the job runs.
 - Performance was measured locally with 50,000 books (catalogue search ≈ 20–160 ms per request; under 100 concurrent
   connections p97.5 < 2.1 s); the 50k-book seed script is on the `staging` branch.
 - 99 % availability (NFR-10) and daily backups (NFR-12) depend on the hosting: the app provides the backup and restore

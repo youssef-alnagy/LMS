@@ -66,10 +66,6 @@ export async function loadReadyReservations(memberId: number): Promise<Reservati
  * ACTIVE member or releases it (D-32). Runs inside the caller's transaction, after the status
  * update, with the user row already locked.
  */
-export async function cancelOpenReservations(
-  memberId: number,
-  manager: EntityManager,
-  afterCommit: (task: () => Promise<void> | void) => void,
-): Promise<void> {
-  await reservationsService.cancelOpenForMember(memberId, manager, afterCommit);
+export async function cancelOpenReservations(memberId: number, manager: EntityManager): Promise<void> {
+  await reservationsService.cancelOpenForMember(memberId, manager);
 }

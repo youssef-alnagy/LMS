@@ -6,8 +6,6 @@ import type { AppLocale } from "@/i18n/routing";
 import { env } from "@/lib/config/env";
 import { toPage } from "@/lib/database/base.service";
 import { getDataSource } from "@/lib/database/database";
-import { sendEmail } from "@/lib/email/mailer";
-import { notificationEmail } from "@/lib/email/templates";
 import { NotFoundError } from "@/lib/http/errors";
 import { serverTranslator } from "@/lib/http/translator";
 import type { PaginatedResponse } from "@/types/api";
@@ -62,44 +60,22 @@ export function renderNotificationMessage(type: NotificationType, params: Notifi
 }
 
 /**
- * FR-36/37, D-17. Inserts the in-app notification inside the caller's transaction (so it exists
- * if and only if the business change commits) and queues the email for after commit. The text is
- * rendered once, in the recipient's preferred language. An SMTP failure never fails the operation;
- * `email_sent_at` is stamped only after a successful send.
+ * FR-36, D-17. Saves the in-app notification inside the caller's transaction, so it exists if and only
+ * if the business change commits. The text is rendered once, in the recipient's preferred language.
+ * Notifications are in-app only: nothing is e-mailed.
  */
-export async function notify(
-  manager: EntityManager,
-  afterCommit: (task: () => Promise<void> | void) => void,
-  input: NotifyInput,
-): Promise<Notification> {
+export async function notify(manager: EntityManager, input: NotifyInput): Promise<Notification> {
   const user = await manager.getRepository(User).findOne({
     where: { id: input.userId },
-    select: { id: true, fullName: true, email: true, preferredLanguage: true },
+    select: { id: true, preferredLanguage: true },
   });
   if (!user) throw new Error(`Cannot notify unknown user ${input.userId}`);
 
-  const locale: AppLocale = user.preferredLanguage;
-  const message = renderNotificationMessage(input.type, input.params, locale);
+  const message = renderNotificationMessage(input.type, input.params, user.preferredLanguage);
   const repository = manager.getRepository(Notification);
-  const row = await repository.save(
-    repository.create({ userId: user.id, type: input.type, message, link: input.link, isRead: false, emailSentAt: null }),
+  return repository.save(
+    repository.create({ userId: user.id, type: input.type, message, link: input.link, isRead: false }),
   );
-
-  afterCommit(async () => {
-    const t = serverTranslator(locale);
-    const link = input.link
-      ? { label: t("notifications.viewInApp"), url: `${env.appUrl.replace(/\/$/, "")}/${locale}${input.link}` }
-      : null;
-    const sent = await sendEmail({
-      to: user.email,
-      ...notificationEmail(locale, user.fullName, t(`notifications.subjects.${input.type}`), message, link),
-    });
-    if (sent) {
-      const dataSource = await getDataSource();
-      await dataSource.getRepository(Notification).update({ id: row.id }, { emailSentAt: new Date() });
-    }
-  });
-  return row;
 }
 
 function toNotificationDto(row: Notification): NotificationDto {

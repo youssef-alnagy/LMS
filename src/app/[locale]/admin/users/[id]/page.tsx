@@ -20,6 +20,7 @@ export default async function AdminUserDetailsPage({
     <IntlScope
       files={[
         "users",
+        "auth",
         "audit-log",
         "policies",
         "members",

@@ -13,7 +13,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
-import { UserRole } from "@/enums";
+import { UserRole, UserStatus } from "@/enums";
+import { ResetLinkButton } from "@/features/auth/components/reset-link-button";
 import { MemberProfileView } from "@/features/members/components/member-profile-view";
 import { Link } from "@/i18n/navigation";
 import { isApiError, useApiQuery } from "@/lib/api-client";
@@ -153,6 +154,7 @@ export function UserDetailsView({ id, currentUserId }: { id: number; currentUser
                 {tc("edit")}
               </Link>
             </Button>
+            <ResetLinkButton userId={user.id} name={user.fullName} disabled={user.status !== UserStatus.ACTIVE} />
             <AccountActions user={user} currentUserId={currentUserId} />
           </>
         }

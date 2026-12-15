@@ -1,11 +1,10 @@
 // Generated from the per-feature message files: one import per locale and file.
-// Server code (request config, API/email translator) and tests use it; client components
+// Server code (request config, API translator) and tests use it; client components
 // receive only the files their route declares, through <IntlScope>.
 
 import enCommon from "./en/common.json";
 import enErrors from "./en/errors.json";
 import enAuth from "./en/auth.json";
-import enEmails from "./en/emails.json";
 import enProfile from "./en/profile.json";
 import enBooks from "./en/books.json";
 import enAuthors from "./en/authors.json";
@@ -25,7 +24,6 @@ import enDashboard from "./en/dashboard.json";
 import arCommon from "./ar/common.json";
 import arErrors from "./ar/errors.json";
 import arAuth from "./ar/auth.json";
-import arEmails from "./ar/emails.json";
 import arProfile from "./ar/profile.json";
 import arBooks from "./ar/books.json";
 import arAuthors from "./ar/authors.json";
@@ -43,7 +41,7 @@ import arPolicies from "./ar/policies.json";
 import arAuditLog from "./ar/audit-log.json";
 import arDashboard from "./ar/dashboard.json";
 
-export const MESSAGE_FILES = ["common", "errors", "auth", "emails", "profile", "books", "authors", "categories", "members", "users", "notifications", "circulation", "loans", "reservations", "fines", "maintenance", "reports", "policies", "audit-log", "dashboard"] as const;
+export const MESSAGE_FILES = ["common", "errors", "auth", "profile", "books", "authors", "categories", "members", "users", "notifications", "circulation", "loans", "reservations", "fines", "maintenance", "reports", "policies", "audit-log", "dashboard"] as const;
 export type MessageFile = (typeof MESSAGE_FILES)[number];
 
 export const catalogFiles = {
@@ -51,7 +49,6 @@ export const catalogFiles = {
     common: enCommon,
     errors: enErrors,
     auth: enAuth,
-    emails: enEmails,
     profile: enProfile,
     books: enBooks,
     authors: enAuthors,
@@ -73,7 +70,6 @@ export const catalogFiles = {
     common: arCommon,
     errors: arErrors,
     auth: arAuth,
-    emails: arEmails,
     profile: arProfile,
     books: arBooks,
     authors: arAuthors,

@@ -180,14 +180,14 @@ class MembersService {
    * the status. Suspending/deactivating also cancels open reservations in the same transaction.
    */
   async setStatus(id: number, body: MemberStatusBody): Promise<UserProfile> {
-    return withTransaction(async ({ manager, afterCommit }) => {
+    return withTransaction(async ({ manager }) => {
       const member = await lockMember(id, manager);
       if (!canChangeMemberStatus(member.status, body.status)) {
         throw new ConflictError("INVALID_STATUS_TRANSITION", { from: member.status, to: body.status });
       }
       member.status = body.status;
       const saved = await manager.getRepository(User).save(member);
-      if (cancelsReservations(body.status)) await cancelOpenReservations(id, manager, afterCommit);
+      if (cancelsReservations(body.status)) await cancelOpenReservations(id, manager);
       return toUserProfile(saved);
     });
   }

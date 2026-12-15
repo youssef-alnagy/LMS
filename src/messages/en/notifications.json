@@ -7,15 +7,7 @@
       "RESERVATION_READY": "“{title}” is ready for pickup. It is held for you until {expiresAt}.",
       "FINE_CREATED": "A fine of {amount} EGP was added for returning “{title}” {days} days late."
     },
-    "subjects": {
-      "LOAN_ISSUED": "Book borrowed",
-      "LOAN_DUE_SOON": "Book due soon",
-      "LOAN_OVERDUE": "Book overdue",
-      "RESERVATION_READY": "Your reservation is ready",
-      "FINE_CREATED": "New fine"
-    },
-    "fineReason": "Returned {days} days late",
-    "viewInApp": "Open in the library app"
+    "fineReason": "Returned {days} days late"
   },
   "notificationsUi": {
     "title": "Notifications",

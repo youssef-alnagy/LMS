@@ -2,24 +2,21 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { IsNull, MoreThan } from "typeorm";
 import { Language, UserRole, UserStatus } from "@/enums";
+import { User } from "@/features/users/server/user.entity";
 import { toUserProfile } from "@/features/users/server/user.mapper";
 import { usersService } from "@/features/users/server/users.service";
 import type { UserProfile } from "@/features/users/users.types";
-import { env } from "@/lib/config/env";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { repo } from "@/lib/database/database";
 import { withTransaction } from "@/lib/database/transaction";
-import { passwordResetEmail } from "@/lib/email/templates";
-import { sendEmail } from "@/lib/email/mailer";
-import { ConflictError, LockedError, UnauthorizedError, ForbiddenError, ValidationError } from "@/lib/http/errors";
+import { ConflictError, LockedError, NotFoundError, UnauthorizedError, ForbiddenError, ValidationError } from "@/lib/http/errors";
 import type {
   ChangePasswordBody,
-  ForgotPasswordBody,
   LoginBody,
   RegisterBody,
   ResetPasswordBody,
 } from "../auth.schemas";
-import type { RegisterResponse } from "../auth.types";
+import type { RegisterResponse, ResetLinkResponse } from "../auth.types";
 import { addMinutes, blockedStatusCode, isLocked, registerFailure, RESET_TOKEN_TTL_MINUTES } from "./auth.rules";
 import { PasswordResetToken } from "./password-reset-token.entity";
 
@@ -131,33 +128,31 @@ class AuthService {
   }
 
   /**
-   * FR-04: always succeeds from the caller's point of view. Only an existing ACTIVE account gets a
-   * token and an email (sent after commit, in the user's preferred language). Earlier unused
-   * tokens of that user are invalidated.
+   * FR-04 without e-mail (D-48): staff hand a one-time reset link to the account holder at the desk.
+   * Librarians may issue one for a member, admins for any account; only ACTIVE accounts qualify. Earlier
+   * unused links of that user are invalidated. Only the token's hash is stored; the raw token exists
+   * only in the returned path, which is shown once to the staff member.
    */
-  async forgotPassword(body: ForgotPasswordBody): Promise<void> {
-    await withTransaction(async ({ manager, afterCommit }) => {
-      const user = await usersService.findByEmail(body.email, { manager });
-      if (!user || user.status !== UserStatus.ACTIVE) return;
+  async createResetLink(actor: { role: UserRole }, userId: number): Promise<ResetLinkResponse> {
+    return withTransaction(async ({ manager }) => {
+      const user = await (await repo(User, manager)).findOne({
+        where: { id: userId },
+        lock: { mode: "pessimistic_write" },
+      });
+      if (!user) throw new NotFoundError("USER_NOT_FOUND");
+      if (actor.role !== UserRole.ADMIN && user.role !== UserRole.MEMBER) throw new ForbiddenError();
+      if (user.status !== UserStatus.ACTIVE) throw new ConflictError("ACCOUNT_NOT_ACTIVE");
 
       const now = new Date();
       const tokens = await repo(PasswordResetToken, manager);
       await tokens.update({ userId: user.id, usedAt: IsNull() }, { usedAt: now });
 
       const rawToken = randomBytes(32).toString("base64url");
-      await tokens.insert({
-        userId: user.id,
-        tokenHash: hashResetToken(rawToken),
-        expiresAt: addMinutes(now, RESET_TOKEN_TTL_MINUTES),
-      });
+      const expiresAt = addMinutes(now, RESET_TOKEN_TTL_MINUTES);
+      await tokens.insert({ userId: user.id, tokenHash: hashResetToken(rawToken), expiresAt });
 
       const language = user.preferredLanguage ?? Language.AR;
-      const url = `${env.appUrl}/${language}/reset-password?token=${rawToken}`;
-      const email = passwordResetEmail(language, user.fullName, url);
-      // Fire and forget: SMTP latency must not reveal whether the account exists. sendEmail never throws.
-      afterCommit(() => {
-        void sendEmail({ to: user.email, ...email });
-      });
+      return { path: `/${language}/reset-password?token=${rawToken}`, expiresAt: expiresAt.toISOString() };
     });
   }
 

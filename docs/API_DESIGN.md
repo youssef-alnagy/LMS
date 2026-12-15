@@ -61,8 +61,10 @@ type NotificationDto = { id: number; type: NotificationType; message: string; li
 | `POST /api/auth/register` | Public | `{ fullName, email, password, phone?, preferredLanguage }` | `201 { status: 'PENDING' }` (no auto-login) | `400`; `409 EMAIL_TAKEN` |
 | `GET /api/auth/me` | Auth | — | `200 UserProfile` (also slides the session) | `401` |
 | `POST /api/auth/change-password` | Auth | `{ currentPassword, newPassword }` | `204` | `400` (incl. `validationErrors` on `currentPassword` when it is wrong) |
-| `POST /api/auth/forgot-password` | Public | `{ email }` | `202` always (sends email only if an active account exists) | `400` |
 | `POST /api/auth/reset-password` | Public | `{ token, newPassword }` | `204`; also clears the lock and the failure counter (D-31) | `400`; `409 RESET_TOKEN_INVALID` (unknown/expired/used) |
+| `POST /api/users/:id/password-reset-link` | Staff (Librarian: `MEMBER` targets only; Admin: any account) | — | `200 { path: '/{lang}/reset-password?token=…', expiresAt }` — one-time link, 60 min, earlier unused links invalidated (D-48) | `403`; `404 USER_NOT_FOUND`; `409 ACCOUNT_NOT_ACTIVE` |
+
+There is no e-mail and no self-service "forgot password" request (D-48): the `/forgot-password` page tells the user to ask the library staff, who issue the reset link above from the user's detail page.
 
 Validation [Proposal D-33 for exact limits]: email format, lower-cased; password policy per D-09; `fullName` 2–150 chars; `phone` optional, digits/`+`/spaces 7–30.
 
@@ -259,7 +261,7 @@ Notes for the staff response (one query, role-aware on the server; the UI never 
 
 | Method & path | Access | Purpose |
 |---|---|---|
-| `POST /api/admin/jobs/run` | Admin, or `Authorization: Bearer $CRON_SECRET` | Run overdue marking, due reminders and hold expiry now (ARCHITECTURE §8). Returns counts. |
+| `POST /api/admin/jobs/run` | Admin, or `Authorization: Bearer $CRON_SECRET` | Run overdue marking, due reminders and hold expiry now, in that order, under the maintenance lock (ARCHITECTURE §8). Returns `{ ran, overdueMarked, overdueNotified, dueRemindersSent, holdsExpired, startedAt, finishedAt }`; `ran: false` when another run holds the lock. Does not record or replace the automatic daily run at 00:00 library time (D-49). Reminders are in-app notifications only. |
 
 ## 16. Role matrix (summary)
 

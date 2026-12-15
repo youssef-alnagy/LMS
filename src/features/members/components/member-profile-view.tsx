@@ -14,6 +14,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserStatus } from "@/enums";
+import { ResetLinkButton } from "@/features/auth/components/reset-link-button";
 import { useOptionalCirculationDialogs } from "@/features/loans/components/circulation/circulation-dialogs-provider";
 import { Link } from "@/i18n/navigation";
 import { isApiError, useApiQuery } from "@/lib/api-client";
@@ -154,6 +155,11 @@ export function MemberProfileView({
                 {tc("edit")}
               </Link>
             </Button>
+            <ResetLinkButton
+              userId={member.id}
+              name={member.fullName}
+              disabled={member.status !== UserStatus.ACTIVE}
+            />
             {memberStatusActions(member.status).map((action) => (
               <Button
                 key={action.kind}

@@ -16,7 +16,7 @@ export class PasswordResetToken {
   @JoinColumn({ name: "user_id" })
   user: Relation<User>;
 
-  /** SHA-256 hex of the random 32-byte token; the raw token only exists in the emailed link. */
+  /** SHA-256 hex of the random 32-byte token; the raw token only exists in the link handed out by staff. */
   @Index("uq_password_reset_tokens_hash", { unique: true })
   @Column({ type: "char", length: 64 })
   tokenHash: string;
