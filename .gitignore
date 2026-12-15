@@ -10,8 +10,6 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
 
 # next.js
 /.next/
@@ -40,11 +38,3 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-# Claude Code agent worktrees
-/.claude/worktrees/
-
-# playwright
-/test-results
-/playwright-report
-/e2e/.auth
