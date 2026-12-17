@@ -218,7 +218,7 @@ its address (usually port `5432`).
 | `npm run db:migrate` | Applies all pending migrations from `src/lib/database/migrations` |
 | `npm run db:revert` | Reverts the most recent migration |
 | `npm run db:seed` | Creates the default library policies and the first admin (idempotent) |
-| `npm run db:seed -- --demo` | Also adds demo staff and members, categories, authors with biographies, and books with covers and descriptions (no loans: create those in the app) |
+| `npm run db:seed -- --demo` | Also adds demo staff and members, categories, authors with biographies, books with covers and descriptions, and sample loans, reservations, fines and notifications (only into a database with no loans yet) |
 
 The schema is changed **only through migrations** (`synchronize` is off). New migrations are generated on the
 `staging` branch (`npm run db:migration:generate -- <Name>`). Seeds can be run repeatedly; existing rows are left alone.
@@ -248,6 +248,8 @@ Created by `npm run db:seed -- --demo`:
 | MEMBER | `member1@library.local` | `Member123` | Active member |
 | MEMBER | `member2@library.local` | `Member123` | Active member |
 | MEMBER (pending) | `pending@library.local` | `Member123` | Waiting for approval, cannot sign in until a librarian approves |
+
+More librarians and members (same passwords, `Librarian123` / `Member123`) are listed in `src/lib/database/seeds/seed-demo-data.ts`.
 
 **Use them safely:** these passwords are public. They exist only for local development and demonstrations. Never seed
 demo data into a database that is reachable from the internet, and set your own `SEED_ADMIN_EMAIL` /
