@@ -1,0 +1,674 @@
+{
+  "martin": {
+    "name": "Robert C. Martin",
+    "biography": "Robert C. Martin, known as \"Uncle Bob\", is an American software engineer, instructor and author. He was a signatory of the Agile Manifesto in 2001 and was the first chairman of the Agile Alliance. His books include Clean Code (2009) and Clean Architecture (2017).",
+    "achievements": "Signatory of the Agile Manifesto (2001)\nFirst chairman of the Agile Alliance\nClean Code: A Handbook of Agile Software Craftsmanship (2009)\nClean Architecture (2017)",
+    "nationality": "American",
+    "birthYear": 1952,
+    "deathYear": null
+  },
+  "hunt": {
+    "name": "Andrew Hunt",
+    "biography": "Andy Hunt is an American computer programmer and author. He co-wrote The Pragmatic Programmer (1999) with David Thomas and is one of the 17 original authors of the Agile Manifesto. With Thomas he founded the Pragmatic Bookshelf, a series of books for software developers.",
+    "achievements": "Co-author of The Pragmatic Programmer (1999), with David Thomas\nOne of the 17 original authors of the Agile Manifesto\nCo-founded the Pragmatic Bookshelf with David Thomas",
+    "nationality": "American",
+    "birthYear": null,
+    "deathYear": null
+  },
+  "thomas": {
+    "name": "David Thomas",
+    "biography": "Dave Thomas is a British computer programmer, author and editor who moved to the United States in 1994. With Andy Hunt he co-authored The Pragmatic Programmer and runs The Pragmatic Bookshelf publishing company. He has also written about the Ruby language, including Programming Ruby (2000) with Hunt.",
+    "achievements": "Co-author of The Pragmatic Programmer (1999), with Andrew Hunt\nCo-founded the Pragmatic Bookshelf with Andy Hunt\nCo-author of Programming Ruby (2000), with Andrew Hunt",
+    "nationality": "British",
+    "birthYear": null,
+    "deathYear": null
+  },
+  "cormen": {
+    "name": "Thomas H. Cormen",
+    "biography": "Thomas H. Cormen is an American computer scientist and emeritus professor of computer science at Dartmouth College, where he was chair of the computer science department. He is a co-author, with Charles Leiserson, Ron Rivest and Cliff Stein, of Introduction to Algorithms, a standard textbook first published in 1990. He has also served in the New Hampshire House of Representatives since 2022.",
+    "achievements": "Co-author of Introduction to Algorithms (first edition 1990), with Leiserson, Rivest and Stein\nEmeritus professor of computer science, Dartmouth College\nMember of the New Hampshire House of Representatives (from December 2022)",
+    "nationality": "American",
+    "birthYear": null,
+    "deathYear": null
+  },
+  "gamma": {
+    "name": "Erich Gamma",
+    "biography": "Erich Gamma is a Swiss computer scientist and one of the four co-authors of Design Patterns: Elements of Reusable Object-Oriented Software, known as the \"Gang of Four\" book. He co-wrote the JUnit testing framework with Kent Beck and led the team developing Eclipse's Java Development Tools. He joined Microsoft in 2011 and leads a development lab in Zürich.",
+    "achievements": "Co-author of Design Patterns (the \"Gang of Four\" book)\nCo-wrote the JUnit testing framework with Kent Beck\nDahl–Nygaard Prize (2006)\nACM SIGSOFT Outstanding Research Award (2010)",
+    "nationality": "Swiss",
+    "birthYear": 1961,
+    "deathYear": null
+  },
+  "haverbeke": {
+    "name": "Marijn Haverbeke",
+    "biography": "Marijn Haverbeke is a programmer who works on open-source software for the web. His listed projects include CodeMirror, a code editor component for the web, ProseMirror, a rich-text editor, and Acorn, a JavaScript parsing library. He is also the author of Eloquent JavaScript, an online JavaScript textbook.",
+    "achievements": "Author of Eloquent JavaScript, an online JavaScript textbook\nProjects include CodeMirror, a code editor component for the web\nProjects include Acorn, a JavaScript parsing library",
+    "nationality": null,
+    "birthYear": null,
+    "deathYear": null
+  },
+  "orwell": {
+    "name": "George Orwell",
+    "biography": "George Orwell, born Eric Arthur Blair, was an English novelist, poet, essayist, journalist and critic. His works include Down and Out in Paris and London (1933), Homage to Catalonia (1938), Animal Farm (1945) and Nineteen Eighty-Four (1949). The Orwell Prize is named after him.",
+    "achievements": "Animal Farm (1945)\nNineteen Eighty-Four (1949)\nHomage to Catalonia (1938)",
+    "nationality": "English",
+    "birthYear": 1903,
+    "deathYear": 1950
+  },
+  "austen": {
+    "name": "Jane Austen",
+    "biography": "Jane Austen was an English novelist who lived from 1775 to 1817. Her novels include Sense and Sensibility (1811), Pride and Prejudice (1813), Mansfield Park (1814) and Emma (1815). Critics praise her social commentary, wit and irony, and she was the first English novelist to use free indirect speech extensively.",
+    "achievements": "Sense and Sensibility (1811) and Pride and Prejudice (1813)\nMansfield Park (1814) and Emma (1815)\nNorthanger Abbey and Persuasion, published posthumously in 1817",
+    "nationality": "English",
+    "birthYear": 1775,
+    "deathYear": 1817
+  },
+  "lee": {
+    "name": "Harper Lee",
+    "biography": "Harper Lee was an American novelist born in Monroeville, Alabama. Her novel To Kill a Mockingbird (1960) won the Pulitzer Prize for Fiction in 1961. Her earlier draft Go Set a Watchman was published in 2015.",
+    "achievements": "Pulitzer Prize for Fiction (1961) for To Kill a Mockingbird\nPresidential Medal of Freedom (2007)\nNational Medal of Arts (2010)",
+    "nationality": "American",
+    "birthYear": 1926,
+    "deathYear": 2016
+  },
+  "hawking": {
+    "name": "Stephen Hawking",
+    "biography": "Stephen Hawking was an English theoretical physicist born in Oxford. He worked on the large-scale structure of space-time with George Ellis (1973), and in 1974 predicted that black holes emit radiation, known as Hawking radiation. His popular book A Brief History of Time (1988) became a bestseller.",
+    "achievements": "Hawking radiation, theoretical prediction (1974)\nA Brief History of Time (1988), a popular science bestseller\nWolf Prize (1988)\nPresidential Medal of Freedom (2009)",
+    "nationality": "English",
+    "birthYear": 1942,
+    "deathYear": 2018
+  },
+  "sagan": {
+    "name": "Carl Sagan",
+    "biography": "Carl Sagan was an American scientist and writer known for popular science. His 1980 documentary series Cosmos: A Personal Voyage is among his best-known works, and his book The Dragons of Eden won the Pulitzer Prize for General Nonfiction in 1978. His other works include the novel Contact and The Demon-Haunted World.",
+    "achievements": "Pulitzer Prize for General Nonfiction (1978) for The Dragons of Eden\nCosmos: A Personal Voyage, documentary series (1980)\nCarl Sagan Award for Public Understanding of Science (1993)",
+    "nationality": "American",
+    "birthYear": 1934,
+    "deathYear": 1996
+  },
+  "harari": {
+    "name": "Yuval Noah Harari",
+    "biography": "Yuval Noah Harari, born in 1976, is an Israeli medievalist, military historian and public intellectual. He is known for Sapiens: A Brief History of Humankind (2011), Homo Deus (2016) and 21 Lessons for the 21st Century (2018). He received the Polonsky Prize for Creativity and Originality in 2009 and 2012.",
+    "achievements": "Sapiens: A Brief History of Humankind (2011)\nPolonsky Prize for Creativity and Originality (2009 and 2012)\nMoncado Award, Society for Military History (2011)",
+    "nationality": "Israeli",
+    "birthYear": 1976,
+    "deathYear": null
+  },
+  "kahneman": {
+    "name": "Daniel Kahneman",
+    "biography": "Daniel Kahneman was an Israeli-American psychologist known for his research with Amos Tversky on judgment and decision-making under uncertainty. He received the Nobel Memorial Prize in Economic Sciences in 2002. His book Thinking, Fast and Slow was published in 2011, and he died in 2024.",
+    "achievements": "Nobel Memorial Prize in Economic Sciences (2002)\nJudgment Under Uncertainty: Heuristics and Biases (1982, with Slovic and Tversky)\nThinking, Fast and Slow (2011)",
+    "nationality": "Israeli-American",
+    "birthYear": 1934,
+    "deathYear": 2024
+  },
+  "mahfouz": {
+    "name": "نجيب محفوظ",
+    "biography": "نجيب محفوظ كاتب وروائي مصري وُلد في القاهرة في 11 ديسمبر 1911، وتوفي في 30 أغسطس 2006. من أعماله الثلاثية (1956–1957) و«أولاد حارتنا» (1959) و«اللص والكلاب» (1961). فاز بجائزة نوبل في الأدب عام 1988، وكان أول أديب مصري وعربي ينالها.",
+    "achievements": "جائزة نوبل في الأدب (1988)، وهو أول أديب مصري وعربي يفوز بها\nالثلاثية (1956–1957)\nأولاد حارتنا (1959)",
+    "nationality": "مصري",
+    "birthYear": 1911,
+    "deathYear": 2006
+  },
+  "taha": {
+    "name": "طه حسين",
+    "biography": "طه حسين أديب وناقد مصري، وُلد في 14 نوفمبر 1889 وتوفي في 28 أكتوبر 1973. ألّف «في الشعر الجاهلي» (1926) و«مستقبل الثقافة في مصر» (1938)، وشغل عمادة كلية الآداب بجامعة القاهرة ومنصب وزير المعارف بين عامي 1950 و1952. ترأس مجمع اللغة العربية بالقاهرة بين عامي 1963 و1973.",
+    "achievements": "في الشعر الجاهلي (1926)\nمستقبل الثقافة في مصر (1938)\nرئيس مجمع اللغة العربية بالقاهرة (1963–1973)",
+    "nationality": "مصري",
+    "birthYear": 1889,
+    "deathYear": 1973
+  },
+  "kanafani": {
+    "name": "غسان كنفاني",
+    "biography": "غسان كنفاني روائي وقاص وصحفي فلسطيني، وُلد في عكا عام 1936، واغتيل في بيروت عام 1972. من أعماله «رجال في الشمس» (1963) و«عائد إلى حيفا» (1970). كان متحدثًا رسميًا باسم الجبهة الشعبية لتحرير فلسطين، وأسس مجلة «الهدف» وتولى تحريرها.",
+    "achievements": "رجال في الشمس (1963)\nعائد إلى حيفا (1970)\nمؤسس مجلة «الهدف» الناطقة باسم الجبهة الشعبية لتحرير فلسطين",
+    "nationality": "فلسطيني",
+    "birthYear": 1936,
+    "deathYear": 1972
+  },
+  "khaldun": {
+    "name": "ابن خلدون",
+    "biography": "ابن خلدون عربي وُلد في تونس عام 732هـ (1332م)، وتوفي في القاهرة عام 808هـ (1406م). ألّف «المقدمة»، وهي مقدمة لكتابه التاريخي «كتاب العبر»، وانتهى من كتابتها نحو عام 779هـ (1377م).",
+    "achievements": "المقدمة، وقد أُنجزت نحو عام 779هـ (1377م)\nكتاب العبر، الذي تُعد المقدمة مدخلًا له",
+    "nationality": "عربي",
+    "birthYear": 1332,
+    "deathYear": 1406
+  },
+  "aswany": {
+    "name": "علاء الأسواني",
+    "biography": "علاء الأسواني روائي مصري وُلد في القاهرة في 26 مايو 1957، وهو أيضًا طبيب أسنان وناشط سياسي. من أشهر رواياته «عمارة يعقوبيان» (2002)، ومن أعماله «شيكاغو» (2007) و«نادي السيارات» (2013). حصل على جائزة باشرحيل للرواية العربية عام 2005.",
+    "achievements": "عمارة يعقوبيان (2002)\nجائزة كافافي للتميز الأدبي (2005)\nجائزة باشرحيل للرواية العربية (2005)",
+    "nationality": "مصري",
+    "birthYear": 1957,
+    "deathYear": null
+  },
+  "darwish": {
+    "name": "محمود درويش",
+    "biography": "محمود درويش شاعر فلسطيني، وُلد في قرية البروة في 13 مارس 1941، وتوفي في الولايات المتحدة الأمريكية في 9 أغسطس 2008. من دواوينه «أوراق الزيتون» (1964) و«العصافير تموت في الجليل» (1969) و«جدارية» (2000). حصل على جائزة لوتس للأدب عام 1969 وجائزة الأمير كلاوس عام 2004.",
+    "achievements": "أوراق الزيتون (1964)\nجائزة لوتس للأدب (1969)\nجائزة الأمير كلاوس (2004)",
+    "nationality": "فلسطيني",
+    "birthYear": 1941,
+    "deathYear": 2008
+  },
+  "fowler": {
+    "name": "Martin Fowler",
+    "biography": "British software developer, author, and speaker on software design.",
+    "achievements": "Refactoring (1999)\nPatterns of Enterprise Application Architecture",
+    "nationality": "British",
+    "birthYear": 1963,
+    "deathYear": null
+  },
+  "knuth": {
+    "name": "Donald E. Knuth",
+    "biography": "American computer scientist, mathematician, and professor emeritus at Stanford.",
+    "achievements": "The Art of Computer Programming\nTuring Award (1974)\nTeX typesetting system",
+    "nationality": "American",
+    "birthYear": 1938,
+    "deathYear": null
+  },
+  "tolkien": {
+    "name": "J. R. R. Tolkien",
+    "biography": "English writer, poet, and philologist, author of The Lord of the Rings.",
+    "achievements": "The Lord of the Rings\nThe Hobbit (1937)",
+    "nationality": "English",
+    "birthYear": 1892,
+    "deathYear": 1973
+  },
+  "rowling": {
+    "name": "J. K. Rowling",
+    "biography": "British author and philanthropist, creator of Harry Potter.",
+    "achievements": "Harry Potter series (1997-2007)",
+    "nationality": "British",
+    "birthYear": 1965,
+    "deathYear": null
+  },
+  "coelho": {
+    "name": "Paulo Coelho",
+    "biography": "Brazilian lyricist and novelist, best known for The Alchemist.",
+    "achievements": "The Alchemist (1988)\nWorld's most translated living author (Guinness)",
+    "nationality": "Brazilian",
+    "birthYear": 1947,
+    "deathYear": null
+  },
+  "frankl": {
+    "name": "Viktor E. Frankl",
+    "biography": "Austrian neurologist, psychiatrist, and Holocaust survivor.",
+    "achievements": "Man's Search for Meaning (1946)\nFounder of logotherapy",
+    "nationality": "Austrian",
+    "birthYear": 1905,
+    "deathYear": 1997
+  },
+  "clear": {
+    "name": "James Clear",
+    "biography": "American writer focused on habits and decision making.",
+    "achievements": "Atomic Habits (2018)",
+    "nationality": "American",
+    "birthYear": 1986,
+    "deathYear": null
+  },
+  "covey": {
+    "name": "Stephen R. Covey",
+    "biography": "American educator and author of The 7 Habits.",
+    "achievements": "The 7 Habits of Highly Effective People (1989)",
+    "nationality": "American",
+    "birthYear": 1932,
+    "deathYear": 2012
+  },
+  "newport": {
+    "name": "Cal Newport",
+    "biography": "American computer science professor and productivity author.",
+    "achievements": "Deep Work (2016)\nDigital Minimalism (2019)",
+    "nationality": "American",
+    "birthYear": 1982,
+    "deathYear": null
+  },
+  "murakami": {
+    "name": "Haruki Murakami",
+    "biography": "Japanese writer known for surreal and melancholic fiction.",
+    "achievements": "Norwegian Wood (1987)\nKafka on the Shore (2002)",
+    "nationality": "Japanese",
+    "birthYear": 1949,
+    "deathYear": null
+  },
+  "christie": {
+    "name": "Agatha Christie",
+    "biography": "English writer known for detective novels.",
+    "achievements": "Murder on the Orient Express (1934)\nBest-selling fiction writer",
+    "nationality": "English",
+    "birthYear": 1890,
+    "deathYear": 1976
+  },
+  "doyle": {
+    "name": "Arthur Conan Doyle",
+    "biography": "British writer and physician, creator of Sherlock Holmes.",
+    "achievements": "Sherlock Holmes stories\nA Study in Scarlet (1887)",
+    "nationality": "British",
+    "birthYear": 1859,
+    "deathYear": 1930
+  },
+  "brown": {
+    "name": "Dan Brown",
+    "biography": "American author known for thriller novels.",
+    "achievements": "The Da Vinci Code (2003)\nAngels & Demons (2000)",
+    "nationality": "American",
+    "birthYear": 1964,
+    "deathYear": null
+  },
+  "hugo": {
+    "name": "Victor Hugo",
+    "biography": "French poet, novelist, and dramatist of the Romantic movement.",
+    "achievements": "Les Miserables (1862)\nThe Hunchback of Notre-Dame (1831)",
+    "nationality": "French",
+    "birthYear": 1802,
+    "deathYear": 1885
+  },
+  "dostoevsky": {
+    "name": "Fyodor Dostoevsky",
+    "biography": "Russian novelist and philosopher.",
+    "achievements": "Crime and Punishment (1866)\nThe Brothers Karamazov (1880)",
+    "nationality": "Russian",
+    "birthYear": 1821,
+    "deathYear": 1881
+  },
+  "camus": {
+    "name": "Albert Camus",
+    "biography": "French philosopher, author, and journalist.",
+    "achievements": "The Stranger (1942)\nNobel Prize in Literature (1957)",
+    "nationality": "French",
+    "birthYear": 1913,
+    "deathYear": 1960
+  },
+  "plato": {
+    "name": "Plato",
+    "biography": "Ancient Greek philosopher, founder of the Academy in Athens.",
+    "achievements": "The Republic\nFounder of Western political philosophy",
+    "nationality": "Greek",
+    "birthYear": null,
+    "deathYear": null
+  },
+  "seneca": {
+    "name": "Seneca",
+    "biography": "Roman Stoic philosopher, statesman, and dramatist.",
+    "achievements": "Letters from a Stoic\nOn the Shortness of Life",
+    "nationality": "Roman",
+    "birthYear": null,
+    "deathYear": 65
+  },
+  "gibran": {
+    "name": "Kahlil Gibran",
+    "biography": "Lebanese-American writer, poet, and visual artist.",
+    "achievements": "The Prophet (1923)\nOne of the best-selling poets of all time",
+    "nationality": "Lebanese-American",
+    "birthYear": 1883,
+    "deathYear": 1931
+  },
+  "saint_exupery": {
+    "name": "Antoine de Saint-Exupery",
+    "biography": "French writer, poet, and aviator.",
+    "achievements": "The Little Prince (1943)\nWind, Sand and Stars (1939)",
+    "nationality": "French",
+    "birthYear": 1900,
+    "deathYear": 1944
+  },
+  "dahl": {
+    "name": "Roald Dahl",
+    "biography": "British novelist and children's author.",
+    "achievements": "Charlie and the Chocolate Factory (1964)\nMatilda (1988)",
+    "nationality": "British",
+    "birthYear": 1916,
+    "deathYear": 1990
+  },
+  "grisham": {
+    "name": "John Grisham",
+    "biography": "American novelist known for legal thrillers.",
+    "achievements": "The Firm (1991)\nA Time to Kill (1989)",
+    "nationality": "American",
+    "birthYear": 1955,
+    "deathYear": null
+  },
+  "king": {
+    "name": "Stephen King",
+    "biography": "American author of horror, supernatural fiction, and suspense.",
+    "achievements": "The Shining (1977)\nIt (1986)",
+    "nationality": "American",
+    "birthYear": 1947,
+    "deathYear": null
+  },
+  "saramago": {
+    "name": "Jose Saramago",
+    "biography": "Portuguese writer and Nobel Prize laureate.",
+    "achievements": "Blindness (1995)\nNobel Prize in Literature (1998)",
+    "nationality": "Portuguese",
+    "birthYear": 1922,
+    "deathYear": 2010
+  },
+  "jung": {
+    "name": "Carl Jung",
+    "biography": "Swiss psychiatrist and psychoanalyst.",
+    "achievements": "Analytical psychology\nMan and His Symbols (1964)",
+    "nationality": "Swiss",
+    "birthYear": 1875,
+    "deathYear": 1961
+  },
+  "seuss": {
+    "name": "Dr. Seuss",
+    "biography": "American children's author and illustrator.",
+    "achievements": "The Cat in the Hat (1957)\nGreen Eggs and Ham (1960)",
+    "nationality": "American",
+    "birthYear": 1904,
+    "deathYear": 1991
+  },
+  "carle": {
+    "name": "Eric Carle",
+    "biography": "American children's author and illustrator.",
+    "achievements": "The Very Hungry Caterpillar (1969)",
+    "nationality": "American",
+    "birthYear": 1929,
+    "deathYear": 2021
+  },
+  "cervantes": {
+    "name": "Miguel de Cervantes",
+    "biography": "Spanish writer widely regarded as the greatest writer in the Spanish language.",
+    "achievements": "Don Quixote (1605)",
+    "nationality": "Spanish",
+    "birthYear": 1547,
+    "deathYear": 1616
+  },
+  "fitzgerald": {
+    "name": "F. Scott Fitzgerald",
+    "biography": "American novelist and short story writer of the Jazz Age.",
+    "achievements": "The Great Gatsby (1925)\nTender Is the Night (1934)",
+    "nationality": "American",
+    "birthYear": 1896,
+    "deathYear": 1940
+  },
+  "salinger": {
+    "name": "J. D. Salinger",
+    "biography": "American writer known for his novel The Catcher in the Rye.",
+    "achievements": "The Catcher in the Rye (1951)",
+    "nationality": "American",
+    "birthYear": 1919,
+    "deathYear": 2010
+  },
+  "huxley": {
+    "name": "Aldous Huxley",
+    "biography": "English writer and philosopher.",
+    "achievements": "Brave New World (1932)\nThe Doors of Perception (1954)",
+    "nationality": "English",
+    "birthYear": 1894,
+    "deathYear": 1963
+  },
+  "nietzsche": {
+    "name": "Friedrich Nietzsche",
+    "biography": "German philosopher, cultural critic, and philologist.",
+    "achievements": "Thus Spoke Zarathustra (1883)\nBeyond Good and Evil (1886)",
+    "nationality": "German",
+    "birthYear": 1844,
+    "deathYear": 1900
+  },
+  "sun_tzu": {
+    "name": "Sun Tzu",
+    "biography": "Ancient Chinese military strategist and philosopher.",
+    "achievements": "The Art of War",
+    "nationality": "Chinese",
+    "birthYear": null,
+    "deathYear": null
+  },
+  "whitman": {
+    "name": "Walt Whitman",
+    "biography": "American poet, essayist, and journalist.",
+    "achievements": "Leaves of Grass (1855)",
+    "nationality": "American",
+    "birthYear": 1819,
+    "deathYear": 1892
+  },
+  "evans": {
+    "name": "Eric Evans",
+    "biography": "American software designer who introduced domain-driven design.",
+    "achievements": "Domain-Driven Design (2003)",
+    "nationality": "American",
+    "birthYear": null,
+    "deathYear": null
+  },
+  "freeman": {
+    "name": "Eric Freeman",
+    "biography": "American computer scientist and co-author of the Head First series.",
+    "achievements": "Head First Design Patterns (2004)",
+    "nationality": "American",
+    "birthYear": null,
+    "deathYear": null
+  },
+  "robson": {
+    "name": "Elisabeth Robson",
+    "biography": "American software developer and co-author of the Head First series.",
+    "achievements": "Head First Design Patterns (2004)",
+    "nationality": "American",
+    "birthYear": null,
+    "deathYear": null
+  },
+  "vehent": {
+    "name": "Julien Vehent",
+    "biography": "Security engineer who led operations security at Mozilla.",
+    "achievements": "Securing DevOps (2018)",
+    "nationality": "French",
+    "birthYear": null,
+    "deathYear": null
+  },
+  "elliott": {
+    "name": "Eric Elliott",
+    "biography": "American JavaScript developer, author and teacher.",
+    "achievements": "Programming JavaScript Applications (2014)",
+    "nationality": "American",
+    "birthYear": null,
+    "deathYear": null
+  },
+  "kernighan": {
+    "name": "Brian W. Kernighan",
+    "biography": "Canadian computer scientist who worked on Unix at Bell Labs.",
+    "achievements": "The C Programming Language (1978, with Dennis Ritchie)",
+    "nationality": "Canadian",
+    "birthYear": 1942,
+    "deathYear": null
+  },
+  "ritchie": {
+    "name": "Dennis M. Ritchie",
+    "biography": "American computer scientist who created the C language and co-created Unix.",
+    "achievements": "Creator of the C programming language\nTuring Award (1983)",
+    "nationality": "American",
+    "birthYear": 1941,
+    "deathYear": 2011
+  },
+  "diamond": {
+    "name": "Jared Diamond",
+    "biography": "American geographer, historian and author.",
+    "achievements": "Guns, Germs, and Steel (1997)\nPulitzer Prize for General Nonfiction (1998)",
+    "nationality": "American",
+    "birthYear": 1937,
+    "deathYear": null
+  },
+  "fukuyama": {
+    "name": "Francis Fukuyama",
+    "biography": "American political scientist and author.",
+    "achievements": "The End of History and the Last Man (1992)\nThe Origins of Political Order (2011)",
+    "nationality": "American",
+    "birthYear": 1952,
+    "deathYear": null
+  },
+  "bryson": {
+    "name": "Bill Bryson",
+    "biography": "American-British author of books on travel, language and science.",
+    "achievements": "A Short History of Nearly Everything (2003)",
+    "nationality": "American-British",
+    "birthYear": 1951,
+    "deathYear": null
+  },
+  "cassius_dio": {
+    "name": "Cassius Dio",
+    "biography": "Roman senator and historian who wrote a history of Rome in Greek.",
+    "achievements": "Roman History",
+    "nationality": "Roman",
+    "birthYear": null,
+    "deathYear": null
+  },
+  "duhigg": {
+    "name": "Charles Duhigg",
+    "biography": "American journalist and author.",
+    "achievements": "The Power of Habit (2012)\nPulitzer Prize for Explanatory Reporting (2013)",
+    "nationality": "American",
+    "birthYear": 1974,
+    "deathYear": null
+  },
+  "csikszentmihalyi": {
+    "name": "Mihaly Csikszentmihalyi",
+    "biography": "Hungarian-American psychologist who described the state of flow.",
+    "achievements": "Flow: The Psychology of Optimal Experience (1990)",
+    "nationality": "Hungarian-American",
+    "birthYear": 1934,
+    "deathYear": 2021
+  },
+  "cialdini": {
+    "name": "Robert B. Cialdini",
+    "biography": "American psychologist known for his research on persuasion.",
+    "achievements": "Influence: The Psychology of Persuasion (1984)",
+    "nationality": "American",
+    "birthYear": 1945,
+    "deathYear": null
+  },
+  "goleman": {
+    "name": "Daniel Goleman",
+    "biography": "American psychologist and science journalist.",
+    "achievements": "Emotional Intelligence (1995)",
+    "nationality": "American",
+    "birthYear": 1946,
+    "deathYear": null
+  },
+  "collins": {
+    "name": "Jim Collins",
+    "biography": "American business researcher and author.",
+    "achievements": "Good to Great (2001)\nBuilt to Last (1994)",
+    "nationality": "American",
+    "birthYear": 1958,
+    "deathYear": null
+  },
+  "fried": {
+    "name": "Jason Fried",
+    "biography": "American entrepreneur, co-founder of 37signals.",
+    "achievements": "Rework (2010)",
+    "nationality": "American",
+    "birthYear": 1974,
+    "deathYear": null
+  },
+  "hansson": {
+    "name": "David Heinemeier Hansson",
+    "biography": "Danish programmer who created Ruby on Rails.",
+    "achievements": "Creator of Ruby on Rails\nRework (2010)",
+    "nationality": "Danish",
+    "birthYear": 1979,
+    "deathYear": null
+  },
+  "ries": {
+    "name": "Eric Ries",
+    "biography": "American entrepreneur and author.",
+    "achievements": "The Lean Startup (2011)",
+    "nationality": "American",
+    "birthYear": 1978,
+    "deathYear": null
+  },
+  "sinek": {
+    "name": "Simon Sinek",
+    "biography": "British-American author and speaker on leadership.",
+    "achievements": "Start with Why (2009)",
+    "nationality": "British-American",
+    "birthYear": 1973,
+    "deathYear": null
+  },
+  "thiel": {
+    "name": "Peter Thiel",
+    "biography": "American entrepreneur and investor, co-founder of PayPal.",
+    "achievements": "Co-founder of PayPal\nZero to One (2014)",
+    "nationality": "American",
+    "birthYear": 1967,
+    "deathYear": null
+  },
+  "masters": {
+    "name": "Blake Masters",
+    "biography": "American entrepreneur and co-author of Zero to One.",
+    "achievements": "Zero to One (2014)",
+    "nationality": "American",
+    "birthYear": 1986,
+    "deathYear": null
+  },
+  "horowitz": {
+    "name": "Ben Horowitz",
+    "biography": "American entrepreneur and venture capitalist.",
+    "achievements": "The Hard Thing About Hard Things (2014)",
+    "nationality": "American",
+    "birthYear": 1966,
+    "deathYear": null
+  },
+  "olsen": {
+    "name": "Dan Olsen",
+    "biography": "Product management consultant and author.",
+    "achievements": "The Lean Product Playbook (2015)",
+    "nationality": null,
+    "birthYear": null,
+    "deathYear": null
+  },
+  "greene": {
+    "name": "Robert Greene",
+    "biography": "American author of books on strategy and power.",
+    "achievements": "The 48 Laws of Power (1998)",
+    "nationality": "American",
+    "birthYear": 1959,
+    "deathYear": null
+  },
+  "manson": {
+    "name": "Mark Manson",
+    "biography": "American author and blogger.",
+    "achievements": "The Subtle Art of Not Giving a F*ck (2016)",
+    "nationality": "American",
+    "birthYear": 1984,
+    "deathYear": null
+  },
+  "carnegie": {
+    "name": "Dale Carnegie",
+    "biography": "American writer and lecturer on self-improvement.",
+    "achievements": "How to Win Friends and Influence People (1936)",
+    "nationality": "American",
+    "birthYear": 1888,
+    "deathYear": 1955
+  },
+  "peck": {
+    "name": "M. Scott Peck",
+    "biography": "American psychiatrist and author.",
+    "achievements": "The Road Less Traveled (1978)",
+    "nationality": "American",
+    "birthYear": 1936,
+    "deathYear": 2005
+  },
+  "aurelius": {
+    "name": "Marcus Aurelius",
+    "biography": "Roman emperor and Stoic philosopher.",
+    "achievements": "Meditations",
+    "nationality": "Roman",
+    "birthYear": 121,
+    "deathYear": 180
+  },
+  "herbert": {
+    "name": "Frank Herbert",
+    "biography": "American science fiction author.",
+    "achievements": "Dune (1965)\nHugo and Nebula Awards for Dune",
+    "nationality": "American",
+    "birthYear": 1920,
+    "deathYear": 1986
+  },
+  "mlodinow": {
+    "name": "Leonard Mlodinow",
+    "biography": "American physicist and author.",
+    "achievements": "The Grand Design (2010, with Stephen Hawking)",
+    "nationality": "American",
+    "birthYear": 1954,
+    "deathYear": null
+  }
+}

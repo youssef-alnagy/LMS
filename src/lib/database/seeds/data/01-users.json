@@ -1,0 +1,155 @@
+[
+  {
+    "fullName": "Layla Hassan",
+    "email": "librarian@library.local",
+    "password": "Librarian123",
+    "role": "LIBRARIAN",
+    "status": "ACTIVE",
+    "language": "en",
+    "phone": null
+  },
+  {
+    "fullName": "Omar Khalil",
+    "email": "member1@library.local",
+    "password": "Member123",
+    "role": "MEMBER",
+    "status": "ACTIVE",
+    "language": "ar",
+    "phone": null
+  },
+  {
+    "fullName": "Sara Mansour",
+    "email": "member2@library.local",
+    "password": "Member123",
+    "role": "MEMBER",
+    "status": "ACTIVE",
+    "language": "en",
+    "phone": null
+  },
+  {
+    "fullName": "Youssef Adel",
+    "email": "pending@library.local",
+    "password": "Member123",
+    "role": "MEMBER",
+    "status": "PENDING",
+    "language": "ar",
+    "phone": null
+  },
+  {
+    "fullName": "Mona El-Sayed",
+    "email": "mona.elsayed@library.local",
+    "password": "Librarian123",
+    "role": "LIBRARIAN",
+    "status": "ACTIVE",
+    "language": "ar",
+    "phone": "+20 101 555 0102"
+  },
+  {
+    "fullName": "Karim Nabil",
+    "email": "karim.nabil@library.local",
+    "password": "Librarian123",
+    "role": "LIBRARIAN",
+    "status": "ACTIVE",
+    "language": "en",
+    "phone": "+20 102 555 0103"
+  },
+  {
+    "fullName": "Ahmed Farouk",
+    "email": "ahmed.farouk@library.local",
+    "password": "Member123",
+    "role": "MEMBER",
+    "status": "ACTIVE",
+    "language": "ar",
+    "phone": "+20 111 555 0203"
+  },
+  {
+    "fullName": "Nour Ibrahim",
+    "email": "nour.ibrahim@library.local",
+    "password": "Member123",
+    "role": "MEMBER",
+    "status": "ACTIVE",
+    "language": "en",
+    "phone": "+20 111 555 0204"
+  },
+  {
+    "fullName": "Hana Youssef",
+    "email": "hana.youssef@library.local",
+    "password": "Member123",
+    "role": "MEMBER",
+    "status": "ACTIVE",
+    "language": "ar",
+    "phone": "+20 111 555 0205"
+  },
+  {
+    "fullName": "Youssef Adel",
+    "email": "youssef.adel@library.local",
+    "password": "Member123",
+    "role": "MEMBER",
+    "status": "ACTIVE",
+    "language": "en",
+    "phone": "+20 111 555 0206"
+  },
+  {
+    "fullName": "Mariam Mostafa",
+    "email": "mariam.mostafa@library.local",
+    "password": "Member123",
+    "role": "MEMBER",
+    "status": "ACTIVE",
+    "language": "ar",
+    "phone": "+20 111 555 0207"
+  },
+  {
+    "fullName": "Hassan Tarek",
+    "email": "hassan.tarek@library.local",
+    "password": "Member123",
+    "role": "MEMBER",
+    "status": "ACTIVE",
+    "language": "en",
+    "phone": "+20 111 555 0208"
+  },
+  {
+    "fullName": "Dina Samir",
+    "email": "dina.samir@library.local",
+    "password": "Member123",
+    "role": "MEMBER",
+    "status": "ACTIVE",
+    "language": "ar",
+    "phone": "+20 111 555 0209"
+  },
+  {
+    "fullName": "Mostafa Ali",
+    "email": "mostafa.ali@library.local",
+    "password": "Member123",
+    "role": "MEMBER",
+    "status": "ACTIVE",
+    "language": "en",
+    "phone": "+20 111 555 0210"
+  },
+  {
+    "fullName": "Farida Mahmoud",
+    "email": "farida.mahmoud@library.local",
+    "password": "Member123",
+    "role": "MEMBER",
+    "status": "PENDING",
+    "language": "en",
+    "phone": "+20 120 555 0302"
+  },
+  {
+    "fullName": "Tamer Hosny",
+    "email": "tamer.hosny@library.local",
+    "password": "Member123",
+    "role": "MEMBER",
+    "status": "SUSPENDED",
+    "language": "ar",
+    "phone": "+20 122 555 0401"
+  },
+  {
+    "fullName": "Rania Fathy",
+    "email": "rania.fathy@library.local",
+    "password": "Member123",
+    "role": "MEMBER",
+    "status": "DEACTIVATED",
+    "language": "en",
+    "phone": null
+  }
+]

@@ -1,0 +1,78 @@
+[
+  {
+    "key": "R01",
+    "isbn": "9781400079278",
+    "member": "ahmed.farouk@library.local",
+    "reservedDaysAgo": 3,
+    "status": "PENDING"
+  },
+  {
+    "key": "R02",
+    "isbn": "9781400079278",
+    "member": "mostafa.ali@library.local",
+    "reservedDaysAgo": 2,
+    "status": "PENDING"
+  },
+  {
+    "key": "R03",
+    "isbn": "9780451524935",
+    "member": "ahmed.farouk@library.local",
+    "reservedDaysAgo": 5,
+    "status": "READY",
+    "heldDaysAgo": 1
+  },
+  {
+    "key": "R04",
+    "isbn": "9780439708180",
+    "member": "nour.ibrahim@library.local",
+    "reservedDaysAgo": 4,
+    "status": "READY",
+    "heldDaysAgo": 0
+  },
+  {
+    "key": "R05",
+    "isbn": "9780061122415",
+    "member": "member2@library.local",
+    "reservedDaysAgo": 58,
+    "status": "FULFILLED",
+    "loanKey": "L02"
+  },
+  {
+    "key": "R06",
+    "isbn": "9780132350884",
+    "member": "ahmed.farouk@library.local",
+    "reservedDaysAgo": 52,
+    "status": "FULFILLED",
+    "loanKey": "L03"
+  },
+  {
+    "key": "R07",
+    "isbn": "9780553380163",
+    "member": "youssef.adel@library.local",
+    "reservedDaysAgo": 20,
+    "status": "CANCELLED"
+  },
+  {
+    "key": "R08",
+    "isbn": "9780307474278",
+    "member": "mariam.mostafa@library.local",
+    "reservedDaysAgo": 15,
+    "status": "CANCELLED"
+  },
+  {
+    "key": "R09",
+    "isbn": "9780141439518",
+    "member": "mostafa.ali@library.local",
+    "reservedDaysAgo": 30,
+    "status": "EXPIRED",
+    "heldDaysAgo": 28
+  },
+  {
+    "key": "R10",
+    "isbn": "9780399226908",
+    "member": "member2@library.local",
+    "reservedDaysAgo": 25,
+    "status": "EXPIRED",
+    "heldDaysAgo": 23
+  }
+]
