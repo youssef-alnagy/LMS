@@ -10,10 +10,12 @@
  *   member1@library.local     Member123      MEMBER, ACTIVE
  *   member2@library.local     Member123      MEMBER, ACTIVE
  *   pending@library.local     Member123      MEMBER, PENDING (awaiting approval, UC-09)
+ * More staff and members (Librarian123 / Member123) are listed in seed-demo-data.ts.
  *
  * ISBNs are the editions' published ISBN-13s (two Arabic titles keep placeholders, see the note
- * above BOOKS); covers in `public/covers/<isbn>.jpg` match their ISBNs.
- * No loans, reservations or fines are seeded: create them in the app during a demonstration.
+ * above BOOKS); covers in `public/covers/<isbn>.jpg` match their ISBNs. The extra users,
+ * categories, authors and books in seed-demo-data.ts are seeded after these lists.
+ * Loans, reservations and fines come from seed-circulation.ts, which run-seed.ts calls after this.
  */
 import type { DataSource } from "typeorm";
 import { Language, UserRole, UserStatus } from "@/enums";
@@ -24,6 +26,7 @@ import { booksService } from "@/features/books/server/books.service";
 import { Category } from "@/features/categories/server/category.entity";
 import { User } from "@/features/users/server/user.entity";
 import { hashPassword } from "@/lib/auth/password";
+import { EXTRA_AUTHORS, EXTRA_BOOKS, EXTRA_CATEGORIES, EXTRA_USERS } from "./seed-demo-data";
 
 const CATEGORIES = [
   {
@@ -560,7 +563,7 @@ export async function seedDemo(dataSource: DataSource): Promise<void> {
   const created = { users: 0, categories: 0, authors: 0, books: 0, refreshed: 0 };
 
   const users = dataSource.getRepository(User);
-  for (const u of USERS) {
+  for (const u of [...USERS, ...EXTRA_USERS]) {
     if (await users.existsBy({ email: u.email })) continue;
     await users.insert({
       fullName: u.fullName,
@@ -569,13 +572,15 @@ export async function seedDemo(dataSource: DataSource): Promise<void> {
       role: u.role,
       status: u.status,
       preferredLanguage: u.language,
+      phone: "phone" in u ? u.phone : null,
     });
     created.users++;
   }
 
   const categoryRepo = dataSource.getRepository(Category);
   const categoryIds: number[] = [];
-  for (const c of CATEGORIES) {
+  const categoryIdsByName = new Map<string, number>();
+  for (const c of [...CATEGORIES, ...EXTRA_CATEGORIES]) {
     // Earlier demo seeds stored mixed "English (Arabic)" names; rename those rows once (idempotent).
     const legacy = LEGACY_CATEGORY_NAMES[c.name];
     if (legacy && !(await categoryRepo.existsBy({ name: c.name }))) {
@@ -589,10 +594,11 @@ export async function seedDemo(dataSource: DataSource): Promise<void> {
       created.categories++;
     }
     categoryIds.push(row.id);
+    categoryIdsByName.set(c.name, row.id);
   }
 
   const authorRepo = dataSource.getRepository(Author);
-  const authorIds = new Map<AuthorKey, number>();
+  const authorIds = new Map<string, number>();
   for (const [key, a] of Object.entries(AUTHORS) as [AuthorKey, (typeof AUTHORS)[AuthorKey]][]) {
     const profile = {
       biography: a.biography,
@@ -609,6 +615,18 @@ export async function seedDemo(dataSource: DataSource): Promise<void> {
       // Refresh the profile fields only (idempotent); the name is the match key.
       await authorRepo.update({ id: row.id }, profile);
       created.refreshed++;
+    }
+    authorIds.set(key, row.id);
+  }
+  for (const [key, a] of Object.entries(EXTRA_AUTHORS)) {
+    if (key in AUTHORS) {
+      throw new Error(`Extra demo author key "${key}" is already used in AUTHORS`);
+    }
+    // Extra authors are created once and never updated, so edits made in the app are kept.
+    let row = await authorRepo.findOneBy({ name: a.name });
+    if (!row) {
+      row = await authorRepo.save(authorRepo.create(a));
+      created.authors++;
     }
     authorIds.set(key, row.id);
   }
@@ -648,6 +666,35 @@ export async function seedDemo(dataSource: DataSource): Promise<void> {
       language: b.language,
       description: b.description,
       coverUrl: b.coverUrl ?? null,
+      totalCopies: b.copies,
+    });
+    created.books++;
+  }
+
+  for (const b of EXTRA_BOOKS) {
+    if (!isValidIsbn(b.isbn)) {
+      throw new Error(`Demo book "${b.title}" has an invalid ISBN ${b.isbn}`);
+    }
+    // Extra books are created once and never updated (copies, covers and texts stay as edited).
+    if (await bookRepo.existsBy({ isbn: b.isbn })) continue;
+    const categoryId = categoryIdsByName.get(b.category);
+    if (categoryId === undefined) {
+      throw new Error(`Demo book "${b.title}" has unknown category ${b.category}`);
+    }
+    await booksService.createBook({
+      title: b.title,
+      isbn: b.isbn,
+      authorIds: b.authors.map((key) => {
+        const id = authorIds.get(key);
+        if (id === undefined) throw new Error(`Demo book "${b.title}" has unknown author ${key}`);
+        return id;
+      }),
+      categoryId,
+      publisher: b.publisher,
+      publicationYear: b.year,
+      language: b.language,
+      description: b.description,
+      coverUrl: b.coverUrl,
       totalCopies: b.copies,
     });
     created.books++;

@@ -1,7 +1,8 @@
-﻿/**
+/**
  * Idempotent seed (ARCHITECTURE §7).
- *   npm run db:seed              -> default policies + admin + comprehensive demo data (all modules)
- *   npm run db:seed -- --demo    -> same as above (flag kept for backward compatibility)
+ *   npm run db:seed              → default policies + the first Admin (SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD)
+ *   npm run db:seed -- --demo    → also demo staff, members, catalogue (seed-demo) and
+ *                                  circulation data (seed-circulation, only into a database with no loans)
  */
 import "reflect-metadata";
 import { env } from "@/lib/config/env";
@@ -12,11 +13,12 @@ async function main() {
   const demo = process.argv.includes("--demo");
   const dataSource = await getDataSource();
   await seedBase(dataSource, env.seed);
-
-  // Always seed comprehensive realistic data (idempotent). The --demo flag is kept for compatibility.
-  const { seedComprehensive } = await import("./seed-comprehensive");
-  await seedComprehensive(dataSource);
-
+  if (demo) {
+    const { seedDemo } = await import("./seed-demo");
+    await seedDemo(dataSource);
+    const { seedCirculation } = await import("./seed-circulation");
+    await seedCirculation(dataSource);
+  }
   console.log(`Seed complete${demo ? " (with demo data)" : ""}.`);
 }
 
