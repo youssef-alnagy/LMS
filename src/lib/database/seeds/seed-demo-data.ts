@@ -1,16 +1,34 @@
 /**
- * Additional demo users, categories, authors and books for `npm run db:seed -- --demo`. seed-demo.ts
- * seeds them after its own lists with the same idempotent rules (match by email, name and ISBN).
- * Book `authors` are keys of this file's EXTRA_AUTHORS or of the AUTHORS in seed-demo.ts, so a book
- * by an author already seeded there (e.g. "mahfouz") reuses that author instead of creating a twin.
+ * Demo data for `npm run db:seed -- --demo`. The rows live in ./data, one JSON file per table,
+ * numbered in the order they are seeded, so nothing is written before the rows it refers to:
  *
- * ISBN checksums are valid but these editions were not checked against a catalogue, unlike the
- * books in seed-demo.ts. Covers come from Open Library by ISBN (allowed in next.config).
+ *   01-users         staff and members (seed-demo.ts)
+ *   02-categories    (seed-demo.ts)
+ *   03-authors       keyed by a short id that books refer to (seed-demo.ts)
+ *   04-books         `authors` are author ids, `category` a category name, `copies` the total copies
+ *                    (seed-demo.ts)
+ *   05-loans         by ISBN and email, dated in days before the library's today (seed-circulation.ts)
+ *   06-fines         one per late return, by loan key; amount and reason come from the fine rules
+ *   07-reservations  by ISBN and email; a FULFILLED one names the loan it became
+ *
+ * Notifications, audit entries and each book's available copies are not stored here: seed-circulation.ts
+ * derives them from the rows above, so they always agree with them.
+ *
+ * `validateDemoData` checks the files against each other before anything is written, and
+ * seed-circulation.ts then checks the circulation rows against the library policy.
  */
-import { Language, UserRole, UserStatus } from "@/enums";
-import type { BookLanguage } from "@/constants/book-languages";
+import { BOOK_LANGUAGES, type BookLanguage } from "@/constants/book-languages";
+import { FineStatus, Language, ReservationStatus, UserRole, UserStatus } from "@/enums";
+import { isValidIsbn } from "@/features/books/isbn";
+import usersJson from "./data/01-users.json";
+import categoriesJson from "./data/02-categories.json";
+import authorsJson from "./data/03-authors.json";
+import booksJson from "./data/04-books.json";
+import loansJson from "./data/05-loans.json";
+import finesJson from "./data/06-fines.json";
+import reservationsJson from "./data/07-reservations.json";
 
-export interface ExtraDemoUser {
+export interface DemoUser {
   fullName: string;
   email: string;
   password: string;
@@ -20,7 +38,12 @@ export interface ExtraDemoUser {
   phone: string | null;
 }
 
-export interface ExtraDemoAuthor {
+export interface DemoCategory {
+  name: string;
+  description: string;
+}
+
+export interface DemoAuthor {
   name: string;
   biography: string | null;
   achievements: string | null;
@@ -29,1775 +52,247 @@ export interface ExtraDemoAuthor {
   deathYear: number | null;
 }
 
-export interface ExtraDemoBook {
+export type AuthorKey = keyof typeof authorsJson;
+
+export interface DemoBook {
   isbn: string;
   title: string;
-  /** Keys of EXTRA_AUTHORS or of AUTHORS in seed-demo.ts. */
-  authors: string[];
-  /** Category name (seed-demo CATEGORIES). */
+  authors: AuthorKey[];
   category: string;
   language: BookLanguage;
   year: number;
   publisher: string;
   copies: number;
   description: string;
-  coverUrl: string | null;
+  coverUrl?: string | null;
+  /** The ISBN an earlier demo seed used for this book; the row is found by it and corrected. */
+  previousIsbn?: string;
 }
 
-/** Demo password for every account below: Librarian123 for staff, Member123 for members. */
-export const EXTRA_USERS: ExtraDemoUser[] = [
-  {
-    fullName: "Mona El-Sayed",
-    email: "mona.elsayed@library.local",
-    password: "Librarian123",
-    role: UserRole.LIBRARIAN,
-    status: UserStatus.ACTIVE,
-    language: Language.AR,
-    phone: "+20 101 555 0102",
-  },
-  {
-    fullName: "Karim Nabil",
-    email: "karim.nabil@library.local",
-    password: "Librarian123",
-    role: UserRole.LIBRARIAN,
-    status: UserStatus.ACTIVE,
-    language: Language.EN,
-    phone: "+20 102 555 0103",
-  },
-  {
-    fullName: "Ahmed Farouk",
-    email: "ahmed.farouk@library.local",
-    password: "Member123",
-    role: UserRole.MEMBER,
-    status: UserStatus.ACTIVE,
-    language: Language.AR,
-    phone: "+20 111 555 0203",
-  },
-  {
-    fullName: "Nour Ibrahim",
-    email: "nour.ibrahim@library.local",
-    password: "Member123",
-    role: UserRole.MEMBER,
-    status: UserStatus.ACTIVE,
-    language: Language.EN,
-    phone: "+20 111 555 0204",
-  },
-  {
-    fullName: "Hana Youssef",
-    email: "hana.youssef@library.local",
-    password: "Member123",
-    role: UserRole.MEMBER,
-    status: UserStatus.ACTIVE,
-    language: Language.AR,
-    phone: "+20 111 555 0205",
-  },
-  {
-    fullName: "Youssef Adel",
-    email: "youssef.adel@library.local",
-    password: "Member123",
-    role: UserRole.MEMBER,
-    status: UserStatus.ACTIVE,
-    language: Language.EN,
-    phone: "+20 111 555 0206",
-  },
-  {
-    fullName: "Mariam Mostafa",
-    email: "mariam.mostafa@library.local",
-    password: "Member123",
-    role: UserRole.MEMBER,
-    status: UserStatus.ACTIVE,
-    language: Language.AR,
-    phone: "+20 111 555 0207",
-  },
-  {
-    fullName: "Hassan Tarek",
-    email: "hassan.tarek@library.local",
-    password: "Member123",
-    role: UserRole.MEMBER,
-    status: UserStatus.ACTIVE,
-    language: Language.EN,
-    phone: "+20 111 555 0208",
-  },
-  {
-    fullName: "Dina Samir",
-    email: "dina.samir@library.local",
-    password: "Member123",
-    role: UserRole.MEMBER,
-    status: UserStatus.ACTIVE,
-    language: Language.AR,
-    phone: "+20 111 555 0209",
-  },
-  {
-    fullName: "Mostafa Ali",
-    email: "mostafa.ali@library.local",
-    password: "Member123",
-    role: UserRole.MEMBER,
-    status: UserStatus.ACTIVE,
-    language: Language.EN,
-    phone: "+20 111 555 0210",
-  },
-  {
-    fullName: "Farida Mahmoud",
-    email: "farida.mahmoud@library.local",
-    password: "Member123",
-    role: UserRole.MEMBER,
-    status: UserStatus.PENDING,
-    language: Language.EN,
-    phone: "+20 120 555 0302",
-  },
-  {
-    fullName: "Tamer Hosny",
-    email: "tamer.hosny@library.local",
-    password: "Member123",
-    role: UserRole.MEMBER,
-    status: UserStatus.SUSPENDED,
-    language: Language.AR,
-    phone: "+20 122 555 0401",
-  },
-  {
-    fullName: "Rania Fathy",
-    email: "rania.fathy@library.local",
-    password: "Member123",
-    role: UserRole.MEMBER,
-    status: UserStatus.DEACTIVATED,
-    language: Language.EN,
-    phone: null,
-  },
-];
+export interface DemoLoan {
+  key: string;
+  isbn: string;
+  member: string;
+  issuedBy: string;
+  issuedDaysAgo: number;
+  renewals?: number;
+  /** Left out for a loan that is still out (ACTIVE, or OVERDUE once past its due date). */
+  returnedDaysAgo?: number;
+}
 
-export const EXTRA_CATEGORIES = [
-  { name: "Business", description: "Management, entrepreneurship, and economics." },
-  { name: "Self-Development", description: "Personal growth, habits, and productivity." },
-  { name: "Philosophy", description: "Philosophical thought, ethics, and logic." },
-  { name: "Children", description: "Books for young readers and early learners." },
-] as const;
+/** How a late return's fine was settled; a fine is paid or waived the day after the return. */
+export interface DemoFine {
+  loan: string;
+  status: FineStatus;
+  /** PAID only: the staff member who took the payment. */
+  collectedBy?: string;
+  /** WAIVED only. */
+  reason?: string;
+}
 
-export const EXTRA_AUTHORS: Record<string, ExtraDemoAuthor> = {
-  fowler: {
-    name: "Martin Fowler",
-    biography: "British software developer, author, and speaker on software design.",
-    achievements: "Refactoring (1999)\nPatterns of Enterprise Application Architecture",
-    nationality: "British",
-    birthYear: 1963,
-    deathYear: null,
-  },
-  knuth: {
-    name: "Donald E. Knuth",
-    biography: "American computer scientist, mathematician, and professor emeritus at Stanford.",
-    achievements: "The Art of Computer Programming\nTuring Award (1974)\nTeX typesetting system",
-    nationality: "American",
-    birthYear: 1938,
-    deathYear: null,
-  },
-  tolkien: {
-    name: "J. R. R. Tolkien",
-    biography: "English writer, poet, and philologist, author of The Lord of the Rings.",
-    achievements: "The Lord of the Rings\nThe Hobbit (1937)",
-    nationality: "English",
-    birthYear: 1892,
-    deathYear: 1973,
-  },
-  rowling: {
-    name: "J. K. Rowling",
-    biography: "British author and philanthropist, creator of Harry Potter.",
-    achievements: "Harry Potter series (1997-2007)",
-    nationality: "British",
-    birthYear: 1965,
-    deathYear: null,
-  },
-  coelho: {
-    name: "Paulo Coelho",
-    biography: "Brazilian lyricist and novelist, best known for The Alchemist.",
-    achievements: "The Alchemist (1988)\nWorld's most translated living author (Guinness)",
-    nationality: "Brazilian",
-    birthYear: 1947,
-    deathYear: null,
-  },
-  frankl: {
-    name: "Viktor E. Frankl",
-    biography: "Austrian neurologist, psychiatrist, and Holocaust survivor.",
-    achievements: "Man's Search for Meaning (1946)\nFounder of logotherapy",
-    nationality: "Austrian",
-    birthYear: 1905,
-    deathYear: 1997,
-  },
-  clear: {
-    name: "James Clear",
-    biography: "American writer focused on habits and decision making.",
-    achievements: "Atomic Habits (2018)",
-    nationality: "American",
-    birthYear: 1986,
-    deathYear: null,
-  },
-  covey: {
-    name: "Stephen R. Covey",
-    biography: "American educator and author of The 7 Habits.",
-    achievements: "The 7 Habits of Highly Effective People (1989)",
-    nationality: "American",
-    birthYear: 1932,
-    deathYear: 2012,
-  },
-  newport: {
-    name: "Cal Newport",
-    biography: "American computer science professor and productivity author.",
-    achievements: "Deep Work (2016)\nDigital Minimalism (2019)",
-    nationality: "American",
-    birthYear: 1982,
-    deathYear: null,
-  },
-  murakami: {
-    name: "Haruki Murakami",
-    biography: "Japanese writer known for surreal and melancholic fiction.",
-    achievements: "Norwegian Wood (1987)\nKafka on the Shore (2002)",
-    nationality: "Japanese",
-    birthYear: 1949,
-    deathYear: null,
-  },
-  christie: {
-    name: "Agatha Christie",
-    biography: "English writer known for detective novels.",
-    achievements: "Murder on the Orient Express (1934)\nBest-selling fiction writer",
-    nationality: "English",
-    birthYear: 1890,
-    deathYear: 1976,
-  },
-  doyle: {
-    name: "Arthur Conan Doyle",
-    biography: "British writer and physician, creator of Sherlock Holmes.",
-    achievements: "Sherlock Holmes stories\nA Study in Scarlet (1887)",
-    nationality: "British",
-    birthYear: 1859,
-    deathYear: 1930,
-  },
-  brown: {
-    name: "Dan Brown",
-    biography: "American author known for thriller novels.",
-    achievements: "The Da Vinci Code (2003)\nAngels & Demons (2000)",
-    nationality: "American",
-    birthYear: 1964,
-    deathYear: null,
-  },
-  hugo: {
-    name: "Victor Hugo",
-    biography: "French poet, novelist, and dramatist of the Romantic movement.",
-    achievements: "Les Miserables (1862)\nThe Hunchback of Notre-Dame (1831)",
-    nationality: "French",
-    birthYear: 1802,
-    deathYear: 1885,
-  },
-  dostoevsky: {
-    name: "Fyodor Dostoevsky",
-    biography: "Russian novelist and philosopher.",
-    achievements: "Crime and Punishment (1866)\nThe Brothers Karamazov (1880)",
-    nationality: "Russian",
-    birthYear: 1821,
-    deathYear: 1881,
-  },
-  camus: {
-    name: "Albert Camus",
-    biography: "French philosopher, author, and journalist.",
-    achievements: "The Stranger (1942)\nNobel Prize in Literature (1957)",
-    nationality: "French",
-    birthYear: 1913,
-    deathYear: 1960,
-  },
-  plato: {
-    name: "Plato",
-    biography: "Ancient Greek philosopher, founder of the Academy in Athens.",
-    achievements: "The Republic\nFounder of Western political philosophy",
-    nationality: "Greek",
-    birthYear: null,
-    deathYear: null,
-  },
-  seneca: {
-    name: "Seneca",
-    biography: "Roman Stoic philosopher, statesman, and dramatist.",
-    achievements: "Letters from a Stoic\nOn the Shortness of Life",
-    nationality: "Roman",
-    birthYear: null,
-    deathYear: 65,
-  },
-  gibran: {
-    name: "Kahlil Gibran",
-    biography: "Lebanese-American writer, poet, and visual artist.",
-    achievements: "The Prophet (1923)\nOne of the best-selling poets of all time",
-    nationality: "Lebanese-American",
-    birthYear: 1883,
-    deathYear: 1931,
-  },
-  saint_exupery: {
-    name: "Antoine de Saint-Exupery",
-    biography: "French writer, poet, and aviator.",
-    achievements: "The Little Prince (1943)\nWind, Sand and Stars (1939)",
-    nationality: "French",
-    birthYear: 1900,
-    deathYear: 1944,
-  },
-  dahl: {
-    name: "Roald Dahl",
-    biography: "British novelist and children's author.",
-    achievements: "Charlie and the Chocolate Factory (1964)\nMatilda (1988)",
-    nationality: "British",
-    birthYear: 1916,
-    deathYear: 1990,
-  },
-  grisham: {
-    name: "John Grisham",
-    biography: "American novelist known for legal thrillers.",
-    achievements: "The Firm (1991)\nA Time to Kill (1989)",
-    nationality: "American",
-    birthYear: 1955,
-    deathYear: null,
-  },
-  king: {
-    name: "Stephen King",
-    biography: "American author of horror, supernatural fiction, and suspense.",
-    achievements: "The Shining (1977)\nIt (1986)",
-    nationality: "American",
-    birthYear: 1947,
-    deathYear: null,
-  },
-  saramago: {
-    name: "Jose Saramago",
-    biography: "Portuguese writer and Nobel Prize laureate.",
-    achievements: "Blindness (1995)\nNobel Prize in Literature (1998)",
-    nationality: "Portuguese",
-    birthYear: 1922,
-    deathYear: 2010,
-  },
-  jung: {
-    name: "Carl Jung",
-    biography: "Swiss psychiatrist and psychoanalyst.",
-    achievements: "Analytical psychology\nMan and His Symbols (1964)",
-    nationality: "Swiss",
-    birthYear: 1875,
-    deathYear: 1961,
-  },
-  seuss: {
-    name: "Dr. Seuss",
-    biography: "American children's author and illustrator.",
-    achievements: "The Cat in the Hat (1957)\nGreen Eggs and Ham (1960)",
-    nationality: "American",
-    birthYear: 1904,
-    deathYear: 1991,
-  },
-  carle: {
-    name: "Eric Carle",
-    biography: "American children's author and illustrator.",
-    achievements: "The Very Hungry Caterpillar (1969)",
-    nationality: "American",
-    birthYear: 1929,
-    deathYear: 2021,
-  },
-  cervantes: {
-    name: "Miguel de Cervantes",
-    biography: "Spanish writer widely regarded as the greatest writer in the Spanish language.",
-    achievements: "Don Quixote (1605)",
-    nationality: "Spanish",
-    birthYear: 1547,
-    deathYear: 1616,
-  },
-  fitzgerald: {
-    name: "F. Scott Fitzgerald",
-    biography: "American novelist and short story writer of the Jazz Age.",
-    achievements: "The Great Gatsby (1925)\nTender Is the Night (1934)",
-    nationality: "American",
-    birthYear: 1896,
-    deathYear: 1940,
-  },
-  salinger: {
-    name: "J. D. Salinger",
-    biography: "American writer known for his novel The Catcher in the Rye.",
-    achievements: "The Catcher in the Rye (1951)",
-    nationality: "American",
-    birthYear: 1919,
-    deathYear: 2010,
-  },
-  huxley: {
-    name: "Aldous Huxley",
-    biography: "English writer and philosopher.",
-    achievements: "Brave New World (1932)\nThe Doors of Perception (1954)",
-    nationality: "English",
-    birthYear: 1894,
-    deathYear: 1963,
-  },
-  nietzsche: {
-    name: "Friedrich Nietzsche",
-    biography: "German philosopher, cultural critic, and philologist.",
-    achievements: "Thus Spoke Zarathustra (1883)\nBeyond Good and Evil (1886)",
-    nationality: "German",
-    birthYear: 1844,
-    deathYear: 1900,
-  },
-  sun_tzu: {
-    name: "Sun Tzu",
-    biography: "Ancient Chinese military strategist and philosopher.",
-    achievements: "The Art of War",
-    nationality: "Chinese",
-    birthYear: null,
-    deathYear: null,
-  },
-  whitman: {
-    name: "Walt Whitman",
-    biography: "American poet, essayist, and journalist.",
-    achievements: "Leaves of Grass (1855)",
-    nationality: "American",
-    birthYear: 1819,
-    deathYear: 1892,
-  },
-  evans: {
-    name: "Eric Evans",
-    biography: "American software designer who introduced domain-driven design.",
-    achievements: "Domain-Driven Design (2003)",
-    nationality: "American",
-    birthYear: null,
-    deathYear: null,
-  },
-  freeman: {
-    name: "Eric Freeman",
-    biography: "American computer scientist and co-author of the Head First series.",
-    achievements: "Head First Design Patterns (2004)",
-    nationality: "American",
-    birthYear: null,
-    deathYear: null,
-  },
-  robson: {
-    name: "Elisabeth Robson",
-    biography: "American software developer and co-author of the Head First series.",
-    achievements: "Head First Design Patterns (2004)",
-    nationality: "American",
-    birthYear: null,
-    deathYear: null,
-  },
-  vehent: {
-    name: "Julien Vehent",
-    biography: "Security engineer who led operations security at Mozilla.",
-    achievements: "Securing DevOps (2018)",
-    nationality: "French",
-    birthYear: null,
-    deathYear: null,
-  },
-  elliott: {
-    name: "Eric Elliott",
-    biography: "American JavaScript developer, author and teacher.",
-    achievements: "Programming JavaScript Applications (2014)",
-    nationality: "American",
-    birthYear: null,
-    deathYear: null,
-  },
-  kernighan: {
-    name: "Brian W. Kernighan",
-    biography: "Canadian computer scientist who worked on Unix at Bell Labs.",
-    achievements: "The C Programming Language (1978, with Dennis Ritchie)",
-    nationality: "Canadian",
-    birthYear: 1942,
-    deathYear: null,
-  },
-  ritchie: {
-    name: "Dennis M. Ritchie",
-    biography: "American computer scientist who created the C language and co-created Unix.",
-    achievements: "Creator of the C programming language\nTuring Award (1983)",
-    nationality: "American",
-    birthYear: 1941,
-    deathYear: 2011,
-  },
-  diamond: {
-    name: "Jared Diamond",
-    biography: "American geographer, historian and author.",
-    achievements: "Guns, Germs, and Steel (1997)\nPulitzer Prize for General Nonfiction (1998)",
-    nationality: "American",
-    birthYear: 1937,
-    deathYear: null,
-  },
-  fukuyama: {
-    name: "Francis Fukuyama",
-    biography: "American political scientist and author.",
-    achievements:
-      "The End of History and the Last Man (1992)\nThe Origins of Political Order (2011)",
-    nationality: "American",
-    birthYear: 1952,
-    deathYear: null,
-  },
-  bryson: {
-    name: "Bill Bryson",
-    biography: "American-British author of books on travel, language and science.",
-    achievements: "A Short History of Nearly Everything (2003)",
-    nationality: "American-British",
-    birthYear: 1951,
-    deathYear: null,
-  },
-  cassius_dio: {
-    name: "Cassius Dio",
-    biography: "Roman senator and historian who wrote a history of Rome in Greek.",
-    achievements: "Roman History",
-    nationality: "Roman",
-    birthYear: null,
-    deathYear: null,
-  },
-  duhigg: {
-    name: "Charles Duhigg",
-    biography: "American journalist and author.",
-    achievements: "The Power of Habit (2012)\nPulitzer Prize for Explanatory Reporting (2013)",
-    nationality: "American",
-    birthYear: 1974,
-    deathYear: null,
-  },
-  csikszentmihalyi: {
-    name: "Mihaly Csikszentmihalyi",
-    biography: "Hungarian-American psychologist who described the state of flow.",
-    achievements: "Flow: The Psychology of Optimal Experience (1990)",
-    nationality: "Hungarian-American",
-    birthYear: 1934,
-    deathYear: 2021,
-  },
-  cialdini: {
-    name: "Robert B. Cialdini",
-    biography: "American psychologist known for his research on persuasion.",
-    achievements: "Influence: The Psychology of Persuasion (1984)",
-    nationality: "American",
-    birthYear: 1945,
-    deathYear: null,
-  },
-  goleman: {
-    name: "Daniel Goleman",
-    biography: "American psychologist and science journalist.",
-    achievements: "Emotional Intelligence (1995)",
-    nationality: "American",
-    birthYear: 1946,
-    deathYear: null,
-  },
-  collins: {
-    name: "Jim Collins",
-    biography: "American business researcher and author.",
-    achievements: "Good to Great (2001)\nBuilt to Last (1994)",
-    nationality: "American",
-    birthYear: 1958,
-    deathYear: null,
-  },
-  fried: {
-    name: "Jason Fried",
-    biography: "American entrepreneur, co-founder of 37signals.",
-    achievements: "Rework (2010)",
-    nationality: "American",
-    birthYear: 1974,
-    deathYear: null,
-  },
-  hansson: {
-    name: "David Heinemeier Hansson",
-    biography: "Danish programmer who created Ruby on Rails.",
-    achievements: "Creator of Ruby on Rails\nRework (2010)",
-    nationality: "Danish",
-    birthYear: 1979,
-    deathYear: null,
-  },
-  ries: {
-    name: "Eric Ries",
-    biography: "American entrepreneur and author.",
-    achievements: "The Lean Startup (2011)",
-    nationality: "American",
-    birthYear: 1978,
-    deathYear: null,
-  },
-  sinek: {
-    name: "Simon Sinek",
-    biography: "British-American author and speaker on leadership.",
-    achievements: "Start with Why (2009)",
-    nationality: "British-American",
-    birthYear: 1973,
-    deathYear: null,
-  },
-  thiel: {
-    name: "Peter Thiel",
-    biography: "American entrepreneur and investor, co-founder of PayPal.",
-    achievements: "Co-founder of PayPal\nZero to One (2014)",
-    nationality: "American",
-    birthYear: 1967,
-    deathYear: null,
-  },
-  masters: {
-    name: "Blake Masters",
-    biography: "American entrepreneur and co-author of Zero to One.",
-    achievements: "Zero to One (2014)",
-    nationality: "American",
-    birthYear: 1986,
-    deathYear: null,
-  },
-  horowitz: {
-    name: "Ben Horowitz",
-    biography: "American entrepreneur and venture capitalist.",
-    achievements: "The Hard Thing About Hard Things (2014)",
-    nationality: "American",
-    birthYear: 1966,
-    deathYear: null,
-  },
-  olsen: {
-    name: "Dan Olsen",
-    biography: "Product management consultant and author.",
-    achievements: "The Lean Product Playbook (2015)",
-    nationality: null,
-    birthYear: null,
-    deathYear: null,
-  },
-  greene: {
-    name: "Robert Greene",
-    biography: "American author of books on strategy and power.",
-    achievements: "The 48 Laws of Power (1998)",
-    nationality: "American",
-    birthYear: 1959,
-    deathYear: null,
-  },
-  manson: {
-    name: "Mark Manson",
-    biography: "American author and blogger.",
-    achievements: "The Subtle Art of Not Giving a F*ck (2016)",
-    nationality: "American",
-    birthYear: 1984,
-    deathYear: null,
-  },
-  carnegie: {
-    name: "Dale Carnegie",
-    biography: "American writer and lecturer on self-improvement.",
-    achievements: "How to Win Friends and Influence People (1936)",
-    nationality: "American",
-    birthYear: 1888,
-    deathYear: 1955,
-  },
-  peck: {
-    name: "M. Scott Peck",
-    biography: "American psychiatrist and author.",
-    achievements: "The Road Less Traveled (1978)",
-    nationality: "American",
-    birthYear: 1936,
-    deathYear: 2005,
-  },
-  aurelius: {
-    name: "Marcus Aurelius",
-    biography: "Roman emperor and Stoic philosopher.",
-    achievements: "Meditations",
-    nationality: "Roman",
-    birthYear: 121,
-    deathYear: 180,
-  },
-  herbert: {
-    name: "Frank Herbert",
-    biography: "American science fiction author.",
-    achievements: "Dune (1965)\nHugo and Nebula Awards for Dune",
-    nationality: "American",
-    birthYear: 1920,
-    deathYear: 1986,
-  },
-  mlodinow: {
-    name: "Leonard Mlodinow",
-    biography: "American physicist and author.",
-    achievements: "The Grand Design (2010, with Stephen Hawking)",
-    nationality: "American",
-    birthYear: 1954,
-    deathYear: null,
-  },
+export interface DemoReservation {
+  key: string;
+  isbn: string;
+  member: string;
+  reservedDaysAgo: number;
+  status: ReservationStatus;
+  /** READY: the day the copy was held. EXPIRED: the day the hold was offered. */
+  heldDaysAgo?: number;
+  /** FULFILLED: the loan the hold became. */
+  loanKey?: string;
+}
+
+export const USERS = usersJson as DemoUser[];
+export const CATEGORIES: DemoCategory[] = categoriesJson;
+export const AUTHORS: Record<AuthorKey, DemoAuthor> = authorsJson;
+export const BOOKS = booksJson as DemoBook[];
+export const LOANS: DemoLoan[] = loansJson;
+export const FINES = finesJson as DemoFine[];
+export const RESERVATIONS = reservationsJson as DemoReservation[];
+
+/** Earlier demo seeds stored mixed "English (Arabic)" category names; seed-demo renames them once. */
+export const LEGACY_CATEGORY_NAMES: Record<string, string> = {
+  Programming: "Programming (البرمجة)",
+  Fiction: "Fiction (روايات)",
+  Science: "Science (العلوم)",
+  History: "History (التاريخ)",
+  Psychology: "Psychology (علم النفس)",
+  Poetry: "Poetry (الشعر)",
 };
 
-export const EXTRA_BOOKS: ExtraDemoBook[] = [
-  // Programming (10)
-  {
-    isbn: "9780134494166",
-    title: "Clean Architecture",
-    authors: ["martin"],
-    category: "Programming",
-    language: "en",
-    year: 2017,
-    publisher: "Prentice Hall",
-    copies: 4,
-    description:
-      "A craftsman's guide to software structure and design, focusing on boundaries and maintainability.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780134494166-L.jpg",
-  },
-  {
-    isbn: "9780137081073",
-    title: "The Clean Coder",
-    authors: ["martin"],
-    category: "Programming",
-    language: "en",
-    year: 2011,
-    publisher: "Prentice Hall",
-    copies: 3,
-    description:
-      "A code of conduct for professional programmers covering responsibility, testing, and work ethic.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780137081073-L.jpg",
-  },
-  {
-    isbn: "9780201485677",
-    title: "Refactoring",
-    authors: ["fowler"],
-    category: "Programming",
-    language: "en",
-    year: 1999,
-    publisher: "Addison-Wesley",
-    copies: 3,
-    description:
-      "Improving the design of existing code through disciplined, behavior-preserving transformations.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780201485677-L.jpg",
-  },
-  {
-    isbn: "9780134757599",
-    title: "Refactoring: Improving the Design of Existing Code",
-    authors: ["fowler"],
-    category: "Programming",
-    language: "en",
-    year: 2018,
-    publisher: "Addison-Wesley",
-    copies: 2,
-    description: "The second edition of the refactoring classic, updated with JavaScript examples.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780134757599-L.jpg",
-  },
-  {
-    isbn: "9780321125217",
-    title: "Domain-Driven Design",
-    authors: ["evans"],
-    category: "Programming",
-    language: "en",
-    year: 2003,
-    publisher: "Addison-Wesley",
-    copies: 2,
-    description:
-      "Tackling complexity in the heart of software through domain modeling and strategic design.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780321125217-L.jpg",
-  },
-  {
-    isbn: "9780201896831",
-    title: "The Art of Computer Programming, Vol. 1",
-    authors: ["knuth"],
-    category: "Programming",
-    language: "en",
-    year: 1997,
-    publisher: "Addison-Wesley",
-    copies: 2,
-    description: "Fundamental algorithms and foundational concepts of computer programming.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780201896831-L.jpg",
-  },
-  {
-    isbn: "9780596007126",
-    title: "Head First Design Patterns",
-    authors: ["freeman", "robson"],
-    category: "Programming",
-    language: "en",
-    year: 2004,
-    publisher: "O'Reilly Media",
-    copies: 3,
-    description: "A brain-friendly guide to design patterns and object-oriented principles.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780596007126-L.jpg",
-  },
-  {
-    isbn: "9781617294136",
-    title: "Securing DevOps",
-    authors: ["vehent"],
-    category: "Programming",
-    language: "en",
-    year: 2018,
-    publisher: "Manning",
-    copies: 2,
-    description: "Practical security practices for modern DevOps pipelines and cloud deployments.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9781617294136-L.jpg",
-  },
-  {
-    isbn: "9781491950296",
-    title: "Programming JavaScript Applications",
-    authors: ["elliott"],
-    category: "Programming",
-    language: "en",
-    year: 2014,
-    publisher: "O'Reilly Media",
-    copies: 2,
-    description: "Robust web architecture with Node, HTML5, and modern JavaScript libraries.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9781491950296-L.jpg",
-  },
-  {
-    isbn: "9780131103627",
-    title: "The C Programming Language",
-    authors: ["kernighan", "ritchie"],
-    category: "Programming",
-    language: "en",
-    year: 1988,
-    publisher: "Prentice Hall",
-    copies: 3,
-    description:
-      "The classic reference for the C programming language by Kernighan and Ritchie style influence.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780131103627-L.jpg",
-  },
-  // Fiction (31)
-  {
-    isbn: "9780141439662",
-    title: "Sense and Sensibility",
-    authors: ["austen"],
-    category: "Fiction",
-    language: "en",
-    year: 1811,
-    publisher: "T. Egerton",
-    copies: 3,
-    description: "The story of the Dashwood sisters navigating love and hardship.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780141439662-L.jpg",
-  },
-  {
-    isbn: "9780547928227",
-    title: "The Hobbit",
-    authors: ["tolkien"],
-    category: "Fiction",
-    language: "en",
-    year: 1937,
-    publisher: "George Allen & Unwin",
-    copies: 5,
-    description: "Bilbo Baggins embarks on an unexpected adventure with dwarves and a dragon.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780547928227-L.jpg",
-  },
-  {
-    isbn: "9780544003415",
-    title: "The Lord of the Rings",
-    authors: ["tolkien"],
-    category: "Fiction",
-    language: "en",
-    year: 1954,
-    publisher: "George Allen & Unwin",
-    copies: 4,
-    description: "An epic quest to destroy the One Ring and defeat the Dark Lord Sauron.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780544003415-L.jpg",
-  },
-  {
-    isbn: "9780439708180",
-    title: "Harry Potter and the Sorcerer's Stone",
-    authors: ["rowling"],
-    category: "Fiction",
-    language: "en",
-    year: 1997,
-    publisher: "Bloomsbury",
-    copies: 6,
-    description: "A young wizard discovers his magical heritage at Hogwarts School.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780439708180-L.jpg",
-  },
-  {
-    isbn: "9780439064873",
-    title: "Harry Potter and the Chamber of Secrets",
-    authors: ["rowling"],
-    category: "Fiction",
-    language: "en",
-    year: 1998,
-    publisher: "Bloomsbury",
-    copies: 4,
-    description: "Harry returns to Hogwarts to face a mysterious menace lurking in the castle.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780439064873-L.jpg",
-  },
-  {
-    isbn: "9780061122415",
-    title: "The Alchemist",
-    authors: ["coelho"],
-    category: "Fiction",
-    language: "en",
-    year: 1988,
-    publisher: "HarperOne",
-    copies: 5,
-    description: "A shepherd's journey across the desert in search of his personal legend.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780061122415-L.jpg",
-  },
-  {
-    isbn: "9780375704024",
-    title: "Norwegian Wood",
-    authors: ["murakami"],
-    category: "Fiction",
-    language: "en",
-    year: 1987,
-    publisher: "Kodansha",
-    copies: 3,
-    description: "A nostalgic story of love and loss in 1960s Tokyo.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780375704024-L.jpg",
-  },
-  {
-    isbn: "9781400079278",
-    title: "Kafka on the Shore",
-    authors: ["murakami"],
-    category: "Fiction",
-    language: "en",
-    year: 2002,
-    publisher: "Shinchosha",
-    copies: 2,
-    description: "A metaphysical novel intertwining two strange and compelling journeys in Japan.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9781400079278-L.jpg",
-  },
-  {
-    isbn: "9780062073488",
-    title: "Murder on the Orient Express",
-    authors: ["christie"],
-    category: "Fiction",
-    language: "en",
-    year: 1934,
-    publisher: "Collins Crime Club",
-    copies: 4,
-    description: "Hercule Poirot solves a murder aboard a snowbound luxury train.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780062073488-L.jpg",
-  },
-  {
-    isbn: "9780062073556",
-    title: "And Then There Were None",
-    authors: ["christie"],
-    category: "Fiction",
-    language: "en",
-    year: 1939,
-    publisher: "Collins Crime Club",
-    copies: 4,
-    description: "Ten strangers are invited to an island where they are accused of past crimes.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780062073556-L.jpg",
-  },
-  {
-    isbn: "9780553212419",
-    title: "Sherlock Holmes: Complete Novels",
-    authors: ["doyle"],
-    category: "Fiction",
-    language: "en",
-    year: 1887,
-    publisher: "Bantam Classics",
-    copies: 3,
-    description: "The complete novels featuring the world's most famous consulting detective.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780553212419-L.jpg",
-  },
-  {
-    isbn: "9780307474278",
-    title: "The Da Vinci Code",
-    authors: ["brown"],
-    category: "Fiction",
-    language: "en",
-    year: 2003,
-    publisher: "Doubleday",
-    copies: 4,
-    description:
-      "A symbologist unravels a conspiracy hidden in works of art and religious history.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780307474278-L.jpg",
-  },
-  {
-    isbn: "9780140449266",
-    title: "Crime and Punishment",
-    authors: ["dostoevsky"],
-    category: "Fiction",
-    language: "en",
-    year: 1866,
-    publisher: "The Russian Messenger",
-    copies: 3,
-    description: "A psychological drama about guilt, morality, and redemption in St. Petersburg.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780140449266-L.jpg",
-  },
-  {
-    isbn: "9780679734529",
-    title: "The Stranger",
-    authors: ["camus"],
-    category: "Fiction",
-    language: "en",
-    year: 1942,
-    publisher: "Gallimard",
-    copies: 3,
-    description: "An existential novel about alienation and the absurdity of life.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780679734529-L.jpg",
-  },
-  {
-    isbn: "9780156012195",
-    title: "The Little Prince",
-    authors: ["saint_exupery"],
-    category: "Fiction",
-    language: "en",
-    year: 1943,
-    publisher: "Reynal & Hitchcock",
-    copies: 5,
-    description:
-      "A poetic tale about a young prince's journey and the meaning of love and friendship.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780156012195-L.jpg",
-  },
-  {
-    isbn: "9789770932216",
-    title: "الثلاثية: قصر الشوق",
-    authors: ["mahfouz"],
-    category: "Fiction",
-    language: "ar",
-    year: 1957,
-    publisher: "Dar Al Shorouk",
-    copies: 3,
-    description: "الجزء الثاني من الثلاثية، يتابع جيل الأبناء وتطلعاتهم في القاهرة المتغيرة.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780385264686-L.jpg",
-  },
-  {
-    isbn: "9789770932223",
-    title: "الثلاثية: السكرية",
-    authors: ["mahfouz"],
-    category: "Fiction",
-    language: "ar",
-    year: 1957,
-    publisher: "Dar Al Shorouk",
-    copies: 3,
-    description: "الجزء الثالث من الثلاثية حيث يواجه الجيل الجديد عالمًا جديدًا من الأفكار والسياسة.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780385264709-L.jpg",
-  },
-  {
-    isbn: "9789770931752",
-    title: "شيكاجو",
-    authors: ["aswany"],
-    category: "Fiction",
-    language: "ar",
-    year: 2007,
-    publisher: "Dar Al Shorouk",
-    copies: 3,
-    description: "رواية عن مصريين مغتربين في شيكاغو بعد أحداث الحادي عشر من سبتمبر.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780061452567-L.jpg",
-  },
-  {
-    isbn: "9789953891675",
-    title: "عائد إلى حيفا",
-    authors: ["kanafani"],
-    category: "Fiction",
-    language: "ar",
-    year: 1970,
-    publisher: "Rimal Publications",
-    copies: 2,
-    description: "رواية قصيرة عن زوجين فلسطينيين يعودان إلى حيفا بعد حرب 1967.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780571197880-L.jpg",
-  },
-  {
-    isbn: "9780142437209",
-    title: "Don Quixote",
-    authors: ["cervantes"],
-    category: "Fiction",
-    language: "en",
-    year: 2003,
-    publisher: "Penguin Classics",
-    copies: 2,
-    description: "The adventures of an idealistic knight and his faithful squire Sancho Panza.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780142437230-L.jpg",
-  },
-  {
-    isbn: "9780060850524",
-    title: "Brave New World",
-    authors: ["huxley"],
-    category: "Fiction",
-    language: "en",
-    year: 1932,
-    publisher: "Harper Perennial",
-    copies: 3,
-    description: "A dystopian vision of a technologically advanced society shaped by conditioning.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780060850524-L.jpg",
-  },
-  {
-    isbn: "9780743273565",
-    title: "The Great Gatsby",
-    authors: ["fitzgerald"],
-    category: "Fiction",
-    language: "en",
-    year: 1925,
-    publisher: "Scribner",
-    copies: 4,
-    description: "A portrait of the Jazz Age and the elusive American dream.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780743273565-L.jpg",
-  },
-  {
-    isbn: "9780316769488",
-    title: "The Catcher in the Rye",
-    authors: ["salinger"],
-    category: "Fiction",
-    language: "en",
-    year: 1951,
-    publisher: "Little, Brown and Company",
-    copies: 3,
-    description:
-      "A teenage boy's restless journey through New York City after leaving prep school.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780316769488-L.jpg",
-  },
-  {
-    isbn: "9780441172719",
-    title: "Dune",
-    authors: ["herbert"],
-    category: "Fiction",
-    language: "en",
-    year: 1965,
-    publisher: "Chilton Books",
-    copies: 3,
-    description:
-      "An epic science fiction saga of politics, religion, and survival on the desert planet Arrakis.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780441172719-L.jpg",
-  },
-  {
-    isbn: "9780385199575",
-    title: "The Stand",
-    authors: ["king"],
-    category: "Fiction",
-    language: "en",
-    year: 1978,
-    publisher: "Doubleday",
-    copies: 2,
-    description: "A post-apocalyptic battle between good and evil after a deadly pandemic.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780307743688-L.jpg",
-  },
-  {
-    isbn: "9780307743657",
-    title: "The Shining",
-    authors: ["king"],
-    category: "Fiction",
-    language: "en",
-    year: 1977,
-    publisher: "Doubleday",
-    copies: 3,
-    description: "A family caretaker's descent into madness at an isolated haunted hotel.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780307743657-L.jpg",
-  },
-  {
-    isbn: "9780156013987",
-    title: "Blindness",
-    authors: ["saramago"],
-    category: "Fiction",
-    language: "en",
-    year: 1995,
-    publisher: "Harcourt",
-    copies: 2,
-    description: "A haunting allegory about a society struck by a sudden epidemic of blindness.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780156013987-L.jpg",
-  },
-  {
-    isbn: "9780385333481",
-    title: "The Last Juror",
-    authors: ["grisham"],
-    category: "Fiction",
-    language: "en",
-    year: 2004,
-    publisher: "Doubleday",
-    copies: 2,
-    description:
-      "A small-town journalist covers a murder trial that changes a Mississippi community.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780440241576-L.jpg",
-  },
-  {
-    isbn: "9780385416344",
-    title: "The Firm",
-    authors: ["grisham"],
-    category: "Fiction",
-    language: "en",
-    year: 1991,
-    publisher: "Doubleday",
-    copies: 3,
-    description: "A young lawyer discovers dark secrets at a prestigious law firm.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780385416347-L.jpg",
-  },
-  {
-    isbn: "9780553213690",
-    title: "Les Miserables",
-    authors: ["hugo"],
-    category: "Fiction",
-    language: "en",
-    year: 1862,
-    publisher: "Signet Classics",
-    copies: 2,
-    description: "An epic story of justice, redemption, and revolution in 19th-century France.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780451419439-L.jpg",
-  },
-  {
-    isbn: "9780441569595",
-    title: "It",
-    authors: ["king"],
-    category: "Fiction",
-    language: "en",
-    year: 1986,
-    publisher: "Viking",
-    copies: 2,
-    description:
-      "A group of friends confronts an ancient evil that preys on children in Derry, Maine.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9781501142970-L.jpg",
-  },
-  // Science (6)
-  {
-    isbn: "9780553385465",
-    title: "The Grand Design",
-    authors: ["hawking", "mlodinow"],
-    category: "Science",
-    language: "en",
-    year: 2010,
-    publisher: "Bantam Books",
-    copies: 3,
-    description:
-      "Hawking and Mlodinow explore the deepest questions of existence and the laws of the universe.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780553385465-L.jpg",
-  },
-  {
-    isbn: "9780345409461",
-    title: "The Demon-Haunted World",
-    authors: ["sagan"],
-    category: "Science",
-    language: "en",
-    year: 1995,
-    publisher: "Random House",
-    copies: 2,
-    description: "A defense of scientific thinking and skepticism in everyday life.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780345409461-L.jpg",
-  },
-  {
-    isbn: "9780062464316",
-    title: "Homo Deus: A Brief History of Tomorrow",
-    authors: ["harari"],
-    category: "Science",
-    language: "en",
-    year: 2017,
-    publisher: "Harper Perennial",
-    copies: 4,
-    description:
-      "A look at the future of humanity as we pursue immortality, happiness, and divinity.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780062464316-L.jpg",
-  },
-  {
-    isbn: "9780525555377",
-    title: "21 Lessons for the 21st Century",
-    authors: ["harari"],
-    category: "Science",
-    language: "en",
-    year: 2018,
-    publisher: "Spiegel & Grau",
-    copies: 3,
-    description: "Harari examines the most urgent issues shaping today's world.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780525555375-L.jpg",
-  },
-  {
-    isbn: "9780345331359",
-    title: "Pale Blue Dot",
-    authors: ["sagan"],
-    category: "Science",
-    language: "en",
-    year: 1994,
-    publisher: "Random House",
-    copies: 2,
-    description:
-      "A vision of the human future in space, inspired by the Voyager photograph of Earth.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780345331359-L.jpg",
-  },
-  {
-    isbn: "9780143127048",
-    title: "A Short History of Nearly Everything",
-    authors: ["bryson"],
-    category: "Science",
-    language: "en",
-    year: 2003,
-    publisher: "Broadway Books",
-    copies: 3,
-    description: "A popular science history of how we came to understand the world around us.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780767908184-L.jpg",
-  },
-  // History (4)
-  {
-    isbn: "9780393354324",
-    title: "Guns, Germs, and Steel",
-    authors: ["diamond"],
-    category: "History",
-    language: "en",
-    year: 1997,
-    publisher: "W. W. Norton",
-    copies: 2,
-    description: "An exploration of why civilizations developed differently across continents.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780393354324-L.jpg",
-  },
-  {
-    isbn: "9780393317558",
-    title: "The Origins of Political Order",
-    authors: ["fukuyama"],
-    category: "History",
-    language: "en",
-    year: 2011,
-    publisher: "Farrar, Straus and Giroux",
-    copies: 2,
-    description:
-      "A sweeping account of how societies develop political institutions, complementing Sapiens themes.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780374533229-L.jpg",
-  },
-  {
-    isbn: "9789770916391",
-    title: "مستقبل الثقافة في مصر",
-    authors: ["taha"],
-    category: "History",
-    language: "ar",
-    year: 1938,
-    publisher: "Dar Al Maaref",
-    copies: 2,
-    description:
-      "A seminal work by Taha Hussein on Egypt's cultural identity and modern education.",
-    coverUrl: null,
-  },
-  {
-    isbn: "9780140449884",
-    title: "Roman History: The Reign of Augustus",
-    authors: ["cassius_dio"],
-    category: "History",
-    language: "en",
-    year: 1996,
-    publisher: "Penguin Classics",
-    copies: 2,
-    description: "A classical-era perspective on Roman political life and leadership.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780140449888-L.jpg",
-  },
-  // Psychology (7)
-  {
-    isbn: "9780142437230",
-    title: "Man's Search for Meaning",
-    authors: ["frankl"],
-    category: "Psychology",
-    language: "en",
-    year: 1946,
-    publisher: "Beacon Press",
-    copies: 5,
-    description: "A psychiatrist's memoir of life in Nazi camps and his psychotherapeutic method.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780142437230-L.jpg",
-  },
-  {
-    isbn: "9780307887894",
-    title: "The Power of Habit",
-    authors: ["duhigg"],
-    category: "Psychology",
-    language: "en",
-    year: 2012,
-    publisher: "Random House",
-    copies: 3,
-    description: "Why we do what we do in life and business, and how habits can be changed.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780812981605-L.jpg",
-  },
-  {
-    isbn: "9780061339202",
-    title: "Flow: The Psychology of Optimal Experience",
-    authors: ["csikszentmihalyi"],
-    category: "Psychology",
-    language: "en",
-    year: 1990,
-    publisher: "Harper & Row",
-    copies: 2,
-    description: "A study of the state of deep focus and enjoyment in meaningful activity.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780061339202-L.jpg",
-  },
-  {
-    isbn: "9780691150505",
-    title: "Memories, Dreams, Reflections",
-    authors: ["jung"],
-    category: "Psychology",
-    language: "en",
-    year: 1962,
-    publisher: "Pantheon Books",
-    copies: 2,
-    description:
-      "Jung's autobiographical reflections on his life, dreams, and psychological discoveries.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780679723950-L.jpg",
-  },
-  {
-    isbn: "9780061241895",
-    title: "Influence: The Psychology of Persuasion",
-    authors: ["cialdini"],
-    category: "Psychology",
-    language: "en",
-    year: 2006,
-    publisher: "Harper Business",
-    copies: 3,
-    description:
-      "A classic look at the psychology of why people say yes and how to apply these understandings.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780061241895-L.jpg",
-  },
-  {
-    isbn: "9780553383713",
-    title: "Emotional Intelligence",
-    authors: ["goleman"],
-    category: "Psychology",
-    language: "en",
-    year: 2005,
-    publisher: "Bantam Books",
-    copies: 3,
-    description: "A guide to understanding emotions, empathy, and social skills in daily life.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780553383713-L.jpg",
-  },
-  {
-    isbn: "9780807014295",
-    title: "Man and His Symbols",
-    authors: ["jung"],
-    category: "Psychology",
-    language: "en",
-    year: 1964,
-    publisher: "Doubleday",
-    copies: 2,
-    description:
-      "Jung's final work introducing his ideas about the unconscious to a general audience.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780440351832-L.jpg",
-  },
-  // Poetry (3)
-  {
-    isbn: "9780140424386",
-    title: "The Complete Poems of Kahlil Gibran",
-    authors: ["gibran"],
-    category: "Poetry",
-    language: "en",
-    year: 2007,
-    publisher: "Everyman's Library",
-    copies: 2,
-    description: "A collection of lyrical and spiritual poems by Kahlil Gibran.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780394895408-L.jpg",
-  },
-  {
-    isbn: "9780156948777",
-    title: "Selected Poems",
-    authors: ["hugo"],
-    category: "Poetry",
-    language: "en",
-    year: 2000,
-    publisher: "Mariner Books",
-    copies: 2,
-    description: "A selection of Victor Hugo's poetry reflecting romanticism, exile, and hope.",
-    coverUrl: null,
-  },
-  {
-    isbn: "9780199539000",
-    title: "Selected Poetry",
-    authors: ["whitman"],
-    category: "Poetry",
-    language: "en",
-    year: 2010,
-    publisher: "Oxford University Press",
-    copies: 2,
-    description: "A selection of lyrical poems exploring love, nature, and spiritual reflection.",
-    coverUrl: null,
-  },
-  // Business (7)
-  {
-    isbn: "9780066620992",
-    title: "Good to Great",
-    authors: ["collins"],
-    category: "Business",
-    language: "en",
-    year: 2001,
-    publisher: "HarperBusiness",
-    copies: 3,
-    description: "Why some companies make the leap to greatness and others don't.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780066620992-L.jpg",
-  },
-  {
-    isbn: "9780307463746",
-    title: "Rework",
-    authors: ["fried", "hansson"],
-    category: "Business",
-    language: "en",
-    year: 2010,
-    publisher: "Crown Business",
-    copies: 2,
-    description: "A contrarian guide to building and running a business with less.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780307463746-L.jpg",
-  },
-  {
-    isbn: "9780321721334",
-    title: "The Lean Startup",
-    authors: ["ries"],
-    category: "Business",
-    language: "en",
-    year: 2011,
-    publisher: "Crown Business",
-    copies: 4,
-    description:
-      "How today's entrepreneurs use continuous innovation to create successful businesses.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780307887894-L.jpg",
-  },
-  {
-    isbn: "9780143109815",
-    title: "Start with Why",
-    authors: ["sinek"],
-    category: "Business",
-    language: "en",
-    year: 2009,
-    publisher: "Portfolio",
-    copies: 3,
-    description: "How great leaders inspire everyone to take action by starting with why.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9781591846444-L.jpg",
-  },
-  {
-    isbn: "9781591847816",
-    title: "Zero to One",
-    authors: ["thiel", "masters"],
-    category: "Business",
-    language: "en",
-    year: 2014,
-    publisher: "Crown Business",
-    copies: 3,
-    description: "Notes on startups, or how to build the future by creating something new.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780804139298-L.jpg",
-  },
-  {
-    isbn: "9780062273208",
-    title: "The Hard Thing About Hard Things",
-    authors: ["horowitz"],
-    category: "Business",
-    language: "en",
-    year: 2014,
-    publisher: "HarperBusiness",
-    copies: 2,
-    description:
-      "Building a business when there are no easy answers, by a veteran Silicon Valley entrepreneur.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780062273208-L.jpg",
-  },
-  {
-    isbn: "9781591846352",
-    title: "The Lean Product Playbook",
-    authors: ["olsen"],
-    category: "Business",
-    language: "en",
-    year: 2015,
-    publisher: "Wiley",
-    copies: 2,
-    description: "How to innovate with minimum viable products and rapid customer feedback.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9781118960875-L.jpg",
-  },
-  // Self-Development (8)
-  {
-    isbn: "9780735211292",
-    title: "Atomic Habits",
-    authors: ["clear"],
-    category: "Self-Development",
-    language: "en",
-    year: 2018,
-    publisher: "Avery",
-    copies: 6,
-    description: "An easy and proven way to build good habits and break bad ones.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780735211292-L.jpg",
-  },
-  {
-    isbn: "9780743269513",
-    title: "The 7 Habits of Highly Effective People",
-    authors: ["covey"],
-    category: "Self-Development",
-    language: "en",
-    year: 1989,
-    publisher: "Free Press",
-    copies: 4,
-    description: "A principle-centered approach to personal and professional effectiveness.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780743269513-L.jpg",
-  },
-  {
-    isbn: "9781455586691",
-    title: "Deep Work",
-    authors: ["newport"],
-    category: "Self-Development",
-    language: "en",
-    year: 2016,
-    publisher: "Grand Central Publishing",
-    copies: 4,
-    description: "Rules for focused success in a distracted world.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9781455586691-L.jpg",
-  },
-  {
-    isbn: "9780525536512",
-    title: "Digital Minimalism",
-    authors: ["newport"],
-    category: "Self-Development",
-    language: "en",
-    year: 2019,
-    publisher: "Portfolio",
-    copies: 3,
-    description: "Choosing a focused life in a noisy world by taking control of technology use.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780525536512-L.jpg",
-  },
-  {
-    isbn: "9780140280197",
-    title: "The 48 Laws of Power",
-    authors: ["greene"],
-    category: "Self-Development",
-    language: "en",
-    year: 1998,
-    publisher: "Penguin Books",
-    copies: 2,
-    description: "A guide to understanding power dynamics through historical examples.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780140280197-L.jpg",
-  },
-  {
-    isbn: "9780062457714",
-    title: "The Subtle Art of Not Giving a F*ck",
-    authors: ["manson"],
-    category: "Self-Development",
-    language: "en",
-    year: 2016,
-    publisher: "HarperOne",
-    copies: 3,
-    description: "A counterintuitive approach to living a good life by choosing what matters.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780062457714-L.jpg",
-  },
-  {
-    isbn: "9780671027032",
-    title: "How to Win Friends and Influence People",
-    authors: ["carnegie"],
-    category: "Self-Development",
-    language: "en",
-    year: 1936,
-    publisher: "Simon & Schuster",
-    copies: 4,
-    description: "Timeless principles for communication, influence, and building relationships.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780671027032-L.jpg",
-  },
-  {
-    isbn: "9780743272452",
-    title: "The Road Less Traveled",
-    authors: ["peck"],
-    category: "Self-Development",
-    language: "en",
-    year: 1978,
-    publisher: "Simon & Schuster",
-    copies: 2,
-    description: "A classic exploration of love, discipline, and spiritual growth.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780743243155-L.jpg",
-  },
-  // Philosophy (7)
-  {
-    isbn: "9780140441017",
-    title: "On the Shortness of Life",
-    authors: ["seneca"],
-    category: "Philosophy",
-    language: "en",
-    year: 2005,
-    publisher: "Penguin Classics",
-    copies: 2,
-    description:
-      "Seneca's timeless essay on time, purpose, and living fully, rooted in Roman history.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780143036326-L.jpg",
-  },
-  {
-    isbn: "9780140449143",
-    title: "The Republic",
-    authors: ["plato"],
-    category: "Philosophy",
-    language: "en",
-    year: 2007,
-    publisher: "Penguin Classics",
-    copies: 3,
-    description:
-      "Plato's foundational dialogue on justice, the ideal state, and the examined life.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780140449143-L.jpg",
-  },
-  {
-    isbn: "9780140449334",
-    title: "Meditations",
-    authors: ["aurelius"],
-    category: "Philosophy",
-    language: "en",
-    year: 2006,
-    publisher: "Penguin Classics",
-    copies: 3,
-    description: "Personal reflections by Marcus Aurelius on Stoic philosophy and leadership.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780140449334-L.jpg",
-  },
-  {
-    isbn: "9780140442106",
-    title: "Letters from a Stoic",
-    authors: ["seneca"],
-    category: "Philosophy",
-    language: "en",
-    year: 1969,
-    publisher: "Penguin Classics",
-    copies: 2,
-    description: "Seneca's letters offering practical wisdom on life, time, and virtue.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780140442106-L.jpg",
-  },
-  {
-    isbn: "9780140449235",
-    title: "Beyond Good and Evil",
-    authors: ["nietzsche"],
-    category: "Philosophy",
-    language: "en",
-    year: 2003,
-    publisher: "Penguin Classics",
-    copies: 2,
-    description: "A philosophical challenge to traditional morality and assumptions about truth.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780140449235-L.jpg",
-  },
-  {
-    isbn: "9781599869773",
-    title: "The Art of War",
-    authors: ["sun_tzu"],
-    category: "Philosophy",
-    language: "en",
-    year: 2006,
-    publisher: "Filiquarian",
-    copies: 3,
-    description:
-      "An ancient treatise on strategy, leadership, and conflict applicable beyond warfare.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9781599869773-L.jpg",
-  },
-  {
-    isbn: "9781611802979",
-    title: "The Prophet",
-    authors: ["gibran"],
-    category: "Philosophy",
-    language: "en",
-    year: 1923,
-    publisher: "Knopf",
-    copies: 4,
-    description: "A collection of poetic essays on love, work, freedom, and the human condition.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9781611802976-L.jpg",
-  },
-  // Children (6)
-  {
-    isbn: "9780394800011",
-    title: "The Cat in the Hat",
-    authors: ["seuss"],
-    category: "Children",
-    language: "en",
-    year: 1957,
-    publisher: "Random House",
-    copies: 4,
-    description: "A mischievous cat brings chaotic fun to two children on a rainy day.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780394800011-L.jpg",
-  },
-  {
-    isbn: "9780394800165",
-    title: "Green Eggs and Ham",
-    authors: ["seuss"],
-    category: "Children",
-    language: "en",
-    year: 1960,
-    publisher: "Random House",
-    copies: 4,
-    description: "A playful story encouraging children to try new things.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780394800165-L.jpg",
-  },
-  {
-    isbn: "9780394900896",
-    title: "Oh, the Places You'll Go!",
-    authors: ["seuss"],
-    category: "Children",
-    language: "en",
-    year: 1990,
-    publisher: "Random House",
-    copies: 3,
-    description: "An inspiring book about life's journey for readers of all ages.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780394900897-L.jpg",
-  },
-  {
-    isbn: "9780399226908",
-    title: "The Very Hungry Caterpillar",
-    authors: ["carle"],
-    category: "Children",
-    language: "en",
-    year: 1969,
-    publisher: "World Publishing Company",
-    copies: 5,
-    description:
-      "A colorful picture book following a caterpillar's transformation into a butterfly.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780399226908-L.jpg",
-  },
-  {
-    isbn: "9780142410363",
-    title: "Matilda",
-    authors: ["dahl"],
-    category: "Children",
-    language: "en",
-    year: 1988,
-    publisher: "Puffin Books",
-    copies: 4,
-    description: "A brilliant young girl with extraordinary powers stands up to cruel adults.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780142410363-L.jpg",
-  },
-  {
-    isbn: "9780142410318",
-    title: "Charlie and the Chocolate Factory",
-    authors: ["dahl"],
-    category: "Children",
-    language: "en",
-    year: 1964,
-    publisher: "Puffin Books",
-    copies: 4,
-    description: "Charlie Bucket wins a golden ticket to Willy Wonka's magical chocolate factory.",
-    coverUrl: "https://covers.openlibrary.org/b/isbn/9780142410318-L.jpg",
-  },
-];
+/**
+ * The demo history starts this many days before today: seed-circulation dates the demo users and
+ * catalogue then, and every loan and reservation must come after it.
+ */
+export const DEMO_HISTORY_DAYS = 90;
+
+const STAFF_ROLES: UserRole[] = [UserRole.LIBRARIAN, UserRole.ADMIN];
+
+/** Checks the data files against each other and the table limits; throws listing every problem. */
+export function validateDemoData(): void {
+  const errors: string[] = [];
+  const check = (ok: boolean, message: string) => {
+    if (!ok) errors.push(message);
+  };
+  const isOneOf = (value: string, allowed: object) =>
+    (Object.values(allowed) as string[]).includes(value);
+  const daysAgo = (value: number | undefined, label: string) =>
+    check(
+      value === undefined || (Number.isInteger(value) && value >= 0 && value < DEMO_HISTORY_DAYS),
+      `${label}: must be a whole number of days from 0 to ${DEMO_HISTORY_DAYS - 1}`,
+    );
+
+  // 01 users
+  const users = new Map<string, DemoUser>();
+  for (const u of USERS) {
+    const email = u.email.trim().toLowerCase();
+    check(email === u.email, `User ${u.email}: email must be lower case without spaces`);
+    check(!users.has(email), `User ${u.email}: listed twice`);
+    check(u.fullName.length > 0 && u.fullName.length <= 150, `User ${u.email}: name length`);
+    check(u.password.length >= 8, `User ${u.email}: password shorter than 8 characters`);
+    check(isOneOf(u.role, UserRole), `User ${u.email}: unknown role ${u.role}`);
+    check(isOneOf(u.status, UserStatus), `User ${u.email}: unknown status ${u.status}`);
+    check(isOneOf(u.language, Language), `User ${u.email}: unknown language ${u.language}`);
+    check(u.phone === null || u.phone.length <= 30, `User ${u.email}: phone longer than 30`);
+    users.set(email, u);
+  }
+  /** `statuses`: what the user may be now (a member can be suspended after borrowing). */
+  const knownUser = (
+    email: string,
+    roles: UserRole[],
+    label: string,
+    statuses: UserStatus[] = [UserStatus.ACTIVE],
+  ) => {
+    const u = users.get(email);
+    check(!!u, `${label}: user ${email} is not in 01-users.json`);
+    if (!u) return;
+    check(
+      roles.includes(u.role),
+      `${label}: ${email} is ${u.role}, expected ${roles.join(" or ")}`,
+    );
+    check(statuses.includes(u.status), `${label}: ${email} is ${u.status}`);
+  };
+
+  // 02 categories (names are unique regardless of case in the database)
+  const categories = new Set<string>();
+  for (const c of CATEGORIES) {
+    check(!categories.has(c.name.toLowerCase()), `Category ${c.name}: listed twice`);
+    check(c.name.length > 0 && c.name.length <= 100, `Category ${c.name}: name length`);
+    categories.add(c.name.toLowerCase());
+  }
+
+  // 03 authors
+  const authorNames = new Set<string>();
+  for (const [key, a] of Object.entries(AUTHORS)) {
+    check(!authorNames.has(a.name), `Author ${key}: name ${a.name} used by another author`);
+    authorNames.add(a.name);
+    check(a.name.length > 0 && a.name.length <= 150, `Author ${key}: name length`);
+    check((a.nationality ?? "").length <= 100, `Author ${key}: nationality longer than 100`);
+    check(
+      a.birthYear === null || a.deathYear === null || a.birthYear < a.deathYear,
+      `Author ${key}: born after death`,
+    );
+  }
+
+  // 04 books
+  const books = new Map<string, DemoBook>();
+  const previousIsbns = new Set<string>();
+  for (const b of BOOKS) {
+    const label = `Book ${b.isbn} (${b.title})`;
+    check(isValidIsbn(b.isbn), `${label}: invalid ISBN`);
+    check(!books.has(b.isbn) && !previousIsbns.has(b.isbn), `${label}: ISBN listed twice`);
+    books.set(b.isbn, b);
+    if (b.previousIsbn) {
+      check(!books.has(b.previousIsbn), `${label}: previousIsbn is another book's ISBN`);
+      previousIsbns.add(b.previousIsbn);
+    }
+    check(b.title.length > 0 && b.title.length <= 300, `${label}: title length`);
+    check(b.publisher.length <= 200, `${label}: publisher longer than 200`);
+    check((b.coverUrl ?? "").length <= 500, `${label}: cover URL longer than 500`);
+    check(categories.has(b.category.toLowerCase()), `${label}: unknown category ${b.category}`);
+    check(b.authors.length > 0, `${label}: no author`);
+    for (const key of b.authors) check(key in AUTHORS, `${label}: unknown author ${key}`);
+    check(BOOK_LANGUAGES.includes(b.language), `${label}: unknown language ${b.language}`);
+    check(Number.isInteger(b.copies) && b.copies >= 1, `${label}: copies must be 1 or more`);
+  }
+
+  // 05 loans
+  const loans = new Map<string, DemoLoan>();
+  for (const l of LOANS) {
+    const label = `Loan ${l.key}`;
+    check(!loans.has(l.key), `${label}: key used twice`);
+    loans.set(l.key, l);
+    check(books.has(l.isbn), `${label}: book ${l.isbn} is not in 04-books.json`);
+    knownUser(l.member, [UserRole.MEMBER], label, [UserStatus.ACTIVE, UserStatus.SUSPENDED]);
+    knownUser(l.issuedBy, STAFF_ROLES, label);
+    daysAgo(l.issuedDaysAgo, `${label} issuedDaysAgo`);
+    daysAgo(l.returnedDaysAgo, `${label} returnedDaysAgo`);
+    check(
+      l.returnedDaysAgo === undefined || l.returnedDaysAgo <= l.issuedDaysAgo,
+      `${label}: returned before it was issued`,
+    );
+    check(
+      l.renewals === undefined || (Number.isInteger(l.renewals) && l.renewals >= 0),
+      `${label}: renewals must be 0 or more`,
+    );
+  }
+
+  // 06 fines
+  const finedLoans = new Set<string>();
+  for (const f of FINES) {
+    const label = `Fine on ${f.loan}`;
+    const loan = loans.get(f.loan);
+    check(!!loan, `${label}: loan is not in 05-loans.json`);
+    check(!finedLoans.has(f.loan), `${label}: listed twice`);
+    finedLoans.add(f.loan);
+    check(loan?.returnedDaysAgo !== undefined, `${label}: the loan has not been returned`);
+    check(isOneOf(f.status, FineStatus), `${label}: unknown status ${f.status}`);
+    if (f.status === FineStatus.PAID && f.collectedBy) knownUser(f.collectedBy, STAFF_ROLES, label);
+    check(
+      (f.status === FineStatus.PAID) === (f.collectedBy !== undefined),
+      `${label}: collectedBy is set exactly when the fine is PAID`,
+    );
+    check(
+      (f.status === FineStatus.WAIVED) === (f.reason !== undefined),
+      `${label}: reason is set exactly when the fine is WAIVED`,
+    );
+  }
+
+  // 07 reservations
+  const reservationKeys = new Set<string>();
+  const fulfilledLoans = new Set<string>();
+  for (const r of RESERVATIONS) {
+    const label = `Reservation ${r.key}`;
+    check(!reservationKeys.has(r.key), `${label}: key used twice`);
+    reservationKeys.add(r.key);
+    check(books.has(r.isbn), `${label}: book ${r.isbn} is not in 04-books.json`);
+    knownUser(r.member, [UserRole.MEMBER], label);
+    check(isOneOf(r.status, ReservationStatus), `${label}: unknown status ${r.status}`);
+    daysAgo(r.reservedDaysAgo, `${label} reservedDaysAgo`);
+    const held = r.status === ReservationStatus.READY || r.status === ReservationStatus.EXPIRED;
+    check(held === (r.heldDaysAgo !== undefined), `${label}: heldDaysAgo only for READY/EXPIRED`);
+    check(
+      r.heldDaysAgo === undefined || r.heldDaysAgo <= r.reservedDaysAgo,
+      `${label}: held before it was reserved`,
+    );
+    const fulfilled = r.status === ReservationStatus.FULFILLED;
+    check(fulfilled === (r.loanKey !== undefined), `${label}: loanKey only for FULFILLED`);
+    if (r.loanKey) {
+      const loan = loans.get(r.loanKey);
+      check(!fulfilledLoans.has(r.loanKey), `${label}: loan ${r.loanKey} fulfils two holds`);
+      fulfilledLoans.add(r.loanKey);
+      check(
+        !!loan && loan.isbn === r.isbn && loan.member === r.member,
+        `${label}: must point at the same member's loan of the same book`,
+      );
+      check(
+        !loan || loan.issuedDaysAgo <= r.reservedDaysAgo,
+        `${label}: its loan was issued before the reservation was made`,
+      );
+    }
+  }
+
+  if (errors.length > 0) {
+    throw new Error(`Demo data in seeds/data is inconsistent:\n- ${errors.join("\n- ")}`);
+  }
+}

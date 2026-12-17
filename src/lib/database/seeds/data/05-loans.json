@@ -1,0 +1,264 @@
+[
+  {
+    "key": "L01",
+    "isbn": "9780451524935",
+    "member": "member1@library.local",
+    "issuedBy": "librarian@library.local",
+    "issuedDaysAgo": 60,
+    "returnedDaysAgo": 47
+  },
+  {
+    "key": "L02",
+    "isbn": "9780061122415",
+    "member": "member2@library.local",
+    "issuedBy": "librarian@library.local",
+    "issuedDaysAgo": 55,
+    "renewals": 1,
+    "returnedDaysAgo": 40
+  },
+  {
+    "key": "L03",
+    "isbn": "9780132350884",
+    "member": "ahmed.farouk@library.local",
+    "issuedBy": "mona.elsayed@library.local",
+    "issuedDaysAgo": 50,
+    "returnedDaysAgo": 38
+  },
+  {
+    "key": "L04",
+    "isbn": "9780735211292",
+    "member": "nour.ibrahim@library.local",
+    "issuedBy": "librarian@library.local",
+    "issuedDaysAgo": 45,
+    "returnedDaysAgo": 32
+  },
+  {
+    "key": "L05",
+    "isbn": "9780141439518",
+    "member": "hana.youssef@library.local",
+    "issuedBy": "mona.elsayed@library.local",
+    "issuedDaysAgo": 44,
+    "returnedDaysAgo": 30
+  },
+  {
+    "key": "L06",
+    "isbn": "9780439708180",
+    "member": "youssef.adel@library.local",
+    "issuedBy": "librarian@library.local",
+    "issuedDaysAgo": 40,
+    "returnedDaysAgo": 28
+  },
+  {
+    "key": "L07",
+    "isbn": "9780553380163",
+    "member": "mariam.mostafa@library.local",
+    "issuedBy": "mona.elsayed@library.local",
+    "issuedDaysAgo": 38,
+    "renewals": 1,
+    "returnedDaysAgo": 20
+  },
+  {
+    "key": "L08",
+    "isbn": "9780307474278",
+    "member": "hassan.tarek@library.local",
+    "issuedBy": "librarian@library.local",
+    "issuedDaysAgo": 35,
+    "returnedDaysAgo": 22
+  },
+  {
+    "key": "L09",
+    "isbn": "9780374533557",
+    "member": "dina.samir@library.local",
+    "issuedBy": "mona.elsayed@library.local",
+    "issuedDaysAgo": 33,
+    "returnedDaysAgo": 20
+  },
+  {
+    "key": "L10",
+    "isbn": "9780596007126",
+    "member": "mostafa.ali@library.local",
+    "issuedBy": "librarian@library.local",
+    "issuedDaysAgo": 30,
+    "returnedDaysAgo": 17
+  },
+  {
+    "key": "L11",
+    "isbn": "9789771430353",
+    "member": "member1@library.local",
+    "issuedBy": "mona.elsayed@library.local",
+    "issuedDaysAgo": 28,
+    "returnedDaysAgo": 15
+  },
+  {
+    "key": "L12",
+    "isbn": "9780142437230",
+    "member": "member2@library.local",
+    "issuedBy": "librarian@library.local",
+    "issuedDaysAgo": 26,
+    "renewals": 1,
+    "returnedDaysAgo": 10
+  },
+  {
+    "key": "L13",
+    "isbn": "9780156012195",
+    "member": "ahmed.farouk@library.local",
+    "issuedBy": "librarian@library.local",
+    "issuedDaysAgo": 25,
+    "returnedDaysAgo": 12
+  },
+  {
+    "key": "L14",
+    "isbn": "9780385416344",
+    "member": "nour.ibrahim@library.local",
+    "issuedBy": "mona.elsayed@library.local",
+    "issuedDaysAgo": 24,
+    "returnedDaysAgo": 11
+  },
+  {
+    "key": "L15",
+    "isbn": "9780399226908",
+    "member": "hana.youssef@library.local",
+    "issuedBy": "librarian@library.local",
+    "issuedDaysAgo": 20,
+    "returnedDaysAgo": 6
+  },
+  {
+    "key": "L16",
+    "isbn": "9780135957059",
+    "member": "member1@library.local",
+    "issuedBy": "librarian@library.local",
+    "issuedDaysAgo": 40,
+    "returnedDaysAgo": 20
+  },
+  {
+    "key": "L17",
+    "isbn": "9780743273565",
+    "member": "hassan.tarek@library.local",
+    "issuedBy": "mona.elsayed@library.local",
+    "issuedDaysAgo": 32,
+    "returnedDaysAgo": 12
+  },
+  {
+    "key": "L18",
+    "isbn": "9780062316110",
+    "member": "dina.samir@library.local",
+    "issuedBy": "librarian@library.local",
+    "issuedDaysAgo": 29,
+    "returnedDaysAgo": 11
+  },
+  {
+    "key": "L19",
+    "isbn": "9780679734529",
+    "member": "hassan.tarek@library.local",
+    "issuedBy": "mona.elsayed@library.local",
+    "issuedDaysAgo": 30,
+    "returnedDaysAgo": 5
+  },
+  {
+    "key": "L20",
+    "isbn": "9780140449884",
+    "member": "tamer.hosny@library.local",
+    "issuedBy": "librarian@library.local",
+    "issuedDaysAgo": 50,
+    "returnedDaysAgo": 20
+  },
+  {
+    "key": "L21",
+    "isbn": "9780134494166",
+    "member": "member2@library.local",
+    "issuedBy": "librarian@library.local",
+    "issuedDaysAgo": 5
+  },
+  {
+    "key": "L22",
+    "isbn": "9780547928227",
+    "member": "ahmed.farouk@library.local",
+    "issuedBy": "mona.elsayed@library.local",
+    "issuedDaysAgo": 7
+  },
+  {
+    "key": "L23",
+    "isbn": "9780735211292",
+    "member": "nour.ibrahim@library.local",
+    "issuedBy": "librarian@library.local",
+    "issuedDaysAgo": 20,
+    "renewals": 1
+  },
+  {
+    "key": "L24",
+    "isbn": "9780062073488",
+    "member": "hana.youssef@library.local",
+    "issuedBy": "mona.elsayed@library.local",
+    "issuedDaysAgo": 3
+  },
+  {
+    "key": "L25",
+    "isbn": "9780307743657",
+    "member": "youssef.adel@library.local",
+    "issuedBy": "librarian@library.local",
+    "issuedDaysAgo": 12
+  },
+  {
+    "key": "L26",
+    "isbn": "9780525536512",
+    "member": "mariam.mostafa@library.local",
+    "issuedBy": "mona.elsayed@library.local",
+    "issuedDaysAgo": 2
+  },
+  {
+    "key": "L27",
+    "isbn": "9789770932216",
+    "member": "member1@library.local",
+    "issuedBy": "librarian@library.local",
+    "issuedDaysAgo": 6
+  },
+  {
+    "key": "L28",
+    "isbn": "9781617294136",
+    "member": "mostafa.ali@library.local",
+    "issuedBy": "mona.elsayed@library.local",
+    "issuedDaysAgo": 1
+  },
+  {
+    "key": "L29",
+    "isbn": "9781400079278",
+    "member": "member2@library.local",
+    "issuedBy": "mona.elsayed@library.local",
+    "issuedDaysAgo": 4
+  },
+  {
+    "key": "L30",
+    "isbn": "9781400079278",
+    "member": "dina.samir@library.local",
+    "issuedBy": "librarian@library.local",
+    "issuedDaysAgo": 9
+  },
+  {
+    "key": "L31",
+    "isbn": "9780140449266",
+    "member": "member1@library.local",
+    "issuedBy": "librarian@library.local",
+    "issuedDaysAgo": 30
+  },
+  {
+    "key": "L32",
+    "isbn": "9780060850524",
+    "member": "dina.samir@library.local",
+    "issuedBy": "mona.elsayed@library.local",
+    "issuedDaysAgo": 20
+  },
+  {
+    "key": "L33",
+    "isbn": "9789770931752",
+    "member": "hassan.tarek@library.local",
+    "issuedBy": "mona.elsayed@library.local",
+    "issuedDaysAgo": 25
+  },
+  {
+    "key": "L34",
+    "isbn": "9780451526342",
+    "member": "tamer.hosny@library.local",
+    "issuedBy": "librarian@library.local",
+    "issuedDaysAgo": 45
+  }
+]
