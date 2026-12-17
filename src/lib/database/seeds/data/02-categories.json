@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Programming",
+    "description": "Software engineering, algorithms and programming languages."
+  },
+  {
+    "name": "Fiction",
+    "description": "Novels and short stories, classic and modern."
+  },
+  {
+    "name": "Science",
+    "description": "Physics, cosmology and biology for the general reader."
+  },
+  {
+    "name": "History",
+    "description": "World and Arab history, anthropology."
+  },
+  {
+    "name": "Psychology",
+    "description": "Behaviour, decision making and the mind."
+  },
+  {
+    "name": "Poetry",
+    "description": "Arabic and world poetry."
+  },
+  {
+    "name": "Business",
+    "description": "Management, entrepreneurship, and economics."
+  },
+  {
+    "name": "Self-Development",
+    "description": "Personal growth, habits, and productivity."
+  },
+  {
+    "name": "Philosophy",
+    "description": "Philosophical thought, ethics, and logic."
+  },
+  {
+    "name": "Children",
+    "description": "Books for young readers and early learners."
+  }
+]

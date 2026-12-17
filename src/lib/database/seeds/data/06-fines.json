@@ -1,0 +1,25 @@
+[
+  {
+    "loan": "L16",
+    "status": "PAID",
+    "collectedBy": "librarian@library.local"
+  },
+  {
+    "loan": "L17",
+    "status": "PAID",
+    "collectedBy": "mona.elsayed@library.local"
+  },
+  {
+    "loan": "L18",
+    "status": "WAIVED",
+    "reason": "First late return; waived as a courtesy."
+  },
+  {
+    "loan": "L19",
+    "status": "UNPAID"
+  },
+  {
+    "loan": "L20",
+    "status": "UNPAID"
+  }
+]

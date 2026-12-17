@@ -249,7 +249,7 @@ Created by `npm run db:seed -- --demo`:
 | MEMBER | `member2@library.local` | `Member123` | Active member |
 | MEMBER (pending) | `pending@library.local` | `Member123` | Waiting for approval, cannot sign in until a librarian approves |
 
-More librarians and members (same passwords, `Librarian123` / `Member123`) are listed in `src/lib/database/seeds/seed-demo-data.ts`.
+More librarians and members (same passwords, `Librarian123` / `Member123`) are listed in `src/lib/database/seeds/data/01-users.json`. All demo rows live in `src/lib/database/seeds/data/`, one JSON file per table, numbered in the order they are seeded; the seed checks them against each other and stops before writing anything if a row is inconsistent.
 
 **Use them safely:** these passwords are public. They exist only for local development and demonstrations. Never seed
 demo data into a database that is reachable from the internet, and set your own `SEED_ADMIN_EMAIL` /
